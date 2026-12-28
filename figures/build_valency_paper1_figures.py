@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Reproducible v2 figure generator for Gaia DR4 & Multi-Survey False-Positive Traps.
+"""Reproducible standalone figure generator for Gaia DR4 & Multi-Survey False-Positive Traps.
 
 Generates 4 publication-grade 300-DPI colorblind-safe (Okabe-Ito) PNG figures with
 all PNG text/time/exif metadata chunks stripped to zero, reading directly from the
-sealed v2 live-archive closure JSONs and anonymous plot aggregates.
+public companion evidence tables (VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json)
+and plot aggregates (figures/valency_paper1_plot_aggregates_20261228.json) shipped in
+this repository (zero external local dependencies).
 
 Usage:
-  python build_valency_paper1_figures.py \
-    --gaia-closure ../v2_closure/GAIA_V2_CLOSURE_RESULTS_20261228.json \
-    --tzw-closure ../v2_closure/TESS_ZTF_WISE_V2_CLOSURE_20261228.json \
-    --aggregates ./valency_paper1_plot_aggregates_20261228.json \
-    --out-dir .
+  python figures/build_valency_paper1_figures.py
 """
 from __future__ import annotations
 
@@ -977,37 +975,128 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
     return save_clean(fig, out_dir / "fig4_cross_survey_qlp_ztf_neowise_workflow.png")
 
 
+def _build_views_from_evidence_json(
+    ev: Dict[str, Any], agg: Dict[str, Any]
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Construct exact plotting views solely from the public evidence JSON + plot aggregates."""
+    pillars = ev["pillars"]
+    p1 = pillars["pillar_1_gaia_dr4_bprp_same_transit_and_dpac_3regime_audit"]
+    p2 = pillars["pillar_2_tess_s110_pointing_s64_bleed_column_and_60_90as_wings"]
+    p3 = pillars["pillar_3_gaia_dr4_asymmetric_silent_zero_ipd_nss_trap"]
+    p4 = pillars["pillar_4_gaia_dr4_rvs_joint_bit20_valid_and_bit54_scaling"]
+    p5 = pillars["pillar_5_cross_survey_spoc_ztf_2d_loo_and_unwise_w3_budget"]
+
+    def _wrap_regime(reg: Dict[str, Any]) -> Dict[str, Any]:
+        if "w1_matching_modes" in reg:
+            return reg
+        wrapped = dict(reg)
+        wrapped["w1_matching_modes"] = {
+            "exact_transit_id": reg["exact_transit_id"],
+            "dt_le_0p002d": reg["dt_le_0p002d"],
+            "dt_le_0p15d": reg["dt_le_0p15d"],
+        }
+        return wrapped
+
+    tr = p1["three_regime_exact_transit_id_results"]
+    i358 = dict(p1["triggered_published_real_variables_i358_validation"])
+    if "rescued_by_color_eq1_examples" not in i358:
+        i358["rescued_by_color_eq1_examples"] = i358["rescued_extreme_red_mira_examples"]
+
+    w7_ev = dict(p4["live_joint_bit20_and_rv_validity_flag_audit_w7"])
+    if "table7_per_target_joint_audit" not in w7_ev:
+        w7_ev["table7_per_target_joint_audit"] = w7_ev["v1_table7_5_stars_forensic_erratum_audit"]
+
+    gaia_view: Dict[str, Any] = {
+        "weakness_1_exact_transit_id_and_dpac_flag_audit": {
+            "three_regime_w1_exact_tid_vs_0p002d_vs_0p15d": {
+                "regime1_xp_only_v1_like": _wrap_regime(tr["regime1_xp_only_v1_like"]),
+                "regime2_hw_clean_keep_bit7": _wrap_regime(tr["regime2_hw_clean_keep_bit7"]),
+                "regime3_strict_all_dpac_zero": _wrap_regime(tr["regime3_strict_all_dpac_zero"]),
+            },
+            "part1_table2_and_table3_15_stars_exact_transit_id": p1[
+                "v1_table2_and_table3_15_stars_live_exact_tid_audit"
+            ],
+        },
+        "weakness_2_independent_validation_contam_and_color_eq1": {
+            "part_a_triggered_published_real_variables_i358": i358,
+        },
+        "weakness_7_rvs_joint_bit20_and_rv_validity_flag": w7_ev,
+        "weakness_9_epoch_matched_100k_permutations": p4[
+            "epoch_matched_100k_permutations_and_mwu_w9"
+        ],
+        "weakness_10_orbital_689_678_cohort_provenance_and_trap3_erratum": {
+            "trap3_exact_null_ruwe_correction": p3["trap3_corrected_recovery_counts"],
+        },
+    }
+
+    w8_ev = dict(p2["wide_wing_60_to_90as_prf_and_centroid_closure_w8"])
+    if "targets" not in w8_ev:
+        w8_grids = agg.get("pillar_2_w8_psf_aperture_grids")
+        if not w8_grids:
+            raise KeyError(
+                "Missing 'pillar_2_w8_psf_aperture_grids' in plot aggregates JSON required for standalone Figure 2."
+            )
+        w8_ev["targets"] = {
+            sid: {"psf_aperture_contamination_grid": grid}
+            for sid, grid in w8_grids.items()
+        }
+
+    tzw_view: Dict[str, Any] = {
+        "closures": {
+            "W6": p5["tess_qlp_vs_independent_spoc_closure_w6"],
+            "W8": w8_ev,
+            "W12": p2["s110_cross_camera_and_reproducible_7x7_recipe_w12"],
+            "W13": p5["ztf_2d_spatial_extinction_plane_loo_closure_w13"],
+            "W14": p2["s64_live_15x15_saturated_bleed_column_closure_w14"],
+            "W18": p5["unwise_w3_675config_4factor_uncertainty_budget_w18"],
+        }
+    }
+    return gaia_view, tzw_view
+
+
 def main() -> int:
     script_dir = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
-        "--gaia-closure",
-        type=Path,
-        default=script_dir.parent / "v2_closure" / "GAIA_V2_CLOSURE_RESULTS_20261228.json",
-    )
-    ap.add_argument(
-        "--tzw-closure",
-        type=Path,
-        default=script_dir.parent / "v2_closure" / "TESS_ZTF_WISE_V2_CLOSURE_20261228.json",
-    )
-    ap.add_argument(
         "--evidence",
         type=Path,
         default=script_dir.parent / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json",
-        help="Optional legacy argument kept for CLI backward compatibility.",
+        help="Public evidence tables JSON shipped with this repository.",
     )
     ap.add_argument(
         "--aggregates",
         type=Path,
         default=script_dir / "valency_paper1_plot_aggregates_20261228.json",
+        help="Public plot aggregates JSON shipped in figures/.",
+    )
+    ap.add_argument(
+        "--gaia-closure",
+        type=Path,
+        default=None,
+        help="Optional override: raw Gaia closure JSON (not needed for standalone reproduction).",
+    )
+    ap.add_argument(
+        "--tzw-closure",
+        type=Path,
+        default=None,
+        help="Optional override: raw TESS/ZTF/WISE closure JSON (not needed for standalone reproduction).",
     )
     ap.add_argument("--out-dir", type=Path, default=script_dir)
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    gaia = json.loads(args.gaia_closure.read_text(encoding="utf-8"))
-    tzw = json.loads(args.tzw_closure.read_text(encoding="utf-8"))
     agg = json.loads(args.aggregates.read_text(encoding="utf-8"))
+
+    if args.gaia_closure is not None and args.tzw_closure is not None:
+        gaia = json.loads(args.gaia_closure.read_text(encoding="utf-8"))
+        tzw = json.loads(args.tzw_closure.read_text(encoding="utf-8"))
+    else:
+        ev = json.loads(args.evidence.read_text(encoding="utf-8"))
+        gaia, tzw = _build_views_from_evidence_json(ev, agg)
+        if args.gaia_closure is not None:
+            gaia = json.loads(args.gaia_closure.read_text(encoding="utf-8"))
+        if args.tzw_closure is not None:
+            tzw = json.loads(args.tzw_closure.read_text(encoding="utf-8"))
 
     configure_style()
     manifest = [
