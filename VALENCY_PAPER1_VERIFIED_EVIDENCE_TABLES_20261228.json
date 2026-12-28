@@ -1,7 +1,7 @@
 {
   "schema": "valency_paper1_verified_evidence_tables.3",
   "date_utc": "2026-12-28",
-  "generated_utc": "2026-12-28T20:40:34Z",
+  "generated_utc": "2026-12-28T22:05:00Z",
   "author": {
     "orcid": "https://orcid.org/0009-0002-2181-3556"
   },
@@ -51,15 +51,15 @@
     "proactive_v1_errata_corrected_in_v2": [
       {
         "erratum_id": "V1_ERRATUM_1_TABLE2_DPAC_FLAGS",
-        "summary": "Live inspection of official ESA Gaia DR4 EpochPhotometry Parquet files confirmed phot_ccd_proc_flags is a 12-element array ([0]=SM, [1..9]=AF1..AF9, [10]=BP, [11]=RP) distinct from xp_ccd_info_flags ([0]=BP, [1]=RP). All 10/10 V1 Table 2 spikes pass xp_ccd_info_flags == [0, 0] and show flat exact-transit_id G (|delta_G_tid| <= 0.0953 mag), but 3/10 (T2_01, T2_08, T2_09) carry phot_ccd_proc_flags[10/11] Bit 6 (64) while 7/10 pass all hardware bits (& 8554 == 0) carrying only Bit 7 (128, 5-MAD mean-accumulation outlier). V2 reports an exact 3-regime decomposition across 15,000 reproducible public ESA DR4 stars and proves live on 18 triggered I/358 real variables that dropping Bit 7 censors 55.82% of all triggered real variable epochs and 100.0% (21/21) of deep eclipsing-binary minima."
+        "summary": "Live inspection of official ESA Gaia DR4 EpochPhotometry Parquet files confirmed phot_ccd_proc_flags is a 12-element array ([0]=SM, [1..9]=AF1..AF9, [10]=BP, [11]=RP) distinct from xp_ccd_info_flags ([0]=BP, [1]=RP). All 10/10 V1 Table 2 spikes pass xp_ccd_info_flags == [0, 0] and show flat exact-transit_id G (|delta_G_tid| <= 0.0953 mag), but 3/10 (T2_01, T2_08, T2_09) carry phot_ccd_proc_flags[10/11] Bit 6 (64) while 7/10 pass all hardware bits (& 8554 == 0) carrying only Bit 7 (128, 5-MAD mean-accumulation outlier). Version 2/3 reports an exact 3-regime decomposition across 15,000 reproducible public ESA DR4 stars and proves live on 18 triggered I/358 variable-star hosts that dropping Bit 7 censors 163/292 (55.82%) of all triggered BP/RP epochs (159/285 = 55.79% matched) and 21/21 (100.0%) of triggered ECL_DEEP epochs (18 dimming minima showing coherent same-transit G dimming plus 3 brightening excursions)."
       },
       {
         "erratum_id": "V1_ERRATUM_2_TRAP3_NULL_RUWE_DENOMINATOR",
-        "summary": "V1 divided the full 689-orbit asa_ipd_frac_multi_peak > 0 count (35) by the 678 NULL-ruwe denominator (reporting 35/678 = 5.16%). Direct audit shows 3 of those 35 stars (2031523383665854080, 4089657349548011008, 3050362915536812544) carry finite gaia_source.ruwe; the exact NULL-ruwe count is 32/678 (4.72%, 95% CI 3.25-6.60%), while the full 689-orbit count remains 35/689 (5.08%, 95% CI 3.56-6.99%)."
+        "summary": "V1 divided the full 689-orbit asa_ipd_frac_multi_peak > 0 count (35) by the 678 NULL-ruwe denominator (reporting 35/678 = 5.16%). Direct audit shows 3 of those 35 stars (2031523383665854080, 4089657349548011008, 3050362915536812544) carry finite gaia_source.ruwe; the exact NULL-ruwe count is 32/678 (4.72%, descriptive conditional 95% Bernoulli CI 3.25-6.60%), while the full 689-orbit count remains 35/689 (5.08%, descriptive conditional 95% Bernoulli CI 3.56-6.99%)."
       },
       {
         "erratum_id": "V1_ERRATUM_3_TRAP4_TABLE7_COMPOSITE_INVALID_REASON",
-        "summary": "Live ESA DR4 RvsEpochParametersSingle audit of all 689 targets showed that 4 of V1's 5 Table 7 stars had n_valid_true == 0 because composite rv_invalid_reason masks (2, 514, 2050 = 2048 | 2) bypassed an exact == 2048 equality check, whereas 5972624437134620416 carries 14/14 joint (Bit 20 & rv_validity_flag == True & rv_invalid_reason == 0). Across the 678 unseen cohort, 3,400/16,320 (20.83%) of all valid transits across 435/678 (64.16%) targets simultaneously carry Bit 20 & rv_validity_flag == True & rv_invalid_reason == 0; V2 replaces Table 7 with 4 live-verified public f_M,spec >= 10 M_sun targets all carrying 100% valid & inv_reason == 0 joint Bit-20 transits."
+        "summary": "Live ESA DR4 RvsEpochParametersSingle audit of all 689 targets showed that 4 of V1's 5 Table 7 stars had n_valid_true == 0 because nonzero rv_invalid_reason masks (including single-bit 2, composite non-Bit-11 mask 514 = 512 | 2, and composite Bit-11 mask 2050 = 2048 | 2) bypassed an exact == 2048 equality check, whereas 5972624437134620416 carries 14/14 joint (Bit 20 & rv_validity_flag == True & rv_invalid_reason == 0). Across the 678 unseen cohort, 3,400/16,320 (20.83%) of all valid transits across 435/678 (64.16%) targets simultaneously carry Bit 20 & rv_validity_flag == True & rv_invalid_reason == 0."
       }
     ],
     "valency_review_0p2p0_18_weaknesses_closed": [
@@ -81,7 +81,37 @@
       "W16",
       "W17",
       "W18"
-    ]
+    ],
+    "valency_review_v2_0p2p0_20_weaknesses_closed_in_v3": [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W6",
+      "W7",
+      "W8",
+      "W9",
+      "W10",
+      "W11",
+      "W12",
+      "W13",
+      "W14",
+      "W15",
+      "W16",
+      "W17",
+      "W18",
+      "W19",
+      "W20"
+    ],
+    "v3_precision_updates_from_review_0p2p0": {
+      "W1_regime3_exact_bitmask": "Regime 3 requires (phot_ccd_proc_flags[10/11] & 8682) == 0 (8682 = 8554 | 128 clearing Bits 1, 3, 5, 6, 7, 8, and 13), (xp_ccd_info_flags & 8554) == 0, and (transit_acq_flags & 4096) == 0, while benign non-defect window/processing Bits 9-12 of phot_ccd_proc_flags remain permitted (archived top-15 Regime-3 rows: 12/15 carry 7680 [Bits 9-12], 3/15 carry 3584 [Bits 9-11]).",
+      "W2_W6_i358_host_level_and_matched_n285": "I/358 establishes host-star variability, not individual epoch astrophysical confirmation without contemporaneous imaging/ephemerides; Figure 1 Panel (b) compares Eq. (1) vs. dropping Bit 7 strictly on the common matched denominator N=285 (267/285 = 93.68% vs. 126/285 = 44.21%; full triggered N=292 has 163/292 = 55.82% Bit 7).",
+      "W12_table7_invalid_reason_masks": "Distinguished single-bit 2, composite non-Bit-11 mask 514 = 512 | 2, and composite Bit-11 mask 2050 = 2048 | 2; exact bitwise (rv_invalid_reason & 2048) != 0 counts on the 5 V1 Table 7 stars are 3, 5, 0, 2, 3.",
+      "W17_star_3662313051317207808_w3": "Removed 'photospheric' label on AllWISE W3 = 10.837 +- 0.089 vs. linear baseline 10.308 (z = -4.42), describing it explicitly as no positive W3 dust excess with a -0.53 mag (-4.42 sigma) negative deficit requiring calibration or stellar-model inspection.",
+      "W19_regime3_exact_fisher_pvalues": "Replaced uncalibrated normal-approximation odd-window p = 1.29e-12 with exact one-sided Fisher exact tests: ipd_frac_odd_win > 0 (10/52 vs. 423/14,766, 6.71x, p = 2.156875e-06) and brighter 3.5 arcsec Gaia DR4 neighbor (13/52 vs. 663/14,766, 5.57x, p = 4.043458e-07).",
+      "W20_unwise_w3_envelope_separation": "Separated baseline statistical SE (host_frac = 0.263 +- 0.153, +0.43 sigma, rho = -0.763) from the deterministic 675-config systematic sensitivity envelope (host_frac [-4.0%, +37.3%], median 19.4%, stat-only [-1.91, +1.48] sigma); quadrature +0.32 sigma removed from manuscript, tables, and Figure 4."
+    }
   },
   "pillars": {
     "pillar_1_gaia_dr4_bprp_same_transit_and_dpac_3regime_audit": {
@@ -99,7 +129,7 @@
         "epoch_quality_cuts": [
           "Per-epoch quality gates: finite obs_time and mag, 2.0 < mag < 23.0, flux_over_error >= 5.0 (formal >= 5-sigma detection, mag_err <= 0.217 mag).",
           "G-band clean: >= 5 of 9 AF CCDs (phot_ccd_proc_flags[1..9]) have (flag & 362) == 0 AND (transit_acq_flags & 4096) == 0.",
-          "BP/RP 3-regime decomposition using exact ESA DR4 indices phot_ccd_proc_flags[10]=BP, [11]=RP and xp_ccd_info_flags[0]=BP, [1]=RP: Regime 1 (xp_ccd_info_flags & 8554 == 0, V1-like), Regime 2 (hardware-clean keeping Bit 7: phot_ccd_proc_flags[10/11] & 8554 == 0 AND xp & 8554 == 0 AND acq & 4096 == 0), Regime 3 (strict all-zero including Bit 7: Regime 2 AND phot_ccd_proc_flags[10/11] & 128 == 0).",
+          "BP/RP 3-regime decomposition using exact ESA DR4 indices phot_ccd_proc_flags[10]=BP, [11]=RP and xp_ccd_info_flags[0]=BP, [1]=RP: Regime 1 (xp_ccd_info_flags & 8554 == 0, V1-like), Regime 2 (hardware-clean keeping Bit 7: phot_ccd_proc_flags[10/11] & 8554 == 0 AND xp & 8554 == 0 AND acq & 4096 == 0), Regime 3 (Bit 6, Bit 7, and hardware-defect bits zero: phot_ccd_proc_flags[10/11] & 8682 == 0 where 8682 = 8554 | 128, alongside xp & 8554 == 0 AND transit_acq_flags & 4096 == 0, while benign non-defect window/processing Bits 9-12 of phot_ccd_proc_flags remain permitted).",
           "Source eligibility: >= 3 clean G transits and >= 5 clean transits in the evaluated prism band (BP or RP).",
           "Baseline: per-band median magnitude across clean transits of that regime; excursion delta_band = mag - median_band; trigger |delta_band| >= 1.25 mag; single-transit isolation <= 1 distinct-timestamp (dt > 1e-6 d) same-sign point with |delta_band| >= 0.50 mag within +-0.50 d."
         ],
@@ -3439,7 +3469,8 @@
               "color_eq1_decision": "FLAGGED"
             }
           }
-        ]
+        ],
+        "host_level_vs_epoch_level_scope_note_w2": "VizieR I/358 establishes that the 18 host stars are astrophysically variable, not that every individual triggered epoch is guaranteed astrophysical without independent contemporaneous imaging or ephemerides. All percentages report triggered-epoch retention and Bit-7 censoring rates on known-variable hosts; Figure 1 Panel (b) evaluates both screens strictly on the common exact-transit_id matched set N=285."
       },
       "physical_contamination_spikes_vs_controls": {
         "regime1_xp_only_v1_like": {
@@ -4379,6 +4410,31 @@
               "mwu_nb15_p": 0.253794,
               "mwu_odd_win_p": 3.0676e-08
             }
+          },
+          "regime3_bitmask_clarification_w1": "Key retained as regime3_strict_all_dpac_zero for schema backward-compatibility; exact selection predicate is (phot_ccd_proc_flags[10/11] & 8682) == 0, (xp_ccd_info_flags & 8554) == 0, and (transit_acq_flags & 4096) == 0, permitting benign non-defect window/processing Bits 9-12 (raw 7680 or 3584).",
+          "exact_one_sided_fisher_tests_w19": {
+            "ipd_frac_odd_win_gt_0": {
+              "spikes_k": 10,
+              "spikes_n": 52,
+              "spikes_frac": 0.192308,
+              "controls_k": 423,
+              "controls_n": 14766,
+              "controls_frac": 0.028647,
+              "source_fraction_ratio": 6.713,
+              "fisher_exact_one_sided_p": 2.156875e-06,
+              "supersedes_normal_approx_mwu_odd_p_greater": true
+            },
+            "brighter_neighbor_3p5as": {
+              "spikes_k": 13,
+              "spikes_n": 52,
+              "spikes_frac": 0.25,
+              "controls_k": 663,
+              "controls_n": 14766,
+              "controls_frac": 0.0449,
+              "source_fraction_ratio": 5.5679,
+              "fisher_exact_one_sided_p": 4.043458e-07
+            },
+            "riello_c_star_test_method": "one-sided Mann-Whitney U (p = 2.22364e-12)"
           }
         }
       },
@@ -6226,7 +6282,7 @@
         }
       },
       "trap3_corrected_recovery_counts": {
-        "v1_erratum_caught": "V1 reported 35/678 (5.16%) of NULL-ruwe rows having asa_fmp > 0 by dividing the full-cohort count (35) by the NULL-ruwe denominator (678). Direct audit reveals 3 of the 35 stars with asa_fmp > 0 actually lie among the 11 finite-gs_ruwe rows (source_ids 2031523383665854080, 4089657349548011008, 3050362915536812544). Therefore, the exact NULL-ruwe count is 32/678 (4.72%, 95% CI 3.25-6.60%), while the full 689-orbit count remains 35/689 (5.08%, 95% CI 3.56-6.99%).",
+        "v1_erratum_caught": "V1 reported 35/678 (5.16%) of NULL-ruwe rows having asa_fmp > 0 by dividing the full-cohort count (35) by the NULL-ruwe denominator (678). Direct audit reveals 3 of the 35 stars with asa_fmp > 0 actually lie among the 11 finite-gs_ruwe rows (source_ids 2031523383665854080, 4089657349548011008, 3050362915536812544). Across the reproducible 689-orbit public source_id manifest archived in this JSON (exact nss_two_body_orbit selection pipeline defined in cohort_selection_pipeline_w10), the exact NULL-ruwe count is 32/678 (4.72%, descriptive conditional 95% Bernoulli CI 3.25-6.60%), while the full 689-orbit count remains 35/689 (5.08%, descriptive conditional 95% Bernoulli CI 3.56-6.99%).",
         "all_689_orbits": {
           "n": 689,
           "asa_fmp_gt_0": 35,
@@ -8476,7 +8532,8 @@
             "propagated_host_w3_excess_sigma_pm0p5as_centroid": 0.2897
           }
         },
-        "closure_verdict": "Direct live unWISE AllWISE W3 pixel deblending reproduces the baseline fit (galaxy fraction 73.7%, host fraction 26.3% +- 15.3% stat, rho = -0.763, stat-only host excess +0.43 sigma). Propagating all four systematic axes (PSF FWHM 0.8-1.2x, extended galaxy profile 1.0-1.30x, astrometric/centroid uncertainty +-0.3 to +-0.5 arcsec, and sky background model) across 675 configurations yields host_frac = 0.263 +- 0.153 (stat) +- 0.141 (sys at +-0.3 arcsec) [+- 0.169 sys at +-0.5 arcsec]. Extending the galaxy profile shifts even more W3 flux onto the galaxy (up to 85.9%), driving host excess negative (-0.41 sigma). Total propagated (stat + sys) host W3 excess is +0.32 sigma (+0.29 sigma at +-0.5 arcsec), never exceeding +1.48 sigma stat-only in any of the 675 configurations, corroborated by 100% galaxy attribution in raw cryogenic single-exposure W3 frames."
+        "closure_verdict": "Direct live unWISE AllWISE W3 pixel deblending reproduces the baseline fit (galaxy fraction 73.7%, host fraction 26.3% +- 15.3% stat, rho = -0.763, baseline stat-only host excess +0.43 sigma). Across the deterministic 675-configuration systematic grid (PSF FWHM 0.8-1.2x, extended galaxy profile 1.0-1.30x, astrometric centroid shift +-0.3 to +-0.5 arcsec, and three sky-background models), host_frac spans [-4.0%, +37.3%] with median 19.4% (matching the 19.7% bare photosphere), extending the galaxy profile shifts host_frac by -0.123 (pushing up to 85.9% onto the galaxy and driving host excess to -0.41 sigma), and statistical-only host excess spans [-1.91, +1.48] sigma across all 675 configurations, corroborated by 100% galaxy attribution in raw cryogenic single-exposure W3 frames.",
+        "v3_envelope_reporting_policy_w20": "Version 3 reports the baseline formal statistical uncertainty (host_frac = 0.263 +- 0.153, +0.43 sigma, rho = -0.763) strictly separately from the deterministic 675-configuration systematic sensitivity envelope (host_frac [-4.0%, +37.3%], median 19.4%, stat-only host excess [-1.91, +1.48] sigma; one-sided extended-galaxy shift -0.123 pushing up to 85.9% onto the galaxy and driving host excess to -0.41 sigma). Legacy quadrature summary fields in combined_stat_plus_sys_error_budget are retained for provenance only and are NOT used in Version 3 text, tables, or Figure 4."
       },
       "canonical_hygiene_rules_consistent": {
         "tess_qlp_and_spoc": "Never treat cross-survey QLP/TIC offsets as intrinsic variability without confirming intra-TESS Q == 0 variability AND checking independent detector-count calibration (TESS-SPOC PDCSAP_FLUX with CROWDSAP/FLFRCSAP) plus late-sector QLP SAP_BKG spikes.",
@@ -9182,7 +9239,7 @@
               "photosphere_w3_pred_mag": 10.3081,
               "delta_w3_obs_minus_pred_mag": 0.5289,
               "catwise_15as_rows_count": 1,
-              "w3_status": "Photospheric (no positive W3 dust excess; z = -4.42)."
+              "w3_status": "No positive W3 dust excess (AllWISE W3 = 10.837 +- 0.089 sits 0.529 mag, or -4.42 sigma, fainter than the simple linear 10.308 photospheric baseline, a negative deficit requiring calibration or stellar-model inspection)."
             },
             "star_level_failures_count": 0,
             "fail_classification": "All 12 archived check fails are strictly measurement-level (Gaia BP masked detector spike, TESS S50 flat-background artifact, W3 non-excess, bound halo kinematics v_GC = 178.3 km/s, no AL acceleration); zero star-level false-positive kills."

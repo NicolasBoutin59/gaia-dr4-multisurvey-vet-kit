@@ -191,7 +191,7 @@ def build_fig1(gaia: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
         zorder=5,
     )
 
-    # Regime 3 P10-P90 box & median/IQR (N=50 strictly all-DPAC-zero)
+    # Regime 3 P10-P90 box & median/IQR (N=50 Bit 6/7/hw=0)
     qg3 = r3_tid["abs_delta_g_quantiles"]
     qb3 = r3["spike_amplitude_quantiles"]
     ax1.add_patch(
@@ -204,7 +204,7 @@ def build_fig1(gaia: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
             alpha=0.35,
             linewidth=1.1,
             zorder=4,
-            label="Regime 3 all-DPAC-0 P10-P90 (N=50; 98.0% <0.20)",
+            label="Regime 3 (Bit 6/7/hw=0) P10-P90 (N=50; 98.0% <0.20)",
         )
     )
     ax1.scatter([qg3["median"]], [qb3["median"]], s=48, color=C_PURPLE, edgecolor=C_BLACK, linewidth=0.8, marker="P", zorder=6)
@@ -263,7 +263,7 @@ def build_fig1(gaia: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
         zorder=9,
     )
     ax1.annotate(
-        "Real I/358 variables\n(CV, ECL, Mira, RR:\ndG tracks Eq. 1)",
+        "I/358 variable hosts\n(CV, ECL, Mira, RR:\ndG tracks Eq. 1)",
         xy=(1.71, 2.00),
         xytext=(1.15, 0.72),
         fontsize=7.8,
@@ -283,68 +283,70 @@ def build_fig1(gaia: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
     ax1.grid(True, which="major", alpha=0.55)
     ax1.legend(loc="upper center", bbox_to_anchor=(0.49, -0.15), ncol=2, frameon=True, fontsize=7.5)
 
-    # --- Panel (b): Triggered I/358 Real Variables: Eq. (1) Preservation vs. Dropping DPAC Bit 7 ---
+    # --- Panel (b): Triggered I/358 Variable Hosts: Common Matched-Denominator (N=285) Eq. (1) vs. Dropping Bit 7 ---
     s_all = w2a["summary_all_triggered_epochs_hw_clean"]
     s_iso = w2a["summary_isolated_triggered_epochs_hw_clean"]
     by_cls = w2a["summary_by_variable_class"]
 
     groups = [
-        ("All Triggered\n(N=285)", s_all["color_eq1_preservation_rate"] * 100.0,
-         (1.0 - s_all["frac_bit7_censored_all"]) * 100.0, "93.7%", "44.2%\n(-56%)"),
+        ("All Matched\n(N=285)", s_all["color_eq1_preservation_rate"] * 100.0,
+         (1.0 - s_all["frac_tid_matched_bit7_censored"]) * 100.0, "93.7%\n(267/285)", "44.2%\n(126/285)"),
         ("Isolated\n(N=129)", s_iso["color_eq1_preservation_rate"] * 100.0,
-         (1.0 - s_iso["frac_bit7_censored_all"]) * 100.0, "86.0%", "34.9%\n(-65%)"),
-        ("Deep Eclipses\n(4 ECL)", 100.0,
-         (1.0 - by_cls["ECL_DEEP"]["all_triggered_epochs"]["frac_bit7_censored_all"]) * 100.0,
-         "100%\n(18/18*)", "0.0%\n(-100%)"),
-        ("CV Outbursts\n(7 CV)", by_cls["CV"]["all_triggered_epochs"]["color_eq1_preservation_rate"] * 100.0,
-         (1.0 - by_cls["CV"]["all_triggered_epochs"]["frac_bit7_censored_all"]) * 100.0, "92.9%", "23.9%\n(-76%)"),
-        ("Mira / LPV\n(4 LPV)", by_cls["LPV_MIRA"]["all_triggered_epochs"]["color_eq1_preservation_rate"] * 100.0,
-         (1.0 - by_cls["LPV_MIRA"]["all_triggered_epochs"]["frac_bit7_censored_all"]) * 100.0, "99.0%", "84.3%\n(-16%)"),
+         (1.0 - s_iso["frac_tid_matched_bit7_censored"]) * 100.0, "86.0%\n(111/129)", "34.9%\n(45/129)"),
+        ("ECL_DEEP\n(N=21*)", by_cls["ECL_DEEP"]["all_triggered_epochs"]["color_eq1_preservation_rate"] * 100.0,
+         (1.0 - by_cls["ECL_DEEP"]["all_triggered_epochs"]["frac_tid_matched_bit7_censored"]) * 100.0,
+         "85.7%\n(18/21*)", "0.0%\n(0/21)"),
+        ("CV Hosts\n(N=156)", by_cls["CV"]["all_triggered_epochs"]["color_eq1_preservation_rate"] * 100.0,
+         (1.0 - by_cls["CV"]["all_triggered_epochs"]["frac_tid_matched_bit7_censored"]) * 100.0, "92.9%\n(145/156)", "24.4%\n(38/156)"),
+        ("Mira / LPV\n(N=104)", by_cls["LPV_MIRA"]["all_triggered_epochs"]["color_eq1_preservation_rate"] * 100.0,
+         (1.0 - by_cls["LPV_MIRA"]["all_triggered_epochs"]["frac_tid_matched_bit7_censored"]) * 100.0, "99.0%\n(103/104)", "84.6%\n(88/104)"),
     ]
 
     x = np.arange(len(groups))
-    w = 0.38
+    w = 0.36
+    gap = 0.04
     eq1_vals = [g[1] for g in groups]
     b7_vals = [g[2] for g in groups]
 
-    ax2.bar(x - w / 2, eq1_vals, width=w, color=C_GREEN, edgecolor=C_BLACK, linewidth=0.85, zorder=4,
-            label="Preserved by color-dependent Eq. (1) same-transit G")
-    ax2.bar(x + w / 2, b7_vals, width=w, color=C_VERMILION, edgecolor=C_BLACK, linewidth=0.85, zorder=4,
-            label="Retained if DPAC phot_ccd_proc Bit 7 is dropped (% lost in parens)")
+    ax2.bar(x - (w + gap) / 2, eq1_vals, width=w, color=C_GREEN, edgecolor=C_BLACK, linewidth=0.85, zorder=4,
+            label="Retained by color-dependent Eq. (1) same-transit_id G (matched set)")
+    ax2.bar(x + (w + gap) / 2, b7_vals, width=w, color=C_VERMILION, edgecolor=C_BLACK, linewidth=0.85, zorder=4,
+            label="Retained if DPAC phot_ccd_proc Bit 7 is dropped (same matched set)")
 
     for xi, (_, v1, v2, l1, l2) in zip(x, groups):
-        ax2.text(xi - w / 2, v1 + 1.6, l1, ha="center", va="bottom", fontsize=7.4, color="#065F46",
+        ax2.text(xi - (w + gap) / 2, v1 + 1.6, l1, ha="center", va="bottom", fontsize=6.6, color="#065F46",
                  fontweight="bold", zorder=10)
-        ax2.text(xi + w / 2, max(v2, 0.0) + 1.6, l2, ha="center", va="bottom", fontsize=7.0, color=C_VERMILION,
+        ax2.text(xi + (w + gap) / 2, max(v2, 0.0) + 1.6, l2, ha="center", va="bottom", fontsize=6.5, color=C_VERMILION,
                  fontweight="bold", zorder=10)
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels([g[0] for g in groups], fontsize=8.4)
-    ax2.set_ylim(0, 136)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=8.3)
+    ax2.set_xlim(-0.56, len(groups) - 0.44)
+    ax2.set_ylim(0, 144)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
-    ax2.set_ylabel("Triggered Real-Variable Epochs Retained (%)")
-    ax2.set_title("(b) Real-Variable Retention: Eq. (1) vs. Dropping Bit 7", pad=10)
+    ax2.set_ylabel("Matched Triggered Epochs Retained (%)")
+    ax2.set_title("(b) I/358 Variable-Host Retention (Common Matched N=285)", pad=10)
     ax2.grid(True, axis="y", alpha=0.55)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, -0.15), ncol=1, frameon=True, fontsize=7.8)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, -0.15), ncol=1, frameon=True, fontsize=7.6)
 
     ax2.text(
         0.50,
         0.975,
-        "*ECL_DEEP: 18/18 (100%) real eclipse minima preserved (all 18 carry Bit 7);\n"
-        "3/21 flagged epochs are brightening prism glitches (|dG_tid| <= 0.009 mag).\n"
-        "Public 15k-star cohort: Regime 2 = 98.88% flat <0.20 (95.30% <0.10);\n"
-        "Regime 3 all-DPAC-0 = 98.00% flat (0 verdict changes vs 0.15 d).",
+        "*ECL_DEEP (N=21): 18/18 dimming minima retained (all 18 carry Bit 7);\n"
+        "3/21 flagged are brightening excursions (|dG_tid| <= 0.009 mag; unconfirmed).\n"
+        "Common matched N=285 (full triggered N=292: 163/292 = 55.8% Bit 7).\n"
+        "15k cohort: Reg. 2 = 98.88% flat <0.20; Reg. 3 (Bit 6/7/hw=0) = 98.00% flat.",
         transform=ax2.transAxes,
         ha="center",
         va="top",
-        fontsize=7.3,
+        fontsize=7.1,
         color=C_BLACK,
-        bbox=dict(boxstyle="round,pad=0.26", facecolor=C_LIGHT, edgecolor="#CBD5E1", lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor=C_LIGHT, edgecolor="#CBD5E1", lw=0.9),
         zorder=11,
     )
 
     fig.suptitle(
-        "Gaia DR4 Same-Transit Prism-Veto Closure: 15,000-Star Cohort & Triggered I/358 Variables",
+        "Gaia DR4 Same-Transit Prism-Veto Closure: 15,000-Star Cohort & I/358 Variable Hosts",
         fontsize=12.0,
         fontweight="bold",
         y=1.01,
@@ -804,8 +806,8 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
     ax1.text(
         0.50,
         0.97,
-        "Independent SPOC e-/s (CROWDSAP>0.96,\nFLFRCSAP~0.71) gives T = 12.437 mag on\n"
-        "both stars, ruling out -0.25/-0.51 mag.\nLate QLP Q=0 SAP_BKG: S98 22.6k, S97 139k.",
+        "Independent SPOC e-/s (CROWDSAP>0.96,\nFLFRCSAP~0.71) gives T = 12.437 mag in\n"
+        "observed SPOC sectors (no -0.25/-0.51).\nLate QLP Q=0 SAP_BKG: S98 22.6k, S97 139k.",
         transform=ax1.transAxes,
         fontsize=7.2,
         color=C_BLACK,
@@ -900,7 +902,7 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
         ("Baseline Stat SE\n(rho = -0.763)",
          base - bud["host_fraction_stat_se"] * 100.0,
          base + bud["host_fraction_stat_se"] * 100.0,
-         C_BLUE, "+/-15.3%"),
+         C_BLUE, "+/-15.3% (+0.43 $\\sigma$)"),
         ("PSF FWHM\n(0.8-1.2x)",
          base - sens["psf_fwhm_0p8x_to_1p2x"] * 100.0,
          base + sens["psf_fwhm_0p8x_to_1p2x"] * 100.0,
@@ -917,14 +919,10 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
          base + sens["galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift"] * 100.0,
          base,
          C_ORANGE, "-12.3% (gal -> 85.9%)"),
-        ("Full 675-Config\nRange (med 19.4%)",
+        ("675-Config Sys\nEnvelope (med 19.4%)",
          grid_s["host_fraction_min_med_max"][0] * 100.0,
          grid_s["host_fraction_min_med_max"][2] * 100.0,
-         C_SLATE, "max stat +1.48 $\\sigma$"),
-        ("Total Stat + Sys\n(+-0.3\" centroid)",
-         base - bud["host_fraction_total_se_pm0p3as_centroid"] * 100.0,
-         base + bud["host_fraction_total_se_pm0p3as_centroid"] * 100.0,
-         C_VERMILION, "+0.32 $\\sigma$ (+0.29 $\\sigma$)"),
+         C_VERMILION, "[-4.0%, +37.3%]"),
     ]
 
     yc = np.arange(len(rows_c))[::-1]
@@ -934,7 +932,7 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
                 label=f"Baseline NNLS host ({base:.1f}%)")
 
     for i, (yi, (lbl, lo, hi, col, note)) in enumerate(zip(yc, rows_c)):
-        bh = 0.50 if i in (0, 6) else 0.42
+        bh = 0.50 if i in (0, 5) else 0.42
         ax3.barh(yi, hi - lo, left=lo, height=bh, color=col, alpha=0.80, edgecolor=C_BLACK, linewidth=0.75, zorder=4)
         if i == 3:
             # Overlay inner +-0.3" centroid span in darker shade
@@ -942,29 +940,29 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
             hi3 = base + sens["astrometric_centroid_along_axis_pm_0p3as"] * 100.0
             ax3.barh(yi, hi3 - lo3, left=lo3, height=bh, color="#7E22CE", alpha=0.55, edgecolor=C_BLACK, linewidth=0.6, zorder=5)
         ax3.text(hi + 1.4, yi, note, va="center", ha="left", fontsize=7.2, color=C_BLACK,
-                 fontweight="bold" if i in (4, 6) else "normal")
+                 fontweight="bold" if i in (4, 5) else "normal")
 
-    ax3.scatter([grid_s["host_fraction_min_med_max"][1] * 100.0], [yc[5]], s=42, color="white",
+    ax3.scatter([grid_s["host_fraction_min_med_max"][1] * 100.0], [yc[5]], s=44, color="white",
                 edgecolor=C_BLACK, linewidth=1.0, marker="D", zorder=6)
 
     ax3.text(
         0.50,
         0.04,
         "DR4 5738295836120508800 (galaxy 2.75\", p_gal=0.90):\n"
-        "Undeblended W3 = 5.08x photosphere; 4-factor deblend ->\n"
-        "host +0.32 sigma (+0.29 sigma @ +-0.5\"); cryo frames = 100% galaxy.",
+        "Stat SE: 26.3 +/- 15.3% (+0.43 sigma); 675-config sys\n"
+        "envelope: -4.0% to +37.3% (stat-only [-1.91, +1.48] sigma).",
         transform=ax3.transAxes,
         ha="center",
         va="bottom",
-        fontsize=7.2,
+        fontsize=7.1,
         color=C_BLACK,
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF7ED", edgecolor=C_ORANGE, lw=0.9),
     )
 
     ax3.set_yticks(yc)
     ax3.set_yticklabels([r[0] for r in rows_c], fontsize=7.7)
-    ax3.set_xlim(-10.0, 88.0)
-    ax3.set_ylim(-1.75, 6.75)
+    ax3.set_xlim(-10.0, 92.0)
+    ax3.set_ylim(-1.65, 5.75)
     ax3.set_xlabel("Host Star Share of Total AllWISE W3 Flux (%)")
     ax3.set_title("(c) 675-Config 4-Factor unWISE W3 Budget", pad=10)
     ax3.grid(True, axis="x", alpha=0.55)
