@@ -78,7 +78,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 
 # Official ESA Gaia DR4 v3.5 passband Vega & AB zeropoints (2026-12-18 release)
 GAIA_DR4_V35_ZP_VEGA_G: float = 25.6273

@@ -13,6 +13,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import gaia_dr4_multisurvey_vet_kit as kit  # noqa: E402
+import reproduce_from_archives as repro  # noqa: E402
 
 FIXTURE_PATH = REPO_ROOT / "fixtures" / "public_archive_examples_v1.json"
 KIT_SCRIPT = REPO_ROOT / "gaia_dr4_multisurvey_vet_kit.py"
@@ -354,7 +355,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
 
     def test_reproduce_from_archives_dry_run_offline(self) -> None:
         p = subprocess.run(
-            [sys.executable, "-W", "error::RuntimeWarning", str(REPRO_SCRIPT), "--dry-run"],
+            [sys.executable, "-W", "error::RuntimeWarning", str(REPRO_SCRIPT), "--mode", "dry-run"],
             cwd=str(REPO_ROOT),
             capture_output=True,
             text=True,
@@ -362,8 +363,222 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mode"], "dry-run")
+        self.assertEqual(rep["version"], "1.2.2")
         self.assertTrue(rep["offline_validation"]["offline_checks_pass"])
+        self.assertEqual(rep["offline_validation"]["public_nss_open_ids_count"], 657)
+        self.assertEqual(rep["offline_validation"]["withheld_followup_ids_count"], 32)
+        self.assertEqual(rep["offline_validation"]["private_blocklist_overlap"], 0)
         self.assertEqual(len(rep["selected_traps"]), 5)
+
+    def test_reproducer_clopper_pearson_fisher_and_mwu_exact(self) -> None:
+        # Match published Trap 1 Regime 2, Trap 3 NULL-ruwe, and Trap 4 unseen-678 95% CIs to < 1e-4
+        ci1 = repro.clopper_pearson_ci95(10851, 10974)
+        self.assertAlmostEqual(ci1[0], 0.98664, places=4)
+        self.assertAlmostEqual(ci1[1], 0.99068, places=4)
+
+        ci3 = repro.clopper_pearson_ci95(32, 678)
+        self.assertAlmostEqual(ci3[0], 0.03250, places=4)
+        self.assertAlmostEqual(ci3[1], 0.06598, places=4)
+
+        ci4 = repro.clopper_pearson_ci95(435, 678)
+        self.assertAlmostEqual(ci4[0], 0.60417, places=4)
+        self.assertAlmostEqual(ci4[1], 0.67772, places=4)
+
+        # Edge bounds k=0 and k=n
+        self.assertEqual(repro.clopper_pearson_ci95(0, 10)[0], 0.0)
+        self.assertEqual(repro.clopper_pearson_ci95(10, 10)[1], 1.0)
+
+        # Exact 2-sided Fisher exact p-value on strong contrast vs balanced table
+        p_strong = repro.fisher_exact_two_sided_p(12, 1, 1, 12)
+        self.assertLess(p_strong, 1.0e-4)
+        p_bal = repro.fisher_exact_two_sided_p(5, 5, 5, 5)
+        self.assertAlmostEqual(p_bal, 1.0, places=6)
+
+        # Tie-corrected Mann-Whitney U test
+        mw = repro.mann_whitney_u_test([10.0, 11.0, 12.0, 13.0, 14.0], [1.0, 2.0, 3.0, 4.0, 5.0], alternative="greater")
+        self.assertIsNotNone(mw["p_value"])
+        self.assertLess(mw["p_value"], 0.01)
+
+        # Deterministic Gaia DR4 source_id -> ESA CDN HEALPix base-4 prefix
+        self.assertTrue(repro.source_id_to_hp_prefix("5972624437134620416").startswith("A11301"))
+        self.assertTrue(repro.source_id_to_hp_prefix("5339407689228145920").startswith("910030"))
+
+    def test_reproducer_trap1_3regime_evaluator_synthetic(self) -> None:
+        # Build synthetic source with 1 Bit-6 spike (passes R1, blocked by R2/R3) + 1 Bit-7 spike (passes R1/R2, blocked by R3)
+        transits = []
+        for k in range(8):
+            pccd = [0] * 12
+            if k == 3:
+                pccd[10] = 3648  # Bit 6 set (3584 | 64)
+            elif k == 5:
+                pccd[10] = 3712  # Bit 7 set (3584 | 128)
+            transits.append(
+                {
+                    "transit_id": 50000000000000000 + k,
+                    "g_obs_time": 1700.0 + 30.0 * k,
+                    "g_mag": 18.0,
+                    "g_flux_over_error": 100.0,
+                    "bp_obs_time": 1700.0 + 30.0 * k + 0.0003,
+                    "bp_mag": 14.5 if k == 3 else (15.5 if k == 5 else 18.5),
+                    "bp_flux_over_error": 50.0,
+                    "rp_obs_time": 1700.0 + 30.0 * k + 0.0004,
+                    "rp_mag": 17.5,
+                    "rp_flux_over_error": 50.0,
+                    "transit_acq_flags": 0,
+                    "phot_ccd_proc_flags": pccd,
+                    "xp_ccd_info_flags": [0, 0],
+                }
+            )
+        res = repro.evaluate_trap1_source_epochs("6881224360577942272", transits)
+        self.assertTrue(res["eligible_r1"])
+        pk1 = res["regimes"]["regime1_xp_only_v1_like"]["peak_spike"]
+        pk2 = res["regimes"]["regime2_hw_clean_keep_bit7"]["peak_spike"]
+        pk3 = res["regimes"]["regime3_strict_all_dpac_zero"]["peak_spike"]
+        self.assertIsNotNone(pk1)
+        self.assertAlmostEqual(pk1["abs_delta_band_mag"], 4.0, places=3)
+        self.assertTrue(pk1["flat_lt_0p10"])
+        self.assertIsNotNone(pk2)
+        self.assertAlmostEqual(pk2["abs_delta_band_mag"], 3.0, places=3)
+        self.assertTrue(pk2["bit7_set"])
+        self.assertIsNone(pk3)
+
+    def test_reproducer_trap2_bilinear_7x7_and_s64_bleed_solvers(self) -> None:
+        import math
+
+        # 7x7 bilinear pointing shift exact synthetic recovery + analytic Gaussian stability
+        tmpl = [
+            [1000.0 * math.exp(-0.5 * (((x - 3.0) ** 2 + (y - 3.0) ** 2) / (1.0 ** 2))) for x in range(7)]
+            for y in range(7)
+        ]
+        sh_exact = repro._shift_2d_bilinear(tmpl, 1.8, -0.5)
+        ev_exact = [[250.0 + 0.95 * sh_exact[y][x] for x in range(7)] for y in range(7)]
+        err = [[5.0 for _ in range(7)] for _ in range(7)]
+        fit = repro.fit_tess_7x7_bilinear_shift(ev_exact, tmpl, err, search_radius_px=2.5, coarse_step_px=0.25, fine_step_px=0.05)
+        self.assertGreater(fit["chi2_reduction_vs_attenuation_pct"], 99.9)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["recovered_amplitude_scale"], 0.95, places=3)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], 1.8, places=2)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], -0.5, places=2)
+
+        # 15x15 Sector 64 vertical bleed column step + steady 3x3 core
+        prev15 = [[200.0 for _ in range(15)] for _ in range(15)]
+        ev15 = [[200.0 for _ in range(15)] for _ in range(15)]
+        for y in range(6, 9):
+            for x in range(6, 9):
+                prev15[y][x] = 1700.0
+                ev15[y][x] = 1700.5
+        for y in range(15):
+            prev15[y][4] = 95000.0
+            ev15[y][4] = 108500.0
+        ev15[9][5] = 35000.0
+        prev15[9][5] = 15000.0
+        s64 = repro.analyze_tess_s64_bleed_cutout(ev15, prev15, target_xy=(7.0, 7.0))
+        self.assertTrue(s64["bleed_column_culprit_confirmed"])
+        self.assertGreater(s64["bleed_peak_e_per_s_px"], 100000.0)
+        self.assertLess(abs(s64["adjacent_3x3_raw_diff_pct"]), 0.2)
+
+    def test_reproducer_trap5_unwise_w3_675_envelope_synthetic(self) -> None:
+        import math
+
+        # Synthetic 21x21 unWISE W3 stamp: 25% host at (10.0, 10.0) + 75% galaxy at (9.1, 10.5)
+        sig = (6.5 / 2.75) / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+        img = []
+        iv = []
+        for y in range(21):
+            row_i = []
+            row_v = []
+            for x in range(21):
+                p_t = math.exp(-0.5 * (((x - 10.0) ** 2 + (y - 10.0) ** 2) / (sig * sig)))
+                p_g = math.exp(-0.5 * (((x - 9.1) ** 2 + (y - 10.5) ** 2) / (sig * sig)))
+                row_i.append(50.0 + 4000.0 * p_t + 12000.0 * p_g)
+                row_v.append(1.0 / (300.0 * 300.0))
+            img.append(row_i)
+            iv.append(row_v)
+        env = repro.compute_unwise_w3_675_envelope(img, iv, target_xy=(10.0, 10.0), gal_xy=(9.1, 10.5))
+        self.assertEqual(env["n_configurations"], 675)
+        base = env["baseline_wf1p0_point_gal_0shift_free_plane"]
+        self.assertIsNotNone(base)
+        self.assertAlmostEqual(base["host_flux_fraction"], 0.25, delta=0.02)
+        self.assertAlmostEqual(base["galaxy_flux_fraction"], 0.75, delta=0.02)
+
+    def test_reproducer_cli_out_file_and_bad_traps_exit2(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out_p = Path(td) / "repro_dry.json"
+            p_ok = subprocess.run(
+                [
+                    sys.executable, "-W", "error::RuntimeWarning", str(REPRO_SCRIPT),
+                    "--mode", "dry-run", "--traps", "trap1,trap3,trap5", "--out", str(out_p),
+                ],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p_ok.returncode, 0, p_ok.stderr)
+            self.assertTrue(out_p.exists())
+            rep = json.loads(out_p.read_text(encoding="utf-8"))
+            self.assertEqual(sorted(rep["selected_traps"].keys()), ["trap1", "trap3", "trap5"])
+            self.assertEqual(repro._check_unsafe_ints(rep), [])
+
+            p_bad = subprocess.run(
+                [sys.executable, "-W", "error::RuntimeWarning", str(REPRO_SCRIPT), "--mode", "dry-run", "--traps", "trap99"],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p_bad.returncode, 2)
+            self.assertNotIn("Traceback", p_bad.stderr)
+
+    def test_reproducer_bullet3_keplerian_loo_and_bit20_purity_solver(self) -> None:
+        import math
+
+        # Verify Kepler's equation inversion across eccentricities
+        for ecc in (0.0, 0.25, 0.65, 0.90):
+            for m_rad in (-2.1, 0.0, 0.7, 2.8):
+                ea = repro.solve_kepler_eccentric_anomaly(m_rad, ecc)
+                resid = math.remainder((ea - ecc * math.sin(ea)) - m_rad, 2.0 * math.pi)
+                self.assertLess(abs(resid), 1.0e-10)
+
+        # Synthetic binary (P=250 d, e=0.30, t_peri=100 d): 10 clean Bit 20=0 transits on orbit + 2 Bit 20=1 transits with 150 km/s outlier
+        per, ecc, tp = 250.0, 0.30, 100.0
+        tp_tcb = tp + 2739.375
+        gamma_true, a_true, b_true = -15.0, 18.0, -9.0
+        eps = []
+        for k in range(10):
+            t_rv = 2000.0 + 37.0 * k
+            phi = repro._kepler_design_row(t_rv, per, ecc, tp_tcb)
+            v = gamma_true * phi[0] + a_true * phi[1] + b_true * phi[2] + (0.2 if k % 2 == 0 else -0.2)
+            eps.append({
+                "obs_time_rv": t_rv,
+                "radial_velocity": v,
+                "radial_velocity_error": 1.0,
+                "rv_validity_flag": True,
+                "rv_invalid_reason": 0,
+                "radial_velocity_status": "0",
+            })
+        for k, spike in enumerate((3.0, 150.0)):
+            t_rv = 2400.0 + 41.0 * k
+            phi = repro._kepler_design_row(t_rv, per, ecc, tp_tcb)
+            v = gamma_true * phi[0] + a_true * phi[1] + b_true * phi[2] + spike
+            eps.append({
+                "obs_time_rv": t_rv,
+                "radial_velocity": v,
+                "radial_velocity_error": 2.0,
+                "rv_validity_flag": True,
+                "rv_invalid_reason": 0,
+                "radial_velocity_status": str(1 << 20),
+            })
+
+        res = repro.evaluate_bit20_paired_orbit_purity(
+            {"4123968056563767808": eps},
+            {"4123968056563767808": {"period": per, "eccentricity": ecc, "t_periastron": tp}},
+        )
+        self.assertEqual(res["n_paired_stars_fitted"], 1)
+        self.assertEqual(res["n_oos_b20_transits"], 2)
+        self.assertEqual(res["n_loo_cln_transits"], 10)
+        self.assertEqual(res["n_stars_rms_improved"], 1)
+        self.assertGreater(res["orbit_rms_before_after_median_kms"][0], 20.0)
+        self.assertLess(res["orbit_rms_before_after_median_kms"][1], 0.5)
+        self.assertEqual(res["extreme_tails"]["gt_100_kms"]["b20_k"], 1)
+        self.assertEqual(res["extreme_tails"]["gt_100_kms"]["cln_k"], 0)
 
 
 if __name__ == "__main__":

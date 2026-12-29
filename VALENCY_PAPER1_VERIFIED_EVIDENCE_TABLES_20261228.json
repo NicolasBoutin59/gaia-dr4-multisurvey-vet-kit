@@ -7,7 +7,7 @@
   },
   "companion_toolkit": {
     "filename": "gaia_dr4_multisurvey_vet_kit.py",
-    "version": "1.2.0",
+    "version": "1.2.2",
     "bytes": 105000,
     "sha256": "24fcf60832f0cce9b6a8d8a1b0729cde918606458e9b63ed7ea7631ff23df03d",
     "stdlib_only": true,
@@ -7982,6 +7982,327 @@
           "2. A small ratio f_M_ast / f_M_spec << 1 can arise physically ONLY when a luminous companion or unresolved third light contributes flux ratio l ~ q (canceling the photocenter wobble: |1 - l/q| << 1), OR when the measured K_1 (hence f_M_spec) is spuriously inflated by blended/ambiguous SB2/crowded RVS spectra (precisely what RVS Bit 20 flags!).",
           "3. Even for a luminous twin, an unblended main-sequence primary cannot reach f_M_spec = 15-267 M_sun without either a massive dark companion (which would require f_M_ast >= f_M_spec!) or spurious RV inflation."
         ]
+      },
+      "bullet3_empirical_rv_accuracy_and_external_spectrograph_validation": {
+        "schema": "bullet3_bit20_empirical_and_external_validation.1",
+        "generated_utc": "2026-12-29T10:41:44Z",
+        "scope": {
+          "n_public_open_nss_stars_audited": 657,
+          "n_withheld_active_targets_used": 0,
+          "gaia_dr4_source": "Live ESA Gaia DR4 CDN RvsEpochParametersSingle (https://cdn.gea.esac.esa.int)",
+          "external_spectrograph_source": "Live Harvard CfA VizieR (V/156/dr7slrs, V/156/dr7mrs, III/286/catalog, J/MNRAS/506/150/spect, III/283/ravedr6)",
+          "n_stars_with_rvs_fetched": 657,
+          "n_fetch_errors": 0,
+          "n_vizier_errors": 0
+        },
+        "transit_inventory_public_657": {
+          "total_rvs_transits": 19408,
+          "valid_true_inv0_finite_transits": 16013,
+          "bit20_valid_inv0_transits": 3456,
+          "bit20_valid_inv0_fraction": 0.21582,
+          "clean_bit20_0_valid_inv0_transits": 12557,
+          "stars_with_any_valid_inv0": 598,
+          "stars_with_bit20_valid_inv0": 443,
+          "stars_paired_both_b20_and_cln": 433
+        },
+        "test_a_paired_loo_keplerian_and_purity": {
+          "n_paired_stars_any": 433,
+          "formal_rv_error_inflation_ratio_paired": 1.433,
+          "formal_rv_error_b20_vs_cln_median_kms": [
+            5.2075,
+            3.634
+          ],
+          "formal_rv_error_wilcoxon_p": 2.6964931882295047e-59,
+          "n_paired_stars_keplerian_fitted": 391,
+          "n_oos_b20_transits": 3117,
+          "n_loo_cln_transits": 8865,
+          "abs_resid_median_kms_b20_vs_cln_loo": [
+            4.635,
+            2.5555
+          ],
+          "abs_resid_p95_kms_b20_vs_cln_loo": [
+            34.5565,
+            12.3984
+          ],
+          "abs_resid_mwu_p": 1.6753593101006614e-132,
+          "paired_star_median_abs_resid_wilcoxon": {
+            "frac_b20_gt_cln": 0.711,
+            "ratio_of_medians": 1.4634,
+            "p_one_sided_greater": 1.56257109536352e-24
+          },
+          "bulk_core_normalized_z_caveat": {
+            "pooled_z_sigma_rv_median_b20_vs_cln": [
+              0.8374,
+              0.7905
+            ],
+            "paired_star_median_z_sigma_rv_p": 0.1612858009324215,
+            "paired_star_median_z_sigma_pred_p": 0.014104495998646221
+          },
+          "extreme_outlier_rates_beyond_formal_errors": {
+            "gt_5sigma_formal_rv_err": {
+              "b20_k": 90,
+              "b20_n": 3117,
+              "b20_rate": 0.02887,
+              "cln_k": 54,
+              "cln_n": 8865,
+              "cln_rate": 0.00609,
+              "rate_ratio_b20_over_cln": 4.74,
+              "fisher_p_greater": 2.2437802192743313e-20
+            },
+            "gt_5sigma_pred_se": {
+              "b20_k": 67,
+              "b20_n": 3117,
+              "b20_rate": 0.0215,
+              "cln_k": 29,
+              "cln_n": 8865,
+              "cln_rate": 0.00327,
+              "rate_ratio_b20_over_cln": 6.571,
+              "fisher_p_greater": 2.6072556234516186e-19
+            },
+            "gt_20_kms": {
+              "b20_k": 306,
+              "b20_n": 3117,
+              "b20_rate": 0.09817,
+              "cln_k": 210,
+              "cln_n": 8865,
+              "cln_rate": 0.02369,
+              "rate_ratio_b20_over_cln": 4.144,
+              "fisher_p_greater": 5.554960022735065e-60
+            },
+            "gt_50_kms": {
+              "b20_k": 91,
+              "b20_n": 3117,
+              "b20_rate": 0.02919,
+              "cln_k": 41,
+              "cln_n": 8865,
+              "cln_rate": 0.00462,
+              "rate_ratio_b20_over_cln": 6.312,
+              "fisher_p_greater": 3.8177263222460306e-25
+            },
+            "gt_100_kms": {
+              "b20_k": 39,
+              "b20_n": 3117,
+              "b20_rate": 0.01251,
+              "cln_k": 12,
+              "cln_n": 8865,
+              "cln_rate": 0.00135,
+              "rate_ratio_b20_over_cln": 9.243,
+              "fisher_p_greater": 6.459638266620293e-14
+            }
+          },
+          "high_snr_matched_control_snr_ge_5_err_le_10": {
+            "abs_resid_ratio": 1.6506,
+            "abs_resid_mwu_p": 9.493355636693668e-07,
+            "z_sigma_rv_ratio": 1.2993,
+            "z_sigma_rv_mwu_p": 0.01853743763560321
+          },
+          "before_vs_after_masking_bit20": {
+            "orbit_rms_median_kms_before_after": [
+              5.4396,
+              3.7841
+            ],
+            "orbit_rms_p95_kms_before_after": [
+              22.9587,
+              12.3813
+            ],
+            "orbit_rms_improved_frac": 0.7903,
+            "orbit_rms_wilcoxon_p": 1.0441185966026133e-44,
+            "chi2_nu_median_before_after": [
+              1.4578,
+              1.1793
+            ],
+            "chi2_nu_wilcoxon_p": 1.8822195290476728e-11,
+            "predictive_Q_55_45_median_before_after": [
+              0.6537,
+              0.7128
+            ],
+            "predictive_Q_wilcoxon_p": 0.0007216518212243506,
+            "broken_orbit_purity_cuts": {
+              "orbit_rms_gt_20_kms": {
+                "n_stars": 391,
+                "before_count": 25,
+                "after_count": 10,
+                "cleared_by_masking": 15,
+                "newly_triggered_by_masking": 0,
+                "net_reduction_frac": 0.6,
+                "mcnemar_p_greater": 3.0517578125e-05
+              },
+              "orbit_rms_gt_15_kms": {
+                "n_stars": 391,
+                "before_count": 31,
+                "after_count": 16,
+                "cleared_by_masking": 16,
+                "newly_triggered_by_masking": 1,
+                "net_reduction_frac": 0.4839,
+                "mcnemar_p_greater": 0.0001373291015625
+              },
+              "orbit_chi2_nu_gt_5": {
+                "n_stars": 391,
+                "before_count": 22,
+                "after_count": 8,
+                "cleared_by_masking": 17,
+                "newly_triggered_by_masking": 3,
+                "net_reduction_frac": 0.6364,
+                "mcnemar_p_greater": 0.0012884140014648438
+              },
+              "orbit_chi2_nu_gt_3": {
+                "n_stars": 391,
+                "before_count": 61,
+                "after_count": 22,
+                "cleared_by_masking": 44,
+                "newly_triggered_by_masking": 5,
+                "net_reduction_frac": 0.6393,
+                "mcnemar_p_greater": 3.79857922894189e-09
+              }
+            },
+            "cohort_wide_outlier_purity_598_stars": {
+              "total_outliers_with_valid_rv": 43,
+              "pass_N_valid_ge_6_before_mask": 29,
+              "pass_N_clean_ge_6_after_mask": 8,
+              "outliers_removed_by_b20_mask": 21,
+              "outlier_rejection_frac_of_passing": 0.7241,
+              "total_non_outliers_with_valid_rv": 555,
+              "non_outliers_pass_N_valid_ge_6_before": 554,
+              "non_outliers_pass_N_clean_ge_6_after": 538,
+              "non_outlier_retention_frac": 0.9711,
+              "outlier_share_before": 0.04974,
+              "outlier_share_after": 0.01465,
+              "fisher_p_outlier_vs_non_outlier_removal": 2.714982095389062e-22
+            },
+            "top_5_public_rms_reduction_examples": [
+              {
+                "source_id": "4123968056563767808",
+                "n_cln": 9,
+                "n_b20": 11,
+                "med_abs_b20_kms": 4.247,
+                "med_abs_cln_loo_kms": 3.763,
+                "max_abs_b20_kms": 215.609,
+                "rms_before_kms": 46.51,
+                "rms_after_kms": 3.382,
+                "chi2_before": 79.095,
+                "chi2_after": 1.28,
+                "fm_spec_before": 0.0893,
+                "fm_spec_after": 0.2877,
+                "fm_ast": 0.762
+              },
+              {
+                "source_id": "2205070917407893120",
+                "n_cln": 7,
+                "n_b20": 16,
+                "med_abs_b20_kms": 215.391,
+                "med_abs_cln_loo_kms": 177.526,
+                "max_abs_b20_kms": 514.115,
+                "rms_before_kms": 170.414,
+                "rms_after_kms": 133.168,
+                "chi2_before": 11.606,
+                "chi2_after": 4.382,
+                "fm_spec_before": 9.0053,
+                "fm_spec_after": 29.262,
+                "fm_ast": 0.7007
+              },
+              {
+                "source_id": "6015359056795789184",
+                "n_cln": 29,
+                "n_b20": 5,
+                "med_abs_b20_kms": 9.743,
+                "med_abs_cln_loo_kms": 2.644,
+                "max_abs_b20_kms": 217.277,
+                "rms_before_kms": 37.161,
+                "rms_after_kms": 3.636,
+                "chi2_before": 25.312,
+                "chi2_after": 1.058,
+                "fm_spec_before": 0.0013,
+                "fm_spec_after": 0.0076,
+                "fm_ast": 0.4565
+              },
+              {
+                "source_id": "5964737812025466496",
+                "n_cln": 12,
+                "n_b20": 6,
+                "med_abs_b20_kms": 7.889,
+                "med_abs_cln_loo_kms": 5.864,
+                "max_abs_b20_kms": 181.885,
+                "rms_before_kms": 38.39,
+                "rms_after_kms": 5.02,
+                "chi2_before": 65.26,
+                "chi2_after": 1.564,
+                "fm_spec_before": 0.3568,
+                "fm_spec_after": 0.3691,
+                "fm_ast": 0.7435
+              },
+              {
+                "source_id": "6053579524099564800",
+                "n_cln": 11,
+                "n_b20": 24,
+                "med_abs_b20_kms": 16.931,
+                "med_abs_cln_loo_kms": 23.403,
+                "max_abs_b20_kms": 203.013,
+                "rms_before_kms": 54.319,
+                "rms_after_kms": 21.546,
+                "chi2_before": 4.571,
+                "chi2_after": 0.603,
+                "fm_spec_before": 0.1732,
+                "fm_spec_after": 1.326,
+                "fm_ast": 0.3585
+              }
+            ]
+          }
+        },
+        "test_b_external_spectrograph_ruler": {
+          "n_public_stars_matched_any_survey": 49,
+          "n_paired_stars": 35,
+          "by_survey_counts_raw_vizier": {
+            "APOGEE_DR17": 13,
+            "GALAH_DR3": 4,
+            "LAMOST_DR7_LRS": 30,
+            "LAMOST_DR7_MRS": 6,
+            "RAVE_DR6": 4
+          },
+          "pooled_all_matched_median_kms_b20_vs_cln": [
+            10.2979,
+            6.8915
+          ],
+          "pooled_all_matched_mwu_p": 2.9121399700517587e-07,
+          "pooled_paired_median_kms_b20_vs_cln": [
+            10.2979,
+            7.3758
+          ],
+          "pooled_paired_mwu_p": 1.3371315105162514e-06,
+          "high_precision_non_lrs_median_kms_b20_vs_cln": [
+            8.8563,
+            4.8849
+          ],
+          "high_precision_non_lrs_mwu_p": 2.3295655279757843e-05,
+          "excess_gt_max_20_2K1_all": {
+            "b20_k": 14,
+            "b20_n": 286,
+            "b20_rate": 0.04895,
+            "cln_k": 11,
+            "cln_n": 1273,
+            "cln_rate": 0.00864,
+            "rate_ratio_b20_over_cln": 5.665,
+            "fisher_p_greater": 2.3306097899664646e-05
+          },
+          "excess_gt_50_kms_all": {
+            "b20_k": 6,
+            "b20_n": 286,
+            "b20_rate": 0.02098,
+            "cln_k": 4,
+            "cln_n": 1273,
+            "cln_rate": 0.00314,
+            "rate_ratio_b20_over_cln": 6.677,
+            "fisher_p_greater": 0.003931569521356448
+          },
+          "paired_star_median_wilcoxon_caveat_p": 0.15503869974054396,
+          "public_paired_flagship_ids": [
+            "176636714801064704",
+            "180106640357339136",
+            "182080671748985728",
+            "1824785888771590784",
+            "2017355489080577024"
+          ]
+        },
+        "honest_interpretation": "Bit 20=1 & rv_validity_flag==True & rv_invalid_reason==0 transits are not uniformly broken in their median core because DPAC inflates their formal errors by 1.43x paired, but they carry a 4.7x-9.2x catastrophic outlier tail beyond formal error bars (>5 sigma and >50-100 km/s; corroborated 5.67x externally above max(20, 2*K1)). Masking Bit 20 reduces broken orbits by 60-64%, improves orbit RMS on 79.0% of paired stars, and rejects 72.4% of passing high-f_M_spec outliers while retaining 97.1% of clean stars."
       }
     },
     "pillar_5_cross_survey_spoc_ztf_2d_loo_and_unwise_w3_budget": {

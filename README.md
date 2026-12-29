@@ -7,27 +7,27 @@ Companion verification toolkit, public evidence tables, real-archive regression 
 
 ## Overview
 
-`gaia_dr4_multisurvey_vet_kit.py` (`v1.2.1`) is a zero-dependency Python 3.10+ standard-library toolkit that screens five operational artifact modes across Gaia Data Release 4 (DR4), TESS, ZTF DR24, and WISE/NEOWISE before committing spectroscopic follow-up:
+`gaia_dr4_multisurvey_vet_kit.py` (`v1.2.2`) is a zero-dependency Python 3.10+ standard-library toolkit that screens five operational artifact modes across Gaia Data Release 4 (DR4), TESS, ZTF DR24, and WISE/NEOWISE before committing spectroscopic follow-up:
 
 1. **Trap 1 (Gaia DR4 `BP/RP` Excursions vs. Exact Same-`transit_id` `G`):** Exact `transit_id` focal-plane consistency screen (`vet_gaia_bprp_same_transit`) with `HOLD_NO_G` handling (no twin-FoV fallback), three-regime `phot_ccd_proc_flags[10/11]` vs. `xp_ccd_info_flags[0/1]` decomposition preserving DPAC `Bit 7`, and ESA DR4 `v3.5` passband-calibrated color Equation (1) with `UNASSESSABLE_COLOR_BLIND` reporting.
 2. **Trap 2 (TESS Sector 110 Cross-Camera Pointing, Sector 64 Bleed Column, & `60-90"` Wings):** Same-exposure field-control checks, WCS shift guard (`> 0.50 px`), duplicated `FFIINDEX` warning, reproducible `7x7` quiet-template sub-pixel shift-plus-amplitude forward model (`fit_tess_7x7_shift_amplitude`), negative-flux / bleed-column checks, and `60-90"` `G + 1.0` crowding susceptibility triggers paired with difference-image centroid offsets (`> 0.75 px`).
 3. **Trap 3 (Gaia DR4 Silent-Zero `ipd_frac_multi_peak` Schema Asymmetry):** Explicit `source_id`-verified join against `gaiadr4.all_source_astrometry` (`vet_gaia_nss_ipd_asa_join`), failing closed when joined diagnostics are absent.
-4. **Trap 4 (Gaia DR4 RVS Three-Mask `Bit 20` & `Bit 54` Coupling Guard):** Disambiguated 64-bit mask screening enforcing same-row joint `(Bit 20 == 1 & rv_validity_flag == True & rv_invalid_reason == 0)` checks, full bitwise `rv_invalid_reason != 0` auditing (catching single-bit `2`, composite non-Bit-11 `514 = 512 | 2`, and composite Bit-11 `2050 = 2048 | 2`), and `Bit 54` preliminary CU4 orbit coupling at scale `0.146 a_0 / K_1`.
-5. **Trap 5 (Cross-Survey Hygiene):** Sign-consistent TESS-SPOC/QLP checks, ZTF DR24 `INFOBITS < 2^25` + leave-one-out 2D spatial extinction plane calibration across same-CCD peers (`>= 10` peers), and integer-safe NEOWISE exposure quality (`moon_masked in {'00', '0'}`) + unWISE `W3` PSF attribution checks.
+4. **Trap 4 (Gaia DR4 RVS Three-Mask `Bit 20`, Paired Keplerian Purity, & `Bit 54` Coupling Guard):** Disambiguated 64-bit mask screening enforcing same-row joint `(Bit 20 == 1 & rv_validity_flag == True & rv_invalid_reason == 0)` checks, full bitwise `rv_invalid_reason != 0` auditing (catching single-bit `2`, composite non-Bit-11 `514 = 512 | 2`, and composite Bit-11 `2050 = 2048 | 2`), paired zero-leakage LOO Keplerian orbit-purity & external spectrograph (`APOGEE/GALAH/LAMOST/RAVE`) validation (`4.7x-9.2x` catastrophic outlier tail beyond formal error bars, `79.0%` orbit RMS improvement, `60-64%` broken-orbit drop), and `Bit 54` preliminary CU4 orbit coupling at scale `0.146 a_0 / K_1`.
+5. **Trap 5 (Cross-Survey Hygiene):** Sign-consistent TESS-SPOC/QLP checks, ZTF DR24 `INFOBITS < 2^25` + leave-one-out 2D spatial extinction plane calibration across same-CCD peers (`>= 10` peers), and integer-safe NEOWISE exposure quality (`moon_masked in {'00', '0'}`) + live 675-configuration unWISE `W3` PSF attribution checks.
 
 All 64-bit Gaia `source_id` and `transit_id` identifiers are validated and preserved as lossless decimal strings to prevent IEEE-754 floating-point truncation.
 
 ## Quickstart
 
-No third-party packages are required to run the verification toolkit or regression tests (Python 3.10+ standard library only):
+No third-party packages are required to run the verification toolkit, offline regression tests, or dry-run archive validation (Python 3.10+ standard library only):
 
 ```bash
 python -W error::RuntimeWarning gaia_dr4_multisurvey_vet_kit.py --self-test
 python -W error::RuntimeWarning -m unittest discover -s tests -v
-python -W error::RuntimeWarning reproduce_from_archives.py --dry-run
+python -W error::RuntimeWarning reproduce_from_archives.py --mode dry-run
 ```
 
-This runs all 28 built-in unit regression tests (`28/28 PASS`), all 9 real public-archive and CLI regression tests (`9/9 PASS`), and offline validation of all five public archive query recipes.
+This runs all 28 built-in unit regression tests (`28/28 PASS`), all 15 real public-archive, solver, CI, and CLI regression tests (`15/15 PASS`, total **`43/43 PASS`**), and offline validation of all five public archive manifests, deterministic Clopper-Pearson 95% CIs, and ZTF 2D LOO plane checks.
 
 To audit a custom candidate payload JSON (missing, unreadable, or malformed JSON files return clean exit code `2` with an actionable error message and no traceback):
 
@@ -35,23 +35,42 @@ To audit a custom candidate payload JSON (missing, unreadable, or malformed JSON
 python gaia_dr4_multisurvey_vet_kit.py --audit-json your_candidate.json
 ```
 
-To inspect or execute live public-archive verification queries against ESA Gaia DR4 TAP and IRSA TAP over HTTPS:
+## Live Public-Archive Cohort-to-Table Regeneration (`reproduce_from_archives.py`)
+
+`reproduce_from_archives.py` (`v1.2.2`) streams live public archive data directly in memory (zero large local downloads) and compares recomputed statistics, pixel fits, and sensitivity envelopes against `VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json`.
+
+Optional scientific packages for `--mode live`:
 
 ```bash
-python reproduce_from_archives.py --dry-run
-python reproduce_from_archives.py --live --trap trap3
+pip install pyarrow numpy scipy astropy
+```
+
+Examples:
+
+```bash
+# Offline stdlib-only manifest, CI, and fixture verification (0 network calls)
+python -W error::RuntimeWarning reproduce_from_archives.py --mode dry-run
+
+# Fast live smoke verification across all 5 traps (6 ESA DR4 CDN Parquet shards, MAST TESSCut S110/S64,
+# ESA DR4 TAP/CDN on 25 public open NSS IDs + all 5 Table A4 flagships + Bullet #3 Keplerian/VizieR ruler,
+# IRSA ZTF DR24 IBE/TAP, and live unWISE W3 675-config FITS envelope)
+python -W error::RuntimeWarning reproduce_from_archives.py --mode live --traps all --max-per-shard 50 --nss-limit 25 --out live_repro_report.json
+
+# Full public cohort regeneration (15,000 stars across 6 ESA CDN shards + all 657/689 released public open NSS IDs;
+# 32 active follow-up targets remain intentionally withheld from the public manifest)
+python -W error::RuntimeWarning reproduce_from_archives.py --mode live --traps all --max-per-shard 2500 --all-public --out full_public_repro.json
 ```
 
 ## Repository Contents
 
-* `gaia_dr4_multisurvey_vet_kit.py`: Standalone pure-stdlib verification toolkit (`v1.2.1`, MIT license).
-* `reproduce_from_archives.py`: Zero-dependency public archive query reproducer (`--dry-run` default for offline CI; `--live` for HTTPS TAP verification across all 5 traps).
+* `gaia_dr4_multisurvey_vet_kit.py`: Standalone pure-stdlib verification toolkit (`v1.2.2`, MIT license).
+* `reproduce_from_archives.py`: Live public-archive cohort-to-table regenerator (`v1.2.2`; `--mode dry-run` pure Python stdlib default; `--mode live` streams ESA DR4 CDN Parquet, ESA DR4 TAP, MAST TESSCut, IRSA ZTF/AllWISE, unWISE W3 FITS, and Harvard CfA VizieR over HTTPS and diffs against schema-v3 tables).
 * `fixtures/public_archive_examples_v1.json`: Verified real public-archive regression fixture derived directly from `VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json` (lossless 64-bit string IDs across Traps 1-5).
-* `tests/test_public_archive_regressions.py`: Standard-library `unittest` suite testing real public-archive rows across all 5 traps, friendly CLI exit-code-2 handling, and offline archive-recipe checks.
-* `VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json`: Public verified evidence tables, cohort manifests, and Section 8.2 worked examples (`schema: valency_paper1_verified_evidence_tables.3`, `CC-BY-4.0`).
+* `tests/test_public_archive_regressions.py`: Standard-library `unittest` suite (`15` tests) covering real public-archive rows across Traps 1-5, exact Clopper-Pearson/Fisher/Mann-Whitney statistics, 3-regime Trap 1 evaluator, 7x7 bilinear shift & S64 bleed solvers, Bullet #3 LOO Keplerian orbit-purity solver, 675-config unWISE W3 envelope solver, and friendly CLI exit-code-2 handling.
+* `VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json`: Public verified evidence tables, 657/689 released open NSS source IDs (32 active follow-up targets withheld), Bullet #3 paired Keplerian & external spectrograph validation summary, and Section 8.2 worked examples (`schema: valency_paper1_verified_evidence_tables.3`, `CC-BY-4.0`).
 * `figures/build_valency_paper1_figures.py`: 100% standalone 300-DPI figure-generation script reading only the shipped JSONs (requires `matplotlib` and `numpy`).
 * `figures/valency_paper1_plot_aggregates_20261228.json`: Verified plot aggregates read by `build_valency_paper1_figures.py`.
-* `CITATION.cff`: Citation metadata linking this repository and `doi:10.83295/un4w-rhm8`.
+* `CITATION.cff`: Citation metadata linking this repository (`v1.2.2`) and `doi:10.83295/un4w-rhm8`.
 * `LICENSE`: MIT License covering all code in this repository.
 
 ## Reproducing the Figures
