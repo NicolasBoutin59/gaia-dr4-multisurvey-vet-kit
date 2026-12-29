@@ -67,13 +67,18 @@ License: MIT
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import math
 import statistics
+import sys
+import tempfile
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 # Official ESA Gaia DR4 v3.5 passband Vega & AB zeropoints (2026-12-18 release)
 GAIA_DR4_V35_ZP_VEGA_G: float = 25.6273
@@ -2261,6 +2266,33 @@ def run_self_test() -> int:
         f"f_BP(A0)={f_a0:.4f}, f_BP(M4)={f_m4:.4f}",
     ))
 
+    # 8. Core Friendly CLI Error Handling (missing file & malformed JSON -> exit 2, zero Traceback)
+    buf_missing = io.StringIO()
+    with contextlib.redirect_stderr(buf_missing):
+        rc_missing = main(["--audit-json", "nonexistent_audit_payload_0000.json"])
+    err_missing = buf_missing.getvalue()
+    results.append((
+        "Core_CLI_MissingAuditJSON_CleanExit2",
+        (rc_missing == 2) and ("Traceback" not in err_missing) and ("not found" in err_missing.lower()),
+        f"rc={rc_missing}, msg={err_missing.strip()[:60]}",
+    ))
+
+    buf_badjson = io.StringIO()
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        tf.write("{bad json")
+        bad_path = tf.name
+    try:
+        with contextlib.redirect_stderr(buf_badjson):
+            rc_badjson = main(["--audit-json", bad_path])
+    finally:
+        Path(bad_path).unlink(missing_ok=True)
+    err_badjson = buf_badjson.getvalue()
+    results.append((
+        "Core_CLI_MalformedAuditJSON_CleanExit2",
+        (rc_badjson == 2) and ("Traceback" not in err_badjson) and ("invalid json" in err_badjson.lower()),
+        f"rc={rc_badjson}, msg={err_badjson.strip()[:60]}",
+    ))
+
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     n_pass = sum(1 for _, ok, _ in results if ok)
     print(f"gaia_dr4_multisurvey_vet_kit.py v{__version__} --self-test ({n_pass}/{len(results)} synthetic unit tests PASS in {elapsed_ms:.2f} ms)")
@@ -2296,33 +2328,76 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.self_test or args.audit_json is None:
         return run_self_test()
 
-    payload = _load_json_strict(args.audit_json)
+    try:
+        payload = _load_json_strict(args.audit_json)
+    except FileNotFoundError:
+        print(
+            f"Error: audit JSON file not found: {args.audit_json}. "
+            "Provide an existing JSON file path or run --self-test.",
+            file=sys.stderr,
+        )
+        return 2
+    except IsADirectoryError:
+        print(
+            f"Error: expected a JSON file for --audit-json, got directory: {args.audit_json}",
+            file=sys.stderr,
+        )
+        return 2
+    except OSError as exc:
+        print(
+            f"Error: unable to read audit JSON file '{args.audit_json}': {exc.strerror or exc}",
+            file=sys.stderr,
+        )
+        return 2
+    except json.JSONDecodeError as exc:
+        print(
+            f"Error: invalid JSON in '{args.audit_json}' (line {exc.lineno}, col {exc.colno}): {exc.msg}",
+            file=sys.stderr,
+        )
+        return 2
+    except ValueError as exc:
+        print(f"Error: invalid JSON value in '{args.audit_json}': {exc}", file=sys.stderr)
+        return 2
+
     if not isinstance(payload, dict):
-        raise ValueError("Audit JSON payload must be a top-level object")
+        print(
+            f"Error: audit JSON payload in '{args.audit_json}' must be a top-level JSON object.",
+            file=sys.stderr,
+        )
+        return 2
     allowed = {"bprp", "tess", "tess_7x7", "asa_ipd", "rvs", "tess_zp", "ztf", "ztf_2d_loo", "neowise"}
     unknown = sorted(set(payload.keys()) - allowed)
     if unknown:
-        raise ValueError(f"Unknown top-level audit JSON keys: {unknown}")
+        print(
+            f"Error: unknown top-level audit JSON key(s) {unknown}; allowed keys are {sorted(allowed)}.",
+            file=sys.stderr,
+        )
+        return 2
 
-    out: Dict[str, Any] = {"toolkit_version": __version__, "results": {}}
-    if "bprp" in payload:
-        out["results"]["bprp"] = vet_gaia_bprp_same_transit(**payload["bprp"])
-    if "tess" in payload:
-        out["results"]["tess"] = vet_tess_shared_shutter_and_wings(**payload["tess"])
-    if "tess_7x7" in payload:
-        out["results"]["tess_7x7"] = fit_tess_7x7_shift_amplitude(**payload["tess_7x7"])
-    if "asa_ipd" in payload:
-        out["results"]["asa_ipd"] = vet_gaia_nss_ipd_asa_join(**payload["asa_ipd"])
-    if "rvs" in payload:
-        out["results"]["rvs"] = vet_gaia_rvs_bitmasks(**payload["rvs"])
-    if "tess_zp" in payload:
-        out["results"]["tess_zp"] = vet_tess_qlp_tic_zeropoint(**payload["tess_zp"])
-    if "ztf" in payload:
-        out["results"]["ztf"] = vet_ztf_dr24_event(**payload["ztf"])
-    if "ztf_2d_loo" in payload:
-        out["results"]["ztf_2d_loo"] = calibrate_ztf_2d_spatial_plane_loo(**payload["ztf_2d_loo"])
-    if "neowise" in payload:
-        out["results"]["neowise"] = vet_neowise_exposures(**payload["neowise"])
+    try:
+        out: Dict[str, Any] = {"toolkit_version": __version__, "results": {}}
+        if "bprp" in payload:
+            out["results"]["bprp"] = vet_gaia_bprp_same_transit(**payload["bprp"])
+        if "tess" in payload:
+            out["results"]["tess"] = vet_tess_shared_shutter_and_wings(**payload["tess"])
+        if "tess_7x7" in payload:
+            out["results"]["tess_7x7"] = fit_tess_7x7_shift_amplitude(**payload["tess_7x7"])
+        if "asa_ipd" in payload:
+            out["results"]["asa_ipd"] = vet_gaia_nss_ipd_asa_join(**payload["asa_ipd"])
+        if "rvs" in payload:
+            out["results"]["rvs"] = vet_gaia_rvs_bitmasks(**payload["rvs"])
+        if "tess_zp" in payload:
+            out["results"]["tess_zp"] = vet_tess_qlp_tic_zeropoint(**payload["tess_zp"])
+        if "ztf" in payload:
+            out["results"]["ztf"] = vet_ztf_dr24_event(**payload["ztf"])
+        if "ztf_2d_loo" in payload:
+            out["results"]["ztf_2d_loo"] = calibrate_ztf_2d_spatial_plane_loo(**payload["ztf_2d_loo"])
+        if "neowise" in payload:
+            out["results"]["neowise"] = vet_neowise_exposures(**payload["neowise"])
+    except (TypeError, ValueError, KeyError) as exc:
+        print(f"Error: invalid audit payload parameter in '{args.audit_json}': {exc}", file=sys.stderr)
+        return 2
+
     print(json.dumps(out, indent=2, allow_nan=False))
     return 0
 
