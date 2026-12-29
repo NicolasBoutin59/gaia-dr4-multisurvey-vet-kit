@@ -6,7 +6,8 @@
   "scope_and_provenance": {
     "n_public_open_nss_stars_audited": 657,
     "n_withheld_active_targets_used": 0,
-    "gaia_dr4_source": "Live ESA Gaia DR4 CDN RvsEpochParametersSingle (https://cdn.gea.esac.esa.int)",
+    "gaia_dr4_source": "Live ESA Gaia DR4 CDN RvsEpochParametersSingle + NssTwoBodyOrbit (https://cdn.gea.esac.esa.int)",
+    "upstream_raw_caii_outlier_source": "Archived upstream ESA Gaia DR4 RvsEpochSpectrumGoldenSample raw Ca II IRT spectral outlier labels (43 outliers among 598 valid-RV stars), used strictly for A4.raw_caii_outliers_among_598_valid_rv_stars; all other Test A/B metrics derive strictly from live scalar RvsEpochParametersSingle + NssTwoBodyOrbit + Harvard CfA VizieR",
     "external_spectrograph_source": "Live Harvard CfA VizieR (V/156/dr7slrs, V/156/dr7mrs, III/286/catalog, J/MNRAS/506/150/spect, III/283/ravedr6)",
     "n_stars_with_rvs_fetched": 657,
     "n_fetch_errors": 0,
@@ -741,6 +742,7 @@
       },
       "A4_cohort_wide_and_broken_orbit_purity": {
         "raw_caii_outliers_among_598_valid_rv_stars": {
+          "provenance_note": "Archived upstream raw Ca II IRT RvsEpochSpectrumGoldenSample spectral-outlier label table (not regenerated from scalar RvsEpochParametersSingle RVs; live scalar-RV purity is reported independently in reproduce_from_archives.py).",
           "total_outliers_with_valid_rv": 43,
           "pass_N_valid_ge_6_before_mask": 29,
           "pass_N_clean_ge_6_after_mask": 8,

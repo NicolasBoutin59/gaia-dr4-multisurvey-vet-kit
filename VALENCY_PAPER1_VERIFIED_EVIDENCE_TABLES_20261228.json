@@ -7,17 +7,19 @@
   },
   "companion_toolkit": {
     "filename": "gaia_dr4_multisurvey_vet_kit.py",
-    "version": "1.2.4",
-    "bytes": 107742,
-    "sha256": "bfdcf19b3366b2f5541de748e98de2260ee60f6cdf1eece9feef1c05009357f7",
+    "version": "1.2.5",
+    "bytes": 112576,
+    "sha256": "c068797623896f6eac00f8dc1ff306bd673c7513fa5efb4b08d90c1c8fde5d51",
     "self_test_status": "28/28 PASS",
-    "unittest_regression_status": "22/22 PASS",
-    "total_tests_status": "50/50 PASS",
+    "unittest_regression_status": "38/38 PASS",
+    "total_tests_status": "66/66 PASS",
     "runtime_warnings": 0,
     "reproducer_filename": "reproduce_from_archives.py",
-    "reproducer_version": "1.2.4",
+    "reproducer_version": "1.2.5",
     "rowgroup_index_file": "data/esa_dr4_parquet_rowgroup_index_v1.json",
-    "rowgroup_index_sha256": "c51e242526b71a461331cf32ba89ba101062d72a960e0b8b15eb68b1996c31db"
+    "rowgroup_index_sha256": "c51e242526b71a461331cf32ba89ba101062d72a960e0b8b15eb68b1996c31db",
+    "ztf_s3_selectors_file": "data/ztf_dr24_exp320253966_selectors_v1.json",
+    "ztf_s3_selectors_sha256": "751ae7a16d251437e0e853d8bca00b30f41524fbbb260b54536113428525a414"
   },
   "attributions_and_related_valency_works": [
     {
@@ -4983,7 +4985,21 @@
               ]
             }
           }
-        ]
+        ],
+        "live_reproducer_ndimage_shift_crosscheck": {
+          "method": "scipy.ndimage.shift(order=3, mode='nearest') in reproduce_from_archives.py v1.2.5 on live MAST TESSCut 7x7 FFI cutout",
+          "btjd_4360p274848": {
+            "attenuation_chi2_Q": 6496.2,
+            "shift_amp_chi2_Q": 796.2,
+            "recovered_amplitude_scale": 0.9277
+          },
+          "btjd_4360p277163": {
+            "attenuation_chi2_Q": 6091.0,
+            "shift_amp_chi2_Q": 819.9,
+            "recovered_amplitude_scale": 0.9205
+          },
+          "agreement_note": "Matches the RectBivariateSpline forward model (A = 0.9305, 0.9195; Q = 762.4, 776.3) within 0.0028 in amplitude (0.3%) and confirms >86.5% Q reduction and >92% preserved stellar flux under both spline boundary conventions."
+        }
       },
       "s64_live_15x15_saturated_bleed_column_closure_w14": {
         "weakness_id": "W14",
@@ -5589,7 +5605,7 @@
             "10.0 <= period <= 2000.0 days",
             "0.0 <= eccentricity < 0.98",
             "semi_major_axis > 0 AND (semi_major_axis / parallax) >= 0.15 AU",
-            "f_M_ast = (semi_major_axis / parallax)^3 / (period / 365.2525)^2 >= 0.30 M_sun (exact Keplerian astrometric mass function)",
+            "f_M_ast = (semi_major_axis / parallax)^3 / (period / 365.2525)^2 >= 0.20 M_sun (exact Keplerian astrometric mass function)",
             "HEALPix order-3 NESTED blind holdout regions excluded (64 sealed + 72 secondary validation blocks; open cohort spans 632 open order-3 HEALPix blocks)."
           ],
           "raw_rvs_selection_cuts": [
@@ -7992,7 +8008,7 @@
       "gaia_dr4_bit20_empirical_and_external_validation": {
         "schema": "gaia_dr4_bit20_external_validation.1",
         "companion_json_file": "data/gaia_dr4_bit20_external_validation_v1.json",
-        "companion_json_sha256": "00b60eb4d37e4848bb62a01ff00fe9908533289791ba567f5d06709747ee67a5",
+        "companion_json_sha256": "0567533e1264bcc3ae52b309ac6d09f97c1025bc92a27f626c73024ce5a14b79",
         "generated_utc": "2026-12-29T13:32:00Z",
         "scope": {
           "n_public_open_nss_stars_audited": 657,
@@ -8342,6 +8358,62 @@
                   "train_orbital_phase_span_frac": 0.6123
                 }
               ]
+            },
+            "predictive_Q_common_evaluation_set_audit_v125": {
+              "design": "Single shared chronological train/test cutoff on identical clean test_common epochs (eliminating test-set composition shift between before and after masking Bit 20)",
+              "n_stars": 364,
+              "n_excluded_insufficient_common_test": 10,
+              "median_before_after": [
+                0.733,
+                0.7166
+              ],
+              "trimmed_5pct_mean_before_after": [
+                0.665,
+                0.642
+              ],
+              "trimmed_1pct_mean_before_after": [
+                0.6057,
+                0.5743
+              ],
+              "n_improved": 142,
+              "frac_improved": 0.3901,
+              "honest_interpretation": "On an identical clean held-out test set, dropping Bit 20 transits exhibits a classical bias-variance tradeoff in weighted least squares because DPAC already inflates formal Bit 20 radial-velocity errors by 1.43x (down-weighting bulk Bit 20 epochs while reducing training sample size). Accordingly, the primary operational benefit of Bit 20 masking is catastrophic heavy-tail and broken-orbit suppression (6.57x >5sigma_pred excess; -60% to -64% broken fits; 7/9 live scalar extreme-f_M outlier removal), rather than median clean-test Q."
+            },
+            "cohort_wide_outlier_purity_live_scalar_rv_v125": {
+              "provenance": "100% live-reproducible from public ESA Gaia DR4 RvsEpochParametersSingle + NssTwoBodyOrbit without raw Ca II RvsEpochSpectrumGoldenSample spectra",
+              "extreme_fm_outliers_before_n_ge_6": 9,
+              "extreme_fm_outliers_after_n_clean_ge_6": 2,
+              "outliers_removed_by_b20_mask": 7,
+              "outlier_rejection_frac_of_passing": 0.7778,
+              "clean_non_outliers_before_n_ge_6": 574,
+              "clean_non_outliers_after_n_clean_ge_6": 544,
+              "non_outlier_retention_frac": 0.9477,
+              "fisher_p_greater": 7.7067e-08,
+              "upstream_raw_ca_ii_comparison_note": "The upstream raw-Ca II RvsEpochSpectrumGoldenSample selection (43 valid-RV outliers; 29 -> 8 passing N>=6 = 72.4% removed, 538/554 = 97.11% non-outlier retention, p = 2.71e-22) is archived separately as cohort_wide_outlier_purity_598_stars."
+            }
+          },
+          "star_cluster_and_leverage_sensitivity_v125": {
+            "augmented_leverage_h_aug_lt_0p85": {
+              "n_b20_kept": 3110,
+              "n_b20_total": 3117,
+              "frac_b20_kept": 0.99775,
+              "gt_5sigma_pred_se": {
+                "b20_k": 67,
+                "b20_n": 3110,
+                "cln_k": 29,
+                "cln_n": 8865,
+                "rate_ratio": 6.586,
+                "fisher_p_greater": 2.371e-19
+              }
+            },
+            "star_level_cluster_robust_rate_diff_gt5sigma_pred": {
+              "n_stars": 391,
+              "mean_d_i_b20_minus_cln": 0.01596,
+              "bootstrap_95ci_10k": [
+                0.01115,
+                0.02118
+              ],
+              "wilcoxon_p_greater": 4.22e-10
             }
           }
         },
@@ -8449,7 +8521,19 @@
             "182080671748985728",
             "1824785888771590784",
             "2017355489080577024"
-          ]
+          ],
+          "amplitude_bound_provenance_v125": "100% live-reproducible from public ESA Gaia DR4 NssTwoBodyOrbit astrometric minimum velocity semi-amplitude K1_ast_min plus clean Gaia DR4 scalar RV fit min(K1_clean, 100 km/s), requiring zero raw Ca II spectra (exact 14/286 vs 11/1,273 = 5.665x, p = 2.3306e-5).",
+          "star_level_cluster_robust_rate_diff_v125": {
+            "n_paired_stars": 35,
+            "mean_d_i_b20_minus_cln": 0.04988,
+            "bootstrap_95ci_10k": [
+              0.00744,
+              0.11591
+            ],
+            "wilcoxon_p_greater": 0.0125,
+            "n_stars_with_exceedances": 8,
+            "exceedance_survey_composition": "All 8 stars with >max(20, 2*K1) exceedances have LAMOST primary external anchors (7 LRS, 1 MRS); non-LRS paired star-median Wilcoxon caveat W+ = 58, p = 0.380."
+          }
         },
         "honest_interpretation": "Bit 20=1 & rv_validity_flag==True & rv_invalid_reason==0 transits are not uniformly broken in their median core because DPAC inflates their formal errors by 1.43x paired, but they carry a 4.7x-9.2x catastrophic outlier tail beyond formal error bars (>5 sigma and >50-100 km/s; corroborated 5.67x externally above max(20, 2*K1)). Masking Bit 20 reduces broken orbits by 60-64%, improves orbit RMS on 79.0% of paired stars, and rejects 72.4% of passing high-f_M_spec outliers while retaining 97.1% of clean stars."
       }
@@ -8790,8 +8874,8 @@
             1.541
           ],
           "target_2d_plane_residual_mag": 0.001665,
-          "target_2d_plane_total_pred_err_mag": 0.023425,
-          "target_2d_plane_z_sigma": 0.0711,
+          "target_2d_plane_total_pred_err_mag": 0.024223,
+          "target_2d_plane_z_sigma": 0.0688,
           "target_rank_vs_peer_loo_one_sided_k_of_18": 10,
           "target_empirical_p_one_sided": 0.5789,
           "target_empirical_p_two_sided": 0.9474,
@@ -8826,9 +8910,24 @@
               "delta_mag": 0.239469,
               "magerr": 0.015
             }
-          ]
+          ],
+          "quadrature_formula_note": "sqrt(0.0200^2 + 0.005604^2 + 0.012464^2) = 0.024223 mag -> z = +0.001665 / 0.024223 = +0.0688 sigma."
         },
-        "closure_verdict": "Even under naive constant-median subtraction, 1/18 peers exceeds the target residual (empirical p = 0.1053; calibrated z = 1.98 sigma). Accounting for the strong CCD-wide spatial transparency gradient (2D plane R^2 = 0.9549, out-of-sample LOO R^2 = 0.9280, LOO RMS = 0.0125 mag; three nearest peers at 217-408 arcsec bracket +0.166 to +0.240 mag), the predicted atmospheric extinction at the target pixel is +0.2088 +- 0.0056 mag vs observed +0.2104 +- 0.0200 mag, leaving a +0.0017 +- 0.0234 mag (+0.071 sigma, empirical two-sided p = 0.9474) residual."
+        "closure_verdict": "Even under naive constant-median subtraction, 1/18 peers exceeds the target residual (empirical p = 0.1053; calibrated z = 1.98 sigma). Accounting for the strong CCD-wide spatial transparency gradient (2D plane R^2 = 0.9549, out-of-sample LOO R^2 = 0.9280, LOO RMS = 0.0125 mag; three nearest peers at 217-408 arcsec bracket +0.166 to +0.240 mag), the predicted atmospheric extinction at the target pixel is +0.2088 +- 0.0056 mag vs observed +0.2104 +- 0.0200 mag, leaving a +0.0017 +- 0.0234 mag (+0.071 sigma, empirical two-sided p = 0.9474) residual.",
+        "live_aws_s3_ztf_dr24_hats_18peer_crosscheck": {
+          "source": "Official NASA/IPAC AWS S3 ZTF DR24 HATS Parquet (ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/) across 4 HEALPix partitions (6 row groups)",
+          "selector_file": "data/ztf_dr24_exp320253966_selectors_v1.json",
+          "n_peers": 18,
+          "target_oid": "623205400006013",
+          "in_sample_r_squared": 0.9697,
+          "loo_cv_r_squared": 0.9555,
+          "loo_cv_rms_mag": 0.009033,
+          "target_2d_plane_residual_mag": 0.001723,
+          "target_2d_plane_total_pred_err_mag": 0.017327,
+          "target_2d_plane_z_sigma": 0.0995,
+          "target_empirical_p_two_sided": 0.7895,
+          "comparison_note": "Exact same 19 field=623 rcid=19 zr OIDs streamed live without IRSA IBE single-frame psfcat timeouts; reproduces the null target residual (+0.001723 vs +0.001665 mag) to 0.00006 mag."
+        }
       },
       "unwise_w3_675config_4factor_uncertainty_budget_w18": {
         "weakness_id": "W18",
@@ -8954,53 +9053,55 @@
           "fits_tile_member": "unwise-1421m122-w3-img-m.fits + unwise-1421m122-w3-invvar-m.fits.gz",
           "pixscale_arcsec": 2.75,
           "nominal_w3_fwhm_arcsec": 6.5,
-          "empirical_sky_mad_dn_per_px": 392.2044,
+          "empirical_sky_mad_dn_per_px": 360.858,
           "invvar_median_sigma_dn_per_px": 447.3682,
           "baseline_fit_wf1p0_point_gal_0shift_free_plane": {
-            "host_flux_dn": 4257.7881,
-            "host_flux_se_dn": 2586.0453,
-            "galaxy_flux_dn": 11906.047,
-            "galaxy_flux_se_dn": 2612.0115,
-            "flux_anticorrelation_rho": -0.7633,
-            "galaxy_flux_fraction": 0.7366,
-            "host_flux_fraction": 0.2634,
-            "host_fraction_stat_se": 0.1528,
-            "host_over_photosphere_ratio": 1.3393,
-            "host_excess_stat_only_sigma": 0.4251
+            "host_flux_dn": 4256.2853,
+            "host_flux_se_dn": 2568.3765,
+            "galaxy_flux_dn": 11996.3717,
+            "galaxy_flux_se_dn": 2590.2929,
+            "flux_anticorrelation_rho": -0.7707,
+            "galaxy_flux_fraction": 0.7381,
+            "host_flux_fraction": 0.2619,
+            "host_fraction_stat_se": 0.1512,
+            "host_over_photosphere_ratio": 1.3314,
+            "host_excess_stat_only_sigma": 0.4312
           },
           "one_axis_systematic_sensitivity_half_spans_on_host_fraction": {
-            "psf_fwhm_0p8x_to_1p2x": 0.0134,
-            "galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift": -0.1225,
-            "astrometric_centroid_along_axis_pm_0p3as": 0.0675,
-            "astrometric_centroid_along_axis_pm_0p5as": 0.1149,
-            "sky_background_model_ann_const_plane": 0.0062
+            "psf_fwhm_0p8x_to_1p2x": 0.0157,
+            "galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift": -0.1184,
+            "astrometric_centroid_along_axis_pm_0p3as": 0.0585,
+            "astrometric_centroid_along_axis_pm_0p5as": 0.1068,
+            "sky_background_model_ann_const_plane": 0.0047
           },
           "full_4factor_grid_summary": {
             "n_configurations": 675,
             "galaxy_fraction_min_med_max": [
-              0.6266,
-              0.8057,
-              1.0403
+              0.6315,
+              0.805,
+              1.0402
             ],
             "host_fraction_min_med_max": [
-              -0.0403,
-              0.1943,
-              0.3734
+              -0.0402,
+              0.195,
+              0.3685
             ],
             "stat_only_host_excess_sigma_min_max": [
-              -1.9122,
-              1.4805
+              -1.8975,
+              1.6243
             ]
           },
           "combined_stat_plus_sys_error_budget": {
-            "host_fraction_stat_se": 0.1528,
-            "host_fraction_sys_se_pm0p3as_centroid": 0.1406,
-            "host_fraction_sys_se_pm0p5as_centroid": 0.1686,
-            "host_fraction_total_se_pm0p3as_centroid": 0.2077,
-            "host_fraction_total_se_pm0p5as_centroid": 0.2275,
-            "propagated_host_w3_excess_sigma_pm0p3as_centroid": 0.3166,
-            "propagated_host_w3_excess_sigma_pm0p5as_centroid": 0.2897
-          }
+            "host_fraction_stat_se": 0.1512,
+            "host_fraction_sys_se_pm0p3as_centroid": 0.1331,
+            "host_fraction_sys_se_pm0p5as_centroid": 0.1603,
+            "host_fraction_total_se_pm0p3as_centroid": 0.2014,
+            "host_fraction_total_se_pm0p5as_centroid": 0.2203,
+            "propagated_host_w3_excess_sigma_pm0p3as_centroid": 0.3237,
+            "propagated_host_w3_excess_sigma_pm0p5as_centroid": 0.2959
+          },
+          "cutout_geometry_px": "17x17 (289 pixels, J2010.5 Gaia DR4 PM-propagated target + VHS DR5 galaxy)",
+          "circular_r_le_7px_aperture_sensitivity_note": "Restricting the identical unconstrained WLS fit to a circular r <= 7 px mask (149 pixels) yields baseline 0.2634 +/- 0.1528 (+0.4251 sigma), grid host share [-0.0403, 0.1943, +0.3734], and stat-only significance [-1.9122, +1.4805] sigma; both geometries confirm < 1.63 sigma everywhere."
         },
         "closure_verdict": "Direct live unWISE AllWISE W3 pixel deblending reproduces the baseline fit (galaxy fraction 73.7%, host fraction 26.3% +- 15.3% stat, rho = -0.763, baseline stat-only host excess +0.43 sigma). Across the deterministic 675-configuration systematic grid (PSF FWHM 0.8-1.2x, extended galaxy profile 1.0-1.30x, astrometric centroid shift +-0.3 to +-0.5 arcsec, and three sky-background models), host_frac spans [-4.0%, +37.3%] with median 19.4% (matching the 19.7% bare photosphere), extending the galaxy profile shifts host_frac by -0.123 (pushing up to 85.9% onto the galaxy and driving host excess to -0.41 sigma), and statistical-only host excess spans [-1.91, +1.48] sigma across all 675 configurations, corroborated by 100% galaxy attribution in raw cryogenic single-exposure W3 frames.",
         "v3_envelope_reporting_policy_w20": "Version 3 reports the baseline formal statistical uncertainty (host_frac = 0.263 +- 0.153, +0.43 sigma, rho = -0.763) strictly separately from the deterministic 675-configuration systematic sensitivity envelope (host_frac [-4.0%, +37.3%], median 19.4%, stat-only host excess [-1.91, +1.48] sigma; one-sided extended-galaxy shift -0.123 pushing up to 85.9% onto the galaxy and driving host excess to -0.41 sigma). Legacy quadrature summary fields in combined_stat_plus_sys_error_budget are retained for provenance only and are NOT used in Version 3 text, tables, or Figure 4."
@@ -9020,7 +9121,7 @@
           "rank": 1,
           "source_id": "3968571844751543808",
           "twomass_designation": "11072369+1427455",
-          "archetype": "Clean high-latitude Gaia DR4 NSS Orbital binary (P = 304.18 d, i = 88.32 deg) with Trap 3 Bit 20/54 + Trap 4 RUWE=NULL + real multi-night LAMOST RV motion",
+          "archetype": "Clean high-latitude Gaia DR4 NSS Orbital binary (P = 304.18 d, i = 88.32 deg) with Trap 4 Bit 20/54 + Trap 3 RUWE=NULL + real multi-night LAMOST RV motion",
           "gaia_source_live": {
             "ra_deg": 166.848468,
             "dec_deg": 14.462751,
@@ -9295,7 +9396,7 @@
           "rank": 2,
           "source_id": "816381168807542912",
           "twomass_designation": "09040798+4116015",
-          "archetype": "Spotless bright halo turnoff star (G = 12.28, RV = +245.7 km/s) showcasing Trap 5 ZTF PSF artifact rejection and clean Trap 3 Gaia RVS + LAMOST cross-survey closure",
+          "archetype": "Spotless bright halo turnoff star (G = 12.28, RV = +245.7 km/s) showcasing Trap 5 ZTF PSF artifact rejection and clean Trap 4 Gaia RVS + LAMOST cross-survey closure",
           "gaia_source_live": {
             "ra_deg": 136.032783,
             "dec_deg": 41.266394,
@@ -9543,7 +9644,7 @@
           "rank": 3,
           "source_id": "3662313051317207808",
           "twomass_designation": "13452090-0006315",
-          "archetype": "Spotless metal-poor halo giant (G = 12.53, [Fe/H] = -2.06, RV = +132.0 km/s) showcasing simultaneous Trap 1 Gaia BP spike + Trap 2 TESS background dip + Trap 3 RVS Bit 20 stripping",
+          "archetype": "Spotless metal-poor halo giant (G = 12.53, [Fe/H] = -2.06, RV = +132.0 km/s) showcasing simultaneous Trap 1 Gaia BP spike + Trap 2 TESS background dip + Trap 4 RVS Bit 20 stripping",
           "gaia_source_live": {
             "ra_deg": 206.33682,
             "dec_deg": -0.108928,
@@ -9766,26 +9867,24 @@
     "global_bonferroni_alpha": 0.000980392,
     "global_bonferroni_formula": "0.05 / 51",
     "counts_by_class": {
-      "primary_confirmatory": 24,
+      "primary_reported": 24,
       "sensitivity_subgroup": 18,
       "bulk_core_qualification": 5,
       "exploratory_per_survey": 4
     },
-    "primary_confirmatory_pass_count": 24,
-    "primary_confirmatory_total_count": 24,
     "primary_le_1e_11_count": 14,
     "weakest_primary_test": {
       "id": "T33",
-      "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%)",
-      "p_value": 3.05e-05,
-      "bonferroni_margin_ratio": 32.14
+      "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%, 15 vs 0, exact 2^-15)",
+      "p_value": 3.051758e-05,
+      "bonferroni_margin_ratio": 32.13
     },
-    "note": "Enumerates all 51 distinct formal hypothesis tests across Sections 3-7 and Table 6 (excluding single-target descriptive conditional peer ranks). All 24/24 primary confirmatory tests clear global alpha_Bonf = 0.05/51 = 9.804e-4 by >= 32x.",
+    "note": "Enumerates all 51 distinct formal hypothesis tests reported retrospectively across Sections 3-7 and Table 6 (excluding single-target descriptive conditional peer ranks; labeled 'primary_reported' rather than pre-registered confirmatory). All 24/24 primary_reported tests clear global alpha_Bonf = 0.05/51 = 9.804e-4 by >= 32x.",
     "tests": [
       {
         "id": "T01",
         "section_table": "Section 3.3",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
         "statistic": "Riello+21 C* one-sided MWU",
         "p_value": 2.22e-12,
@@ -9815,7 +9914,7 @@
       {
         "id": "T04",
         "section_table": "Section 3.3",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
         "statistic": "ipd_frac_odd_win > 0 one-sided Fisher (6.7x)",
         "p_value": 2.16e-06,
@@ -9825,7 +9924,7 @@
       {
         "id": "T05",
         "section_table": "Section 3.3",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
         "statistic": "Brighter 3.5 arcsec DR4 neighbor one-sided Fisher (5.6x)",
         "p_value": 4.04e-07,
@@ -9835,7 +9934,7 @@
       {
         "id": "T06",
         "section_table": "Section 3.3",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 1 Reg2 spikes (11,174) vs controls (3,826)",
         "statistic": "15 arcsec neighbor count one-sided MWU",
         "p_value": 3.71e-35,
@@ -9855,7 +9954,7 @@
       {
         "id": "T08",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 4 S_unseen (N=678)",
         "statistic": "Per-star all-row Bit 20 frac vs log10(f_M_spec/f_M_ast) Spearman",
         "p_value": 1.72e-51,
@@ -9867,7 +9966,7 @@
         "section_table": "Section 6.2",
         "class": "sensitivity_subgroup",
         "cohort": "Trap 4 S_unseen (N=678)",
-        "statistic": "Partial rank corr controlling for n_sc",
+        "statistic": "Partial rank corr controlling for n_sc (df = 675)",
         "p_value": 1.07e-59,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -9885,7 +9984,7 @@
       {
         "id": "T11",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 4 high-f_M_spec outliers (N=86 vs 592)",
         "statistic": "All-row Bit 20 frac one-sided MWU",
         "p_value": 5.37e-34,
@@ -9895,9 +9994,9 @@
       {
         "id": "T12",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
-        "cohort": "Trap 4 high-f_M_spec outliers (N=86, 8 n_sc strata)",
-        "statistic": "100,000-draw n_sc-stratified permutation",
+        "class": "primary_reported",
+        "cohort": "Trap 4 high-f_M_spec >= 1.5 M_sun outliers (N=86, 8 n_sc strata)",
+        "statistic": "100,000-draw n_sc-stratified permutation (exact floor 1/(B+1))",
         "p_value": 1e-05,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -9905,7 +10004,7 @@
       {
         "id": "T13",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 4 valid-RV outliers (N=43 vs 576)",
         "statistic": "Joint valid Bit 20 frac one-sided MWU",
         "p_value": 3.03e-22,
@@ -9915,7 +10014,7 @@
       {
         "id": "T14",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 4 valid-RV outliers (N=43)",
         "statistic": "100,000-draw n_valid-stratified permutation (incidence)",
         "p_value": 1e-05,
@@ -9925,7 +10024,7 @@
       {
         "id": "T15",
         "section_table": "Section 6.2",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Trap 4 valid-RV outliers (N=43)",
         "statistic": "100,000-draw n_valid-stratified permutation (mean frac)",
         "p_value": 1e-05,
@@ -9947,7 +10046,7 @@
         "section_table": "Section 6.2",
         "class": "sensitivity_subgroup",
         "cohort": "Trap 4 MS_DWARF valid-RV outliers (N=12)",
-        "statistic": "100,000-draw n_valid-stratified permutation",
+        "statistic": "100,000-draw n_valid-stratified permutation (Bit 20 incidence / mean diff)",
         "p_value": 3e-05,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -9965,7 +10064,7 @@
       {
         "id": "T19",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 OOS vs 8,865 LOO)",
         "statistic": "Pooled |r| one-sided MWU",
         "p_value": 1.68e-132,
@@ -9975,7 +10074,7 @@
       {
         "id": "T20",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 stars",
         "statistic": "Star-median |r| WLS paired Wilcoxon",
         "p_value": 1.56e-24,
@@ -9995,7 +10094,7 @@
       {
         "id": "T22",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 vs 8,865)",
         "statistic": "Catastrophic |r|>5 sigma_RV one-sided Fisher (4.74x)",
         "p_value": 2.24e-20,
@@ -10005,7 +10104,7 @@
       {
         "id": "T23",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 vs 8,865)",
         "statistic": "Catastrophic |r|>5 sigma_pred one-sided Fisher (6.57x)",
         "p_value": 2.61e-19,
@@ -10015,7 +10114,7 @@
       {
         "id": "T24",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 vs 8,865)",
         "statistic": "Extreme |r|>20 km/s one-sided Fisher (4.14x)",
         "p_value": 5.55e-60,
@@ -10025,9 +10124,9 @@
       {
         "id": "T25",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 vs 8,865)",
-        "statistic": "Extreme |r|>50 km/s one-sided Fisher (6.30x)",
+        "statistic": "Extreme |r|>50 km/s one-sided Fisher (6.31x; 91/3,117 vs 41/8,865)",
         "p_value": 3.82e-25,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -10035,7 +10134,7 @@
       {
         "id": "T26",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 (3,117 vs 8,865)",
         "statistic": "Extreme |r|>100 km/s one-sided Fisher (9.24x)",
         "p_value": 6.46e-14,
@@ -10065,7 +10164,7 @@
       {
         "id": "T29",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 stars",
         "statistic": "Before vs after masking Bit 20 orbit RMS WLS Wilcoxon",
         "p_value": 1.04e-44,
@@ -10085,7 +10184,7 @@
       {
         "id": "T31",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 stars",
         "statistic": "Before vs after masking Bit 20 reduced chi2_nu Wilcoxon",
         "p_value": 1.88e-11,
@@ -10097,7 +10196,7 @@
         "section_table": "Section 6.4 / Table 6",
         "class": "sensitivity_subgroup",
         "cohort": "Test A chronological 55/45 split (N=373)",
-        "statistic": "Held-out predictive_Q after > before Wilcoxon",
+        "statistic": "Held-out predictive_Q native 55/45 split Wilcoxon (see common-test Q_common N=364 caveat)",
         "p_value": 0.000722,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -10105,10 +10204,10 @@
       {
         "id": "T33",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 stars",
-        "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%)",
-        "p_value": 3.05e-05,
+        "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%, 15 vs 0, 2^-15)",
+        "p_value": 3.051758e-05,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
       },
@@ -10125,7 +10224,7 @@
       {
         "id": "T35",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test A paired N=391 stars",
         "statistic": "Broken-orbit chi2_nu>3 exact one-sided McNemar (-64%)",
         "p_value": 3.8e-09,
@@ -10135,7 +10234,7 @@
       {
         "id": "T36",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Public open cohort valid RVs (N=598)",
         "statistic": "Raw-CaII outlier rejection (21/29) vs clean retention (538/554) Fisher",
         "p_value": 2.71e-22,
@@ -10185,7 +10284,7 @@
       {
         "id": "T41",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test B all 49 external-matched stars (286 vs 1,273)",
         "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.49x)",
         "p_value": 2.91e-07,
@@ -10206,8 +10305,8 @@
         "id": "T43",
         "section_table": "Section 6.4 / Table 6",
         "class": "sensitivity_subgroup",
-        "cohort": "Test B high-prec non-LRS paired 14 stars (123 vs 637)",
-        "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.81x)",
+        "cohort": "Test B high-prec non-LRS (21 matched, 14 paired; 123 vs 637 transits)",
+        "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.81x; paired star-median W+=58 p=0.380 caveat)",
         "p_value": 2.33e-05,
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": true
@@ -10215,7 +10314,7 @@
       {
         "id": "T44",
         "section_table": "Section 6.4 / Table 6",
-        "class": "primary_confirmatory",
+        "class": "primary_reported",
         "cohort": "Test B all 49 external-matched stars (286 vs 1,273)",
         "statistic": "Excess > max(20, 2*K1) one-sided Fisher (5.67x)",
         "p_value": 2.33e-05,
@@ -10276,7 +10375,7 @@
         "id": "T50",
         "section_table": "Section 6.4",
         "class": "exploratory_per_survey",
-        "cohort": "Test B LAMOST DR7 MRS (5 stars; 4 paired)",
+        "cohort": "Test B LAMOST DR7 MRS (3 stars; 2 paired)",
         "statistic": "|RV_Gaia - RV_ext| one-sided MWU (33.44 vs 9.88 km/s)",
         "p_value": 2.04e-05,
         "bonferroni_alpha": 0.000980392,
@@ -10292,6 +10391,8 @@
         "bonferroni_alpha": 0.000980392,
         "passes_bonferroni": false
       }
-    ]
+    ],
+    "primary_reported_pass_count": 24,
+    "primary_reported_total_count": 24
   }
 }

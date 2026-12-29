@@ -78,7 +78,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-__version__ = "1.2.4"
+__version__ = "1.2.5"
 
 # Official ESA Gaia DR4 v3.5 passband Vega & AB zeropoints (2026-12-18 release)
 GAIA_DR4_V35_ZP_VEGA_G: float = 25.6273
@@ -119,10 +119,11 @@ MAX_U64: int = (1 << 64) - 1
 
 def lossless_id(value: Any, *, allow_label: bool = False) -> str:
     """
-    Validate and return a lossless decimal string for 64-bit catalog IDs.
-    Rejects booleans, floats (which may already have lost precision above 2^53),
-    scientific notation, negative integers, None, and empty strings unless
-    allow_label=True is explicitly requested for non-catalog synthetic labels.
+    Validate and return a lossless decimal string for unsigned 64-bit catalog IDs
+    (1 <= id <= 2^64 - 1). Rejects booleans, floats (which may already have lost
+    precision above 2^53), scientific notation, negative/zero integers, values
+    exceeding uint64 (> 2^64 - 1), None, and empty strings unless allow_label=True
+    is explicitly requested for non-catalog synthetic labels.
     """
     if value is None or isinstance(value, bool):
         raise ValueError(f"Invalid catalog identifier: {value!r}")
@@ -131,13 +132,16 @@ def lossless_id(value: Any, *, allow_label: bool = False) -> str:
             f"Floating-point identifier {value!r} rejected (unsafe above 2^53); pass int or decimal str"
         )
     if isinstance(value, int):
-        if value < 0:
-            raise ValueError(f"Negative catalog identifier rejected: {value!r}")
+        if value < 1 or value > MAX_U64:
+            raise ValueError(f"Catalog identifier out of uint64 range [1, 2^64-1]: {value!r}")
         return str(value)
     s = str(value).strip()
     if not s:
         raise ValueError("Empty catalog identifier rejected")
     if s.isdigit():
+        iv = int(s, 10)
+        if iv < 1 or iv > MAX_U64:
+            raise ValueError(f"Catalog identifier out of uint64 range [1, 2^64-1]: {value!r}")
         return s
     if allow_label:
         return s
@@ -158,8 +162,9 @@ def _finite(val: Any) -> Optional[float]:
 def _parse_u64_strict(val: Any) -> Optional[int]:
     """
     Parse an unsigned 64-bit integer bitmask strictly (fail-closed).
-    Returns None when val is missing/None; raises ValueError on bool, float,
-    negative integer, >2^64-1, or malformed string.
+    Accepts decimal strings including leading-zero decimals (e.g., '0010') and
+    explicit '0x'-prefixed hex strings. Returns None when val is missing/None/empty;
+    raises ValueError on bool, float, negative integer, >2^64-1, or malformed string.
     """
     if val is None:
         return None
@@ -171,7 +176,10 @@ def _parse_u64_strict(val: Any) -> Optional[int]:
         s = str(val).strip()
         if not s:
             return None
-        out = int(s, 0)
+        if s.lower().startswith("0x"):
+            out = int(s, 16)
+        else:
+            out = int(s, 10)
     if out < 0 or out > MAX_U64:
         raise ValueError(f"Bitmask out of uint64 range [0, 2^64-1]: {out}")
     return out
@@ -321,7 +329,17 @@ def predict_delta_g_from_band(delta_band_mag: float, band_flux_fraction_of_g: fl
     db = _finite(delta_band_mag)
     if f_b is None or db is None or not (0.0 < f_b <= 1.0):
         raise ValueError("Invalid inputs for predict_delta_g_from_band")
-    ratio = 1.0 + f_b * (10.0 ** (-0.4 * db) - 1.0)
+    exp_arg = -0.4 * db
+    if exp_arg > 300.0:
+        # Exact asymptotic log10(1 + f_b*(10^exp_arg - 1)) = log10(f_b) + exp_arg without IEEE-754 overflow
+        out = -2.5 * (math.log10(f_b) + exp_arg)
+        if not math.isfinite(out):
+            raise ValueError("delta_band_mag out of finite range for predict_delta_g_from_band")
+        return out
+    if exp_arg < -300.0:
+        ratio = 1.0 - f_b
+    else:
+        ratio = 1.0 + f_b * (10.0 ** exp_arg - 1.0)
     if ratio <= 0.0:
         return float("inf")
     return -2.5 * math.log10(ratio)
@@ -387,8 +405,24 @@ def classify_gaia_dr4_epoch_flags(
     if xp_ccd_info_flags is None or len(xp_ccd_info_flags) <= xidx:
         raise ValueError(f"xp_ccd_info_flags must have 2 elements ([0]=BP, [1]=RP); got len={0 if xp_ccd_info_flags is None else len(xp_ccd_info_flags)}")
 
-    ccd_v = _parse_u64_strict(phot_ccd_proc_flags[cidx]) or 0
-    xp_v = _parse_u64_strict(xp_ccd_info_flags[xidx]) or 0
+    ccd_raw = _parse_u64_strict(phot_ccd_proc_flags[cidx])
+    xp_raw = _parse_u64_strict(xp_ccd_info_flags[xidx])
+    if ccd_raw is None or xp_raw is None:
+        return {
+            "band": bl,
+            "regime": regime,
+            "pass_regime": False,
+            "ccd_flag_word": ccd_raw,
+            "xp_flag_word": xp_raw,
+            "acq_bit12": acq_b12,
+            "bit6_prefilter_reject": False,
+            "bit7_5mad_outlier": False,
+            "ccd_bit12_low_samples": False,
+            "missing_flag_word": True,
+            "effective_status_u64": GAIA_PHOT_CCD_BIT6_PREFILTER_MASK,
+        }
+    ccd_v = ccd_raw
+    xp_v = xp_raw
     bit6 = bool(ccd_v & GAIA_PHOT_CCD_BIT6_PREFILTER_MASK)
     bit7 = bool(ccd_v & GAIA_PHOT_CCD_BIT7_5MAD_OUTLIER_MASK)
     ccd_b12 = bool(ccd_v & GAIA_PHOT_CCD_BIT12_LOW_SAMPLES_MASK)
@@ -495,12 +529,16 @@ def vet_gaia_bprp_same_transit(
         f_band_source = "GAIA_DR4_V35_BP_RP_COLOR"
 
     def _clean_rows(rows: Sequence[Dict[str, Any]], row_band: str) -> Tuple[List[Dict[str, Any]], int, int, int, Dict[str, bool]]:
+        if isinstance(rows, (str, bytes)) or not isinstance(rows, Sequence):
+            raise TypeError(f"{row_band} epochs must be a sequence of dicts, got {type(rows).__name__}")
         clean: List[Dict[str, Any]] = []
         n_flagged = 0
         n_missing = 0
         n_bit7_kept = 0
         null_mag_tids: Dict[str, bool] = {}
         for idx, row in enumerate(rows):
+            if not isinstance(row, dict):
+                raise TypeError(f"Each {row_band} epoch row must be a dict, got {type(row).__name__}")
             tid_raw = row.get("transit_id")
             tid = lossless_id(tid_raw) if tid_raw is not None else None
             has_native = ("phot_ccd_proc_flags" in row) or ("xp_ccd_info_flags" in row)
@@ -527,6 +565,9 @@ def vet_gaia_bprp_same_transit(
                     band_label=row_band,
                     regime=dpac_flag_regime,
                 )
+                if dec.get("missing_flag_word"):
+                    n_missing += 1
+                    continue
                 if not dec["pass_regime"]:
                     n_flagged += 1
                     continue
@@ -811,7 +852,7 @@ def fit_tess_7x7_shift_amplitude(
       3. Shift+amplitude:  free (dx, dy, A, bg0, gx, gy)
 
     Pure Python 3 stdlib implementation documenting the exact Sector 110
-    recentered flux recovery recipe (0.930x / 0.919x at 2.04-2.28 px shift).
+    recentered flux recovery recipe (0.928x / 0.921x at 2.04-2.28 px shift).
     """
     ny = len(event_stamp)
     if ny < 5 or len(quiet_template) != ny:
@@ -1159,6 +1200,10 @@ def vet_gaia_nss_ipd_asa_join(
     or mismatched joined rows).
     """
     sid = lossless_id(source_id)
+    if not isinstance(gaia_source_row, dict):
+        raise TypeError(f"gaia_source_row must be a dict, got {type(gaia_source_row).__name__}")
+    if asa_row is not None and not isinstance(asa_row, dict):
+        raise TypeError(f"asa_row must be a dict or None, got {type(asa_row).__name__}")
     gs_ruwe = _finite(gaia_source_row.get("ruwe"))
     gs_fmp = _finite(gaia_source_row.get("ipd_frac_multi_peak"))
     gs_harm = _finite(gaia_source_row.get("ipd_gof_harmonic_amplitude"))
@@ -1276,6 +1321,8 @@ def vet_gaia_rvs_bitmasks(
     scale quantification.
     """
     sid = lossless_id(source_id)
+    if isinstance(rvs_epochs, (str, bytes)) or not isinstance(rvs_epochs, Sequence):
+        raise TypeError(f"rvs_epochs must be a sequence of dicts, got {type(rvs_epochs).__name__}")
     src_inv = _parse_u64_strict(all_source_rvs_invalid_reason)
     if src_inv is None:
         raise ValueError("all_source_rvs_invalid_reason must be a uint64 integer")
@@ -1303,13 +1350,25 @@ def vet_gaia_rvs_bitmasks(
     n_usable_bit54_one = 0
 
     for ep in rvs_epochs:
+        if not isinstance(ep, dict):
+            raise TypeError(f"Each rvs_epochs entry must be a dict, got {type(ep).__name__}")
         rv_stat = _parse_u64_strict(ep.get("radial_velocity_status"))
         vflag = _parse_bool_strict(ep.get("rv_validity_flag"))
-        if rv_stat is None or vflag is None:
+        has_ccd = "ccd_status" in ep
+        has_reason = "rv_invalid_reason" in ep
+        ccd = _parse_u64_strict(ep.get("ccd_status")) if has_ccd else None
+        reason = _parse_u64_strict(ep.get("rv_invalid_reason")) if has_reason else None
+        if (
+            rv_stat is None
+            or vflag is None
+            or (not has_ccd and not has_reason)
+            or (has_ccd and ccd is None)
+            or (has_reason and reason is None)
+        ):
             n_missing_flags += 1
             continue
-        ccd_stat = _parse_u64_strict(ep.get("ccd_status", 0)) or 0
-        ep_inv = _parse_u64_strict(ep.get("rv_invalid_reason", 0)) or 0
+        ccd_stat = 0 if ccd is None else ccd
+        ep_inv = 0 if reason is None else reason
         rv_val = _finite(ep.get("radial_velocity"))
         has_rv = (rv_val is not None) if require_finite_rv else True
 
@@ -1328,7 +1387,7 @@ def vet_gaia_rvs_bitmasks(
             n_bit20_all_rows += 1
             if vflag and has_rv:
                 n_bit20_valid_finite += 1
-                if not is_inv_nonzero:
+                if reason == 0:
                     n_bit20_valid_inv0 += 1
             else:
                 n_bit20_invalid_only += 1
@@ -1655,6 +1714,10 @@ def vet_ztf_dr24_event(
         denom = math.hypot(bmad, merr)
         raw_quad_z = (abs(dm) / denom) if denom > 0.0 else None
 
+    if isinstance(same_ccd_peer_deltas_mag, (str, bytes)) or not isinstance(same_ccd_peer_deltas_mag, Sequence):
+        raise TypeError(f"same_ccd_peer_deltas_mag must be a sequence of floats, got {type(same_ccd_peer_deltas_mag).__name__}")
+    if same_ccd_peers_xy is not None and (isinstance(same_ccd_peers_xy, (str, bytes)) or not isinstance(same_ccd_peers_xy, Sequence)):
+        raise TypeError(f"same_ccd_peers_xy must be a sequence of dicts, got {type(same_ccd_peers_xy).__name__}")
     peers = [p for p in (_finite(x) for x in same_ccd_peer_deltas_mag) if p is not None]
     n_peers = len(peers)
     peer_med: Optional[float] = float(statistics.median(peers)) if n_peers > 0 else None
@@ -1725,6 +1788,8 @@ def vet_neowise_exposures(
     are separate steps.
     """
     sid = lossless_id(source_id)
+    if isinstance(exposures, (str, bytes)) or not isinstance(exposures, Sequence):
+        raise TypeError(f"exposures must be a sequence of dicts, got {type(exposures).__name__}")
     if len(exposures) == 0:
         return {
             "source_id": sid,
@@ -1742,6 +1807,8 @@ def vet_neowise_exposures(
         "moon_masked_nonzero": 0,
     }
     for row in exposures:
+        if not isinstance(row, dict):
+            raise TypeError(f"Each NEOWISE exposure must be a dict, got {type(row).__name__}")
         qf = _finite(row.get("qual_frame"))
         qi = _finite(row.get("qi_fact"))
         saa = _finite(row.get("saa_sep"))
@@ -1779,10 +1846,10 @@ def vet_neowise_exposures(
 
 
 # =============================================================================
-# SYNTHETIC UNIT REGRESSION SUITE (26 TESTS EXERCISING ALL V2 UPGRADES)
+# SYNTHETIC UNIT REGRESSION SUITE (28 TESTS EXERCISING ALL V1.2.5 UPGRADES)
 # =============================================================================
 def run_self_test() -> int:
-    """Run 26 synthetic unit regression checks exercising all five pillars and v1.2.0 upgrades."""
+    """Run 28 synthetic unit regression checks exercising all five pillars and v1.2.5 upgrades."""
     t0 = time.perf_counter()
     results: List[Tuple[str, bool, str]] = []
 
@@ -1833,6 +1900,8 @@ def run_self_test() -> int:
     dec_t2_01 = classify_gaia_dr4_epoch_flags(8368, _mk_ccd(3648, 3648), [0, 0], "BP", "hardware_clean_keep_bit7")
     dec_t2_02_r2 = classify_gaia_dr4_epoch_flags(8240, _mk_ccd(3584, 3712), [0, 0], "RP", "hardware_clean_keep_bit7")
     dec_t2_02_r3 = classify_gaia_dr4_epoch_flags(8240, _mk_ccd(3584, 3712), [0, 0], "RP", "strict_all_dpac_zero")
+    dec_null_bp = classify_gaia_dr4_epoch_flags(8240, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, None, 3584], [0, 0], "BP", "hardware_clean_keep_bit7")
+    dec_null_xp = classify_gaia_dr4_epoch_flags(8240, _mk_ccd(3584, 3584), [None, 0], "BP", "hardware_clean_keep_bit7")
     g_rr = [{"mjd": 58000.0 + 15.0 * k, "mag": 16.0, "transit_id": 7000 + k, "transit_acq_flags": 8368, "phot_ccd_proc_flags": _mk_ccd()} for k in range(10)]
     bp_rr = [{"mjd": 58000.0 + 15.0 * k + 0.0002, "mag": 16.2, "transit_id": 7000 + k, "transit_acq_flags": 8368, "phot_ccd_proc_flags": _mk_ccd(), "xp_ccd_info_flags": [0, 0]} for k in range(10)]
     g_rr[5]["mag"] = 14.70   # Real -1.30 mag pulsation / outburst
@@ -1844,9 +1913,13 @@ def run_self_test() -> int:
         (not dec_t2_01["pass_regime"])
         and dec_t2_02_r2["pass_regime"]
         and (not dec_t2_02_r3["pass_regime"])
+        and (not dec_null_bp["pass_regime"])
+        and bool(dec_null_bp.get("missing_flag_word"))
+        and (not dec_null_xp["pass_regime"])
+        and bool(dec_null_xp.get("missing_flag_word"))
         and (not r1d_nat["veto_triggered"])
         and r1d_nat["n_bit7_preserved_excursions"] == 1,
-        f"t2_01_r2={dec_t2_01['pass_regime']}, t2_02_r2={dec_t2_02_r2['pass_regime']}, b7_pres={r1d_nat['n_bit7_preserved_excursions']}",
+        f"t2_01_r2={dec_t2_01['pass_regime']}, t2_02_r2={dec_t2_02_r2['pass_regime']}, null_bp={dec_null_bp['pass_regime']}, b7_pres={r1d_nat['n_bit7_preserved_excursions']}",
     ))
 
     # 1E. Pillar 1 Extreme-Red Mira Rescue via DR4 v3.5 ZPs (4040976850223543936, BP-RP=+6.04, f_BP=0.00636)
@@ -2085,9 +2158,9 @@ def run_self_test() -> int:
     # 4C. Pillar 4 Clean Bit 54 == 0 Control + Effective max_source_bit20_fraction + String Bool Safety
     rvs_clean = [{"radial_velocity_status": 0, "rv_validity_flag": True, "radial_velocity": 15.2, "ccd_status": 0} for _ in range(10)]
     r4c1 = vet_gaia_rvs_bitmasks("5679165131571196288", rvs_clean)
-    rvs_sb2 = [{"radial_velocity_status": (GAIA_RVS_STATUS_BIT20_IS_AMBIGUOUS if k == 0 else 0), "rv_validity_flag": "True", "radial_velocity": 22.0} for k in range(10)]
+    rvs_sb2 = [{"radial_velocity_status": (GAIA_RVS_STATUS_BIT20_IS_AMBIGUOUS if k == 0 else 0), "rv_validity_flag": "True", "radial_velocity": 22.0, "rv_invalid_reason": 0} for k in range(10)]
     r4c2 = vet_gaia_rvs_bitmasks("5679165131571196288", rvs_sb2, max_source_bit20_fraction=0.20)
-    rvs_empty_rv = [{"radial_velocity_status": 0, "rv_validity_flag": "False", "radial_velocity": None}]
+    rvs_empty_rv = [{"radial_velocity_status": 0, "rv_validity_flag": "False", "radial_velocity": None, "rv_invalid_reason": 0}]
     r4c3 = vet_gaia_rvs_bitmasks("5679165131571196288", rvs_empty_rv)
     results.append((
         "Pillar4_Controls_Clean_SB2Cap_and_StrictBool",
@@ -2097,14 +2170,17 @@ def run_self_test() -> int:
         f"clean={r4c1['verdict']}, sb2={r4c2['verdict']}",
     ))
 
-    # 4D. Pillar 4 All-Usable Bit 54 Hold + Fail-Closed Missing RVS Flags
-    rvs_b54 = [{"radial_velocity_status": GAIA_RVS_STATUS_BIT54_ASTROMETRIC_CORRECTED, "rv_validity_flag": True, "radial_velocity": 12.0} for _ in range(6)]
+    # 4D. Pillar 4 All-Usable Bit 54 Hold + Fail-Closed Missing RVS Flags (incl. missing both ccd_status & rv_invalid_reason)
+    rvs_b54 = [{"radial_velocity_status": GAIA_RVS_STATUS_BIT54_ASTROMETRIC_CORRECTED, "rv_validity_flag": True, "radial_velocity": 12.0, "rv_invalid_reason": 0} for _ in range(6)]
     r4d1 = vet_gaia_rvs_bitmasks("4676048203599192064", rvs_b54, a0_mas=0.766, k1_kms=9.436)
     r4d2 = vet_gaia_rvs_bitmasks("5679165131571196288", [{"radial_velocity": 10.0}])
+    r4d3 = vet_gaia_rvs_bitmasks("5679165131571196288", [{"radial_velocity_status": 0, "rv_validity_flag": True, "radial_velocity": 12.0}])
     results.append((
         "Pillar4_Bit54AllUsableHold_and_FailClosedMissing",
-        r4d1["verdict"] == "HOLD_ALL_USABLE_EPOCHS_BIT54_CORRECTED" and r4d2["verdict"] == "HOLD_MISSING_RVS_FLAGS",
-        f"b54={r4d1['verdict']}, miss={r4d2['verdict']}",
+        r4d1["verdict"] == "HOLD_ALL_USABLE_EPOCHS_BIT54_CORRECTED"
+        and r4d2["verdict"] == "HOLD_MISSING_RVS_FLAGS"
+        and r4d3["verdict"] == "HOLD_MISSING_RVS_FLAGS",
+        f"b54={r4d1['verdict']}, miss={r4d2['verdict']}, both_absent={r4d3['verdict']}",
     ))
 
     # 5A. Pillar 5 TESS QLP/TIC Sign-Consistent Check (Rejects Flat AND Opposite-Sign!)
@@ -2374,6 +2450,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 2
 
+    for key in payload:
+        if not isinstance(payload[key], dict):
+            print(
+                f"Error: section '{key}' in '{args.audit_json}' must be a JSON object, got {type(payload[key]).__name__}.",
+                file=sys.stderr,
+            )
+            return 2
+
     try:
         out: Dict[str, Any] = {"toolkit_version": __version__, "results": {}}
         if "bprp" in payload:
@@ -2394,7 +2478,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             out["results"]["ztf_2d_loo"] = calibrate_ztf_2d_spatial_plane_loo(**payload["ztf_2d_loo"])
         if "neowise" in payload:
             out["results"]["neowise"] = vet_neowise_exposures(**payload["neowise"])
-    except (TypeError, ValueError, KeyError) as exc:
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError, OverflowError) as exc:
         print(f"Error: invalid audit payload parameter in '{args.audit_json}': {exc}", file=sys.stderr)
         return 2
 

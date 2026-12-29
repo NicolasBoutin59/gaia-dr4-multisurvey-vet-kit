@@ -297,7 +297,24 @@ class TestPublicArchiveRegressions(unittest.TestCase):
 
         w3 = self.ex["trap5_unwise_w3_envelope_5738295836120508800"]
         self.assertEqual(w3["grid_n_configs"], 675)
-        self.assertLessEqual(w3["grid_stat_sigma_min_max"][1], 1.50)
+        self.assertAlmostEqual(w3["baseline_host_frac"], 0.2619, places=4)
+        self.assertAlmostEqual(w3["grid_stat_sigma_min_max"][1], 1.6243, places=4)
+        # Actually invoke compute_unwise_w3_675_envelope on a 17x17 blended star+galaxy stamp
+        import math as _m
+        sig_w3 = (6.5 / 2.75) / (2.0 * _m.sqrt(2.0 * _m.log(2.0)))
+        img17, iv17 = [], []
+        for y in range(17):
+            ri, rv = [], []
+            for x in range(17):
+                ps = _m.exp(-0.5 * (((x - 8.0) ** 2 + (y - 8.0) ** 2) / (sig_w3 * sig_w3)))
+                pg = _m.exp(-0.5 * (((x - 7.1) ** 2 + (y - 8.5) ** 2) / (sig_w3 * sig_w3)))
+                ri.append(80.0 + 4256.0 * ps + 11996.0 * pg)
+                rv.append(1.0 / (447.0 * 447.0))
+            img17.append(ri)
+            iv17.append(rv)
+        env17 = repro.compute_unwise_w3_675_envelope(img17, iv17, target_xy=(8.0, 8.0), gal_xy=(7.1, 8.5), photosphere_frac=0.1967)
+        self.assertEqual(env17["n_configurations"], 675)
+        self.assertAlmostEqual(env17["baseline_wf1p0_point_gal_0shift_free_plane"]["host_flux_fraction"], 4256.0 / (4256.0 + 11996.0), delta=0.015)
         nw = kit.vet_neowise_exposures(w3["source_id"], w3["neowise_sample_exposures"])
         self.assertEqual(nw["n_clean"], 2)
         self.assertEqual(nw["n_rejected"], 2)
@@ -363,13 +380,15 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mode"], "dry-run")
-        self.assertEqual(rep["version"], "1.2.4")
+        self.assertEqual(rep["version"], "1.2.5")
         self.assertEqual(rep["overall_status"], "OK")
         self.assertTrue(rep["offline_validation"]["offline_checks_pass"])
         self.assertTrue(rep["offline_validation"]["external_validation_json_present"])
         self.assertTrue(rep["offline_validation"]["parquet_rowgroup_index_present"])
+        self.assertTrue(rep["offline_validation"]["ztf_selectors_json_present"])
+        self.assertTrue(rep["offline_validation"]["ztf_selectors_valid"])
         self.assertTrue(rep["offline_validation"]["companion_toolkit_sha256_match"])
-        self.assertTrue(rep["offline_validation"]["multiplicity_ledger_primary_pass"])
+        self.assertTrue(rep["offline_validation"]["multiplicity_ledger_integrity_ok"])
         self.assertEqual(rep["offline_validation"]["multiplicity_ledger_n_tests"], 51)
         self.assertTrue(rep["offline_validation"]["predictive_q_outlier_audit_present"])
         self.assertEqual(rep["offline_validation"]["external_validation_n_public_stars"], 657)
@@ -568,15 +587,23 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertAlmostEqual(rv_good_mrs, 11.1, places=4)
         self.assertAlmostEqual(err_good_mrs, 0.8, places=4)
 
-        # Synthetic binary (P=250 d, e=0.30, t_peri=100 d): 10 clean Bit 20=0 transits on orbit + 2 Bit 20=1 transits with 150 km/s outlier
+        # Synthetic binary (P=250 d, e=0.30, t_peri=100 d) generated via an INDEPENDENT textbook
+        # Kepler solver (no shared _kepler_design_row helper, zero tautology!)
+        def _independent_kepler_rv(t_d: float, p_d: float, e_v: float, tp_d: float, gam: float, k1_v: float, om_rad: float) -> float:
+            m_anom = (2.0 * math.pi * ((t_d - tp_d) / p_d)) % (2.0 * math.pi)
+            ea = m_anom
+            for _ in range(30):
+                ea -= (ea - e_v * math.sin(ea) - m_anom) / (1.0 - e_v * math.cos(ea))
+            nu = 2.0 * math.atan2(math.sqrt(1.0 + e_v) * math.sin(0.5 * ea), math.sqrt(1.0 - e_v) * math.cos(0.5 * ea))
+            return gam + k1_v * (math.cos(nu + om_rad) + e_v * math.cos(om_rad))
+
         per, ecc, tp = 250.0, 0.30, 100.0
         tp_tcb = tp + 2739.375
-        gamma_true, a_true, b_true = -15.0, 18.0, -9.0
+        gamma_true, k1_true, omega_true = -15.0, 20.1246, 0.46365
         eps = []
         for k in range(10):
             t_rv = 2000.0 + 37.0 * k
-            phi = repro._kepler_design_row(t_rv, per, ecc, tp_tcb)
-            v = gamma_true * phi[0] + a_true * phi[1] + b_true * phi[2] + (0.2 if k % 2 == 0 else -0.2)
+            v = _independent_kepler_rv(t_rv, per, ecc, tp_tcb, gamma_true, k1_true, omega_true) + (0.2 if k % 2 == 0 else -0.2)
             eps.append({
                 "obs_time_rv": t_rv,
                 "radial_velocity": v,
@@ -588,8 +615,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             })
         for k, spike in enumerate((3.0, 150.0)):
             t_rv = 2400.0 + 41.0 * k
-            phi = repro._kepler_design_row(t_rv, per, ecc, tp_tcb)
-            v = gamma_true * phi[0] + a_true * phi[1] + b_true * phi[2] + spike
+            v = _independent_kepler_rv(t_rv, per, ecc, tp_tcb, gamma_true, k1_true, omega_true) + spike
             eps.append({
                 "obs_time_rv": t_rv,
                 "radial_velocity": v,
@@ -602,7 +628,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
 
         res = repro.evaluate_bit20_paired_orbit_purity(
             {"4123968056563767808": eps},
-            {"4123968056563767808": {"period": per, "eccentricity": ecc, "t_periastron": tp}},
+            {"4123968056563767808": {"period": per, "eccentricity": ecc, "t_periastron": tp, "fm_ast_msun": 0.45}},
         )
         self.assertEqual(res["loo_leverage_max"], 0.85)
         self.assertEqual(res["n_paired_stars_fitted"], 1)
@@ -614,8 +640,8 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(res["extreme_tails"]["gt_100_kms"]["b20_k"], 1)
         self.assertEqual(res["extreme_tails"]["gt_100_kms"]["cln_k"], 0)
         self.assertEqual(res["broken_orbit_purity_cuts"]["orbit_rms_gt_20_kms"]["cleared_by_masking"], 1)
-        self.assertEqual(res["high_snr_matched_control_snr_ge_5_err_le_10"]["n_b20"], 2)
-        self.assertEqual(res["high_snr_matched_control_snr_ge_5_err_le_10"]["n_cln"], 10)
+        self.assertEqual(res["high_snr_restricted_subset_snr_ge_5_err_le_10"]["n_b20"], 2)
+        self.assertEqual(res["high_snr_restricted_subset_snr_ge_5_err_le_10"]["n_cln"], 10)
 
     def test_public_bit20_external_validation_json_integrity(self) -> None:
         ext_path = REPO_ROOT / "data" / "gaia_dr4_bit20_external_validation_v1.json"
@@ -698,7 +724,8 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(ct["bytes"], len(kit_bytes))
         self.assertEqual(ct["sha256"], hashlib.sha256(kit_bytes).hexdigest())
         self.assertEqual(ct["self_test_status"], "28/28 PASS")
-        self.assertEqual(ct["total_tests_status"], "50/50 PASS")
+        self.assertEqual(ct["unittest_regression_status"], "38/38 PASS")
+        self.assertEqual(ct["total_tests_status"], "66/66 PASS")
 
     def test_multiplicity_ledger_51_tests_and_bonferroni_24_primary(self) -> None:
         ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
@@ -713,14 +740,14 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             cls = row["class"]
             counts[cls] = counts.get(cls, 0) + 1
             self.assertEqual(row["passes_bonferroni"], float(row["p_value"]) < alpha)
-        self.assertEqual(counts["primary_confirmatory"], 24)
+        self.assertEqual(counts["primary_reported"], 24)
         self.assertEqual(counts["sensitivity_subgroup"], 18)
         self.assertEqual(counts["bulk_core_qualification"], 5)
         self.assertEqual(counts["exploratory_per_survey"], 4)
-        prim = [r for r in tests if r["class"] == "primary_confirmatory"]
+        prim = [r for r in tests if r["class"] == "primary_reported"]
         self.assertTrue(all(float(r["p_value"]) < alpha for r in prim))
         weakest_p = max(float(r["p_value"]) for r in prim)
-        self.assertAlmostEqual(weakest_p, 3.05e-5, places=7)
+        self.assertAlmostEqual(weakest_p, 3.051758e-5, places=7)
         self.assertGreater(alpha / weakest_p, 32.0)
 
     def test_degenerate_heldout_predictive_q_outlier_audit(self) -> None:

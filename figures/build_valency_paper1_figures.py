@@ -374,10 +374,10 @@ def build_fig2(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
          "Raw 0.270x; 122.9\" ctrl\n0.048x (common-mode)", C_SLATE),
         ("S110 Cam 1-4\nBTJD 4360.275\nWCS +2.04 px", ev6200["raw_relative_flux_r1p5"],
          ev6200["model_shift_and_amplitude"]["recovered_amplitude_scale"],
-         "Raw 0.127x -> 0.930x\n(7x7 PSF Q: 6496->762)", C_BLUE),
+         f"Raw 0.127x -> {ev6200['model_shift_and_amplitude']['recovered_amplitude_scale']:.3f}x\n(7x7 PSF Q: {ev6200['model_attenuation_only']['chi2_Q']:.0f}->{ev6200['model_shift_and_amplitude']['chi2_Q']:.0f})", C_BLUE),
         ("S110 Cam 1-4\nBTJD 4360.277\nWCS +2.28 px", ev6201["raw_relative_flux_r1p5"],
          ev6201["model_shift_and_amplitude"]["recovered_amplitude_scale"],
-         "Raw 0.064x -> 0.919x\n(7x7 PSF Q: 6091->776)", C_BLUE),
+         f"Raw 0.064x -> {ev6201['model_shift_and_amplitude']['recovered_amplitude_scale']:.3f}x\n(7x7 PSF Q: {ev6201['model_attenuation_only']['chi2_Q']:.0f}->{ev6201['model_shift_and_amplitude']['chi2_Q']:.0f})", C_BLUE),
         ("S64 Cam 3-1\nFFIINDEX 795003\nDR4 5233... (Q=0)",
          w14["exact_ffi_event"]["original_reported_unmasked_annulus_failure"]["event_relative_flux"],
          w14["independent_bleed_free_background_recovery"]["ffiindex_795003_relative_flux_by_estimator"]["robust_2d_tilted_plane_quiet_outer"],
@@ -666,20 +666,20 @@ def build_fig3(gaia: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict
 
     assert int(b20.sum()) == 486 and int(inv_only.sum()) == 8 and int(clean_r.sum()) == 184
 
-    diag_x = np.logspace(-3.1, 2.8, 200)
+    diag_x = np.logspace(-4.6, 2.8, 200)
     ax2.plot(diag_x, diag_x, color=C_GREEN, linestyle="--", linewidth=1.35, zorder=2,
              label=r"1:1 consistency ($f_{M,\mathrm{ast}} = f_{M,\mathrm{spec}}$)")
     ax2.fill_between(diag_x, diag_x * 0.25, diag_x * 4.0, color=C_GREEN, alpha=0.07, zorder=1)
 
     # Shade high-f_M outlier zone: f_M,spec >= 10 Msun and f_M,ast <= f_M,spec / 10
-    ox = np.logspace(1.0, 3.18, 100)
+    ox = np.logspace(1.0, 4.15, 100)
     ax2.fill_between(ox, 0.005, ox / 10.0, color=C_VERMILION, alpha=0.08, zorder=1)
     ax2.axvline(10.0, ymin=0.0, ymax=0.60, color=C_VERMILION, linestyle=":", linewidth=1.15, zorder=2)
 
     ax2.scatter(f_spec[b20], f_ast[b20], s=26, color=C_VERMILION, alpha=0.55, marker="x", linewidths=1.0, zorder=3,
                 label="Bit 20 > 0 (486/678; 435/678 = 64.2% live joint valid)")
     ax2.scatter(f_spec[inv_only], f_ast[inv_only], s=50, color=C_SLATE, alpha=0.92, edgecolor=C_BLACK, linewidth=0.65, marker="^", zorder=5,
-                label="inv2048 only (8/678 = 1.2%)")
+                label="inv2048 only (8/678 = 1.2%; 138/678 bitwise total)")
     ax2.scatter(f_spec[clean_r], f_ast[clean_r], s=26, color=C_BLUE, alpha=0.75, edgecolor="white", linewidth=0.35, marker="o", zorder=4,
                 label="Clean (184/678 = 27.1%)")
 
@@ -692,11 +692,11 @@ def build_fig3(gaia: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict
     ax2.annotate(
         "DR4 5972624437134620416\nf_spec = 14.96, f_ast = 0.43 M_sun\n14/14 transits: Bit 20 & valid=True & inv=0",
         xy=(ex["f_m_spec_msun"], ex["f_m_ast_msun"]),
-        xytext=(0.14, 0.011),
-        fontsize=7.6,
+        xytext=(0.004, 0.011),
+        fontsize=7.5,
         color=C_BLACK,
         bbox=dict(boxstyle="round,pad=0.26", facecolor="#FEFCE8", edgecolor=C_VERMILION, lw=0.95),
-        arrowprops=dict(arrowstyle="->", color=C_VERMILION, lw=1.2, connectionstyle="arc3,rad=-0.16"),
+        arrowprops=dict(arrowstyle="->", color=C_VERMILION, lw=1.2, connectionstyle="arc3,rad=-0.14"),
         zorder=8,
     )
 
@@ -705,28 +705,28 @@ def build_fig3(gaia: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict
     cA = w9["conditional_n_valid_ge_1_live_joint_bit20"]["cohorts"]["A_high_fm_spec_ge_10msun_and_10x_ast"]
 
     ax2.text(
-        0.0014,
-        19.0,
+        4.2e-5,
+        19.5,
         f"Live ESA DR4 Joint Audit (N=678 unseen):\n"
         f"- {u678['per_transit']['n_bit20_and_valid_true']:,}/{u678['per_transit']['n_rv_validity_flag_true']:,} (20.83%) valid transits\n"
         f"  carry Bit 20 & valid=True & inv=0\n"
         f"- {u678['per_target']['n_targets_joint_bit20_and_valid_true']}/678 (64.16%) targets (vs 0% inv2048)\n"
         f"- Spearman rho = +{gsp['spearman_rho']:.3f} (p = 1.7e-51)",
-        fontsize=7.55,
+        fontsize=7.45,
         color=C_BLACK,
         bbox=dict(boxstyle="round,pad=0.28", facecolor=C_LIGHT, edgecolor="#CBD5E1", lw=0.95),
         va="top",
     )
     ax2.text(
-        12.5,
-        0.062,
+        16.0,
+        0.048,
         f"f_spec >= 10, >=10x f_ast:\n"
         f"{cA['n_with_joint_b20_valid']}/{cA['n_outliers_with_valid_rv']} (100%) valid-RV\n"
         f"outliers carry joint Bit 20\n"
         f"med 66.7% vs 16.2% peers\n"
         f"MWU p = 3.0e-22\n"
         f"100k perm p = 1e-5",
-        fontsize=7.15,
+        fontsize=7.1,
         color=C_VERMILION,
         fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.9),
@@ -735,16 +735,16 @@ def build_fig3(gaia: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict
 
     ax2.set_xscale("log")
     ax2.set_yscale("log")
-    ax2.set_xlim(0.001, 1500.0)
+    ax2.set_xlim(2.5e-5, 1.2e4)
     ax2.set_ylim(0.006, 26.0)
     ax2.set_xlabel(r"Spectroscopic Mass Function $f_{M,\mathrm{spec}}$ ($M_\odot$, parallax-independent)")
     ax2.set_ylabel(r"Astrometric Mass Function $f_{M,\mathrm{ast}}$ ($M_\odot$)")
-    ax2.set_title(r"(b) Trap 4: Live Same-Row (Bit 20 & valid=True & inv=0) Leakage", pad=10)
+    ax2.set_title(r"(b) Trap 4: Live Same-Row (Bit 20 & valid=True & inv=0) Co-Occurrence", pad=10)
     ax2.grid(True, which="major", alpha=0.55)
     ax2.legend(loc="upper center", bbox_to_anchor=(0.49, -0.15), ncol=2, fontsize=7.6, frameon=True)
 
     fig.suptitle(
-        "Gaia DR4 Non-Single-Star Silent-Zero IPD & Live RVS Bit 20 Leakage (689 Pure-Orbital Sources)",
+        "Gaia DR4 Non-Single-Star Silent-Zero IPD & Live RVS Bit 20 Co-Occurrence (689 Pure-Orbital Sources)",
         fontsize=12.1,
         fontweight="bold",
         y=1.01,
@@ -864,16 +864,18 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
     ax2.text(t_pred + 0.013, 0.5 * (t_obs + p_med), "Naive\n+0.103\n(2.49 $\\sigma$)", fontsize=7.2,
              color=C_VERMILION, fontweight="bold", va="center", ha="left")
 
+    z_reg = w13["spatial_extinction_2d_plane_regression"]
     ax2.text(
         0.04,
         0.96,
         "ZTF expid 320253966 (airmass 2.58):\n"
-        "2D plane R^2 = 0.955, R^2_LOO = 0.928\n"
-        "Pred at target: +0.2088 +- 0.0056 mag\n"
-        "Obs at target:  +0.2104 +- 0.0200 mag\n"
-        "Residual: +0.0017 mag (+0.07 sigma, p=0.95)",
+        f"2D plane R^2 = {z_reg['in_sample_r_squared']:.3f}, R^2_LOO = {z_reg['loo_cv_r_squared']:.3f}\n"
+        f"Pred at target: +{t_pred:.4f} +- {t_pred_se:.4f} mag\n"
+        f"Obs at target:  +{t_obs:.4f} +- {t_err:.4f} mag\n"
+        f"Residual: +{z_reg['target_2d_plane_residual_mag']:.4f} mag (+{z_reg['target_2d_plane_z_sigma']:.3f} sigma,\n"
+        f"emp. rank p={z_reg['target_empirical_p_two_sided']:.4f})",
         transform=ax2.transAxes,
-        fontsize=7.35,
+        fontsize=7.25,
         color=C_BLACK,
         va="top",
         bbox=dict(boxstyle="round,pad=0.26", facecolor="#F0F9FF", edgecolor=C_BLUE, lw=0.95),
@@ -889,45 +891,53 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
 
     # --- Panel (c): 675-Config 4-Factor unWISE W3 Uncertainty Budget ---
     u18 = w18["live_unwise_allwise_w3_4factor_uncertainty_propagation"]
-    base = u18["baseline_fit_wf1p0_point_gal_0shift_free_plane"]["host_flux_fraction"] * 100.0
+    b_obj = u18["baseline_fit_wf1p0_point_gal_0shift_free_plane"]
+    base = b_obj["host_flux_fraction"] * 100.0
+    base_se = b_obj["host_fraction_stat_se"] * 100.0
+    base_sig = b_obj["host_excess_stat_only_sigma"]
+    rho_hg = b_obj["flux_anticorrelation_rho"]
     phot = w18["allwise_and_photosphere_reference"]["photosphere_fraction_of_allwise_w3"] * 100.0
     sens = u18["one_axis_systematic_sensitivity_half_spans_on_host_fraction"]
     grid_s = u18["full_4factor_grid_summary"]
     bud = u18["combined_stat_plus_sys_error_budget"]
 
+    gal_ext_pct = (1.0 - (b_obj["host_flux_fraction"] + sens["galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift"])) * 100.0
+    g_lo, g_med, g_hi = [v * 100.0 for v in grid_s["host_fraction_min_med_max"]]
+    s_lo, s_hi = grid_s["stat_only_host_excess_sigma_min_max"]
+
     # Bars: (label, low_pct, high_pct, color, note)
     rows_c = [
-        ("Baseline Stat SE\n(rho = -0.763)",
+        (f"Baseline Stat SE\n(rho = {rho_hg:.3f})",
          base - bud["host_fraction_stat_se"] * 100.0,
          base + bud["host_fraction_stat_se"] * 100.0,
-         C_BLUE, "+/-15.3% (+0.43 $\\sigma$)"),
+         C_BLUE, f"+/-{base_se:.1f}% ({base_sig:+.2f} $\\sigma$)"),
         ("PSF FWHM\n(0.8-1.2x)",
          base - sens["psf_fwhm_0p8x_to_1p2x"] * 100.0,
          base + sens["psf_fwhm_0p8x_to_1p2x"] * 100.0,
-         C_SKY, "+/-1.3%"),
+         C_SKY, f"+/-{sens['psf_fwhm_0p8x_to_1p2x']*100.0:.1f}%"),
         ("Sky Background\n(3 models)",
          base - sens["sky_background_model_ann_const_plane"] * 100.0,
          base + sens["sky_background_model_ann_const_plane"] * 100.0,
-         C_SKY, "+/-0.6%"),
+         C_SKY, f"+/-{sens['sky_background_model_ann_const_plane']*100.0:.1f}%"),
         ("Centroid Shift\n(+-0.3\" / +-0.5\")",
          base - sens["astrometric_centroid_along_axis_pm_0p5as"] * 100.0,
          base + sens["astrometric_centroid_along_axis_pm_0p5as"] * 100.0,
-         C_PURPLE, "+/-6.8% (+/-11.5%)"),
+         C_PURPLE, f"+/-{sens['astrometric_centroid_along_axis_pm_0p3as']*100.0:.1f}% (+/-{sens['astrometric_centroid_along_axis_pm_0p5as']*100.0:.1f}%)"),
         ("Extended Galaxy\n(1.0-1.30x)",
          base + sens["galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift"] * 100.0,
          base,
-         C_ORANGE, "-12.3% (gal -> 85.9%)"),
-        ("675-Config Sys\nEnvelope (med 19.4%)",
-         grid_s["host_fraction_min_med_max"][0] * 100.0,
-         grid_s["host_fraction_min_med_max"][2] * 100.0,
-         C_VERMILION, "[-4.0%, +37.3%]"),
+         C_ORANGE, f"{sens['galaxy_extended_morphology_1p0x_to_1p30x_one_sided_shift']*100.0:.1f}% (gal -> {gal_ext_pct:.1f}%)"),
+        (f"675-Config Sys\nEnvelope (med {g_med:.1f}%)",
+         g_lo,
+         g_hi,
+         C_VERMILION, f"[{g_lo:+.1f}%, {g_hi:+.1f}%]"),
     ]
 
     yc = np.arange(len(rows_c))[::-1]
     ax3.axvline(phot, color=C_GREEN, linestyle="--", linewidth=1.6, zorder=2,
                 label=f"Bare photosphere ({phot:.1f}% of W3)")
     ax3.axvline(base, color=C_BLACK, linestyle=":", linewidth=1.25, zorder=2,
-                label=f"Baseline NNLS host ({base:.1f}%)")
+                label=f"Baseline WLS host ({base:.1f}%)")
 
     for i, (yi, (lbl, lo, hi, col, note)) in enumerate(zip(yc, rows_c)):
         bh = 0.50 if i in (0, 5) else 0.42
@@ -940,19 +950,19 @@ def build_fig4(tzw: Dict[str, Any], agg: Dict[str, Any], out_dir: Path) -> Dict[
         ax3.text(hi + 1.4, yi, note, va="center", ha="left", fontsize=7.2, color=C_BLACK,
                  fontweight="bold" if i in (4, 5) else "normal")
 
-    ax3.scatter([grid_s["host_fraction_min_med_max"][1] * 100.0], [yc[5]], s=44, color="white",
+    ax3.scatter([g_med], [yc[5]], s=44, color="white",
                 edgecolor=C_BLACK, linewidth=1.0, marker="D", zorder=6)
 
     ax3.text(
         0.50,
         0.04,
-        "DR4 5738295836120508800 (galaxy 2.75\", p_gal=0.90):\n"
-        "Stat SE: 26.3 +/- 15.3% (+0.43 sigma); 675-config sys\n"
-        "envelope: -4.0% to +37.3% (stat-only [-1.91, +1.48] sigma).",
+        "DR4 5738295836120508800 (galaxy 2.75\", p_gal=0.90, 17x17):\n"
+        f"Stat SE: {base:.1f} +/- {base_se:.1f}% ({base_sig:+.2f} sigma); 675-config sys\n"
+        f"envelope: {g_lo:+.1f}% to {g_hi:+.1f}% (stat-only [{s_lo:+.2f}, {s_hi:+.2f}] sigma).",
         transform=ax3.transAxes,
         ha="center",
         va="bottom",
-        fontsize=7.1,
+        fontsize=7.0,
         color=C_BLACK,
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF7ED", edgecolor=C_ORANGE, lw=0.9),
     )

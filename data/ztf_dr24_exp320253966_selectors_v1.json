@@ -1,0 +1,54 @@
+{
+  "schema": "ztf_dr24_exp320253966_public_oid_selectors.1",
+  "target_gaia_dr4_source_id": "4004621326333259264",
+  "ztf_expid": "320253966",
+  "ztf_field": 623,
+  "ztf_ccdid": 5,
+  "ztf_qid": 4,
+  "ztf_rcid": 19,
+  "ztf_filterid": 2,
+  "ztf_filtercode": "zr",
+  "event_hmjd": 60956.53508,
+  "event_hmjd_tol_d": 0.002,
+  "baseline_exclude_half_window_d": 0.05,
+  "target_oid": "623205400006013",
+  "peer_oids_18": [
+    "623205400003135",
+    "623205400002844",
+    "623205400003290",
+    "623205400002706",
+    "623205400007086",
+    "623205400007808",
+    "623205400007635",
+    "623205400006700",
+    "623205400006515",
+    "623205400007206",
+    "623205400007994",
+    "623205400003457",
+    "623205400005204",
+    "623205400005968",
+    "623205400005444",
+    "623205400007649",
+    "623205400007242",
+    "623205400005245"
+  ],
+  "aws_s3_hats_lc_partitions": [
+    {
+      "rel_key": "dataset/Norder=5/Dir=0/Npix=7112/part0.snappy.parquet",
+      "row_groups": [2, 3]
+    },
+    {
+      "rel_key": "dataset/Norder=5/Dir=0/Npix=7113/part0.snappy.parquet",
+      "row_groups": [1, 2]
+    },
+    {
+      "rel_key": "dataset/Norder=5/Dir=0/Npix=7114/part0.snappy.parquet",
+      "row_groups": [1]
+    },
+    {
+      "rel_key": "dataset/Norder=5/Dir=0/Npix=7115/part0.snappy.parquet",
+      "row_groups": [0]
+    }
+  ],
+  "provenance_note": "Public NASA/IPAC IRSA ZTF DR24 object IDs and HATS Parquet partition addresses only; zero photometry, magnitudes, or fit expectations are stored here (all light-curve measurements are streamed live from AWS S3 ipac-irsa-ztf)."
+}

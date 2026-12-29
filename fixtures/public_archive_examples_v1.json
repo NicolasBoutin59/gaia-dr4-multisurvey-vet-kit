@@ -66,8 +66,8 @@
         }
       ],
       "s110_cam1_7x7_recovered_amplitudes": [
-        0.9305,
-        0.9195
+        0.9277,
+        0.9205
       ]
     },
     "trap2_tess_s64_bleed_column_5233834472477656960": {
@@ -387,22 +387,22 @@
       ],
       "expected_in_sample_r2": 0.9549,
       "expected_loo_r2": 0.928,
-      "expected_residual_z_sigma": 0.0711
+      "expected_residual_z_sigma": 0.0688
     },
     "trap5_unwise_w3_envelope_5738295836120508800": {
       "source_id": "5738295836120508800",
-      "baseline_host_frac": 0.2634,
-      "baseline_host_stat_se": 0.1528,
-      "baseline_stat_sigma": 0.4251,
+      "baseline_host_frac": 0.2619,
+      "baseline_host_stat_se": 0.1512,
+      "baseline_stat_sigma": 0.4312,
       "grid_n_configs": 675,
       "grid_host_frac_min_med_max": [
-        -0.0403,
-        0.1943,
-        0.3734
+        -0.0402,
+        0.195,
+        0.3685
       ],
       "grid_stat_sigma_min_max": [
-        -1.9122,
-        1.4805
+        -1.8975,
+        1.6243
       ],
       "neowise_sample_exposures": [
         {
