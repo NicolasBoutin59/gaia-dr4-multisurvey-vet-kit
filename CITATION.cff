@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this verification toolkit or public evidence tables in your research, please cite the companion paper below."
+title: "gaia-dr4-multisurvey-vet-kit: Zero-Dependency Verification Toolkit for Gaia DR4 and Multi-Survey Time-Domain Artifact Screening"
+type: software
+version: "1.2.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/NicolasBoutin59/gaia-dr4-multisurvey-vet-kit"
+url: "https://hub.valency.io/works/W_kumw329s"
+doi: "10.83295/un4w-rhm8"
+authors:
+  - family-names: "Boutin"
+    given-names: "Nicolas"
+    orcid: "https://orcid.org/0009-0002-2181-3556"
+keywords:
+  - "Gaia DR4"
+  - "TESS"
+  - "ZTF"
+  - "NEOWISE"
+  - "WISE"
+  - "astrophysics"
+  - "time-domain astronomy"
+  - "photometry"
+  - "artifact screening"
+preferred-citation:
+  type: article
+  title: "Five Operational Artifact Traps in Gaia DR4 and Multi-Survey Time-Domain Photometry: Same-Transit Focal-Plane Consistency, TESS Sector 110 Pointing Controls, and Cross-Survey Hygiene"
+  authors:
+    - family-names: "Boutin"
+      given-names: "Nicolas"
+      orcid: "https://orcid.org/0009-0002-2181-3556"
+  year: 2026
+  month: 12
+  journal: "Valency"
+  doi: "10.83295/un4w-rhm8"
+  url: "https://hub.valency.io/works/W_kumw329s"
+  identifiers:
+    - type: other
+      value: "vlnc:W_kumw329s"
+      description: "Valency Hub persistent work identifier"
