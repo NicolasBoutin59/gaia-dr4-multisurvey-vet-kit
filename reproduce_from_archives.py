@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""Live public-archive cohort-to-table regenerator for Boutin (2026, doi:10.83295/un4w-rhm8).
+"""Fail-closed live public-archive cohort-to-table regenerator for Boutin (2026, doi:10.83295/un4w-rhm8).
 
 Reproduces published headline statistics, pixel fits, and sensitivity envelopes across
 all five operational artifact traps directly from public ESA Gaia DR4 CDN Parquet
-shards, ESA Gaia DR4 TAP, MAST TESSCut FFIs, IRSA ZTF DR24 / AllWISE, and unWISE W3
-coadds, and diffs recomputed outputs against VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json.
+shards, ESA Gaia DR4 TAP, MAST TESSCut FFIs, IRSA ZTF DR24 / AllWISE, unWISE AllWISE W3
+coadds, and Harvard CfA VizieR external spectrograph catalogs, asserting strict
+expected-value parity against VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json
+and data/gaia_dr4_bit20_external_validation_v1.json.
+
+Fail-closed status & exit-code contract:
+  - "OK"                (exit 0): All requested traps fetched live AND passed 100% of
+                                  expected-value parity assertions within documented tolerances.
+  - "FAILED_PARITY"     (exit 3): One or more expected-value parity assertions failed.
+  - "DEGRADED_FALLBACK" (exit 4): Any sub-step fell back to a shipped public fixture after
+                                  an upstream archive timeout (never reported as "OK").
+  - "MISSING_OPTIONAL_DEPENDENCY" / CLI error (exit 2): Missing optional live-mode package
+                                  or invalid CLI arguments (zero raw tracebacks).
+  - "ERROR"             (exit 1): Hard live archive transport/parsing error.
 
 Dependency model:
   --mode dry-run (default): 100% pure Python 3.10+ standard library (zero third-party
-      packages, zero network calls). Validates schema-v3 manifests/endpoints/fixtures
+      packages, zero network calls). Validates schema-v3 manifests/endpoints/fixtures/data
       and recomputes deterministic CIs, statistical helpers, and 2D LOO plane checks.
   --mode live: Streams live public archive data directly in memory (zero large disk
       downloads) using optional scientific packages (pyarrow, numpy, scipy, astropy).
-      Emits a clean exit code 2 install hint if an optional package is missing.
 """
 from __future__ import annotations
 
@@ -37,9 +48,13 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import gaia_dr4_multisurvey_vet_kit as kit
 
-__version__ = "1.2.2"
+__version__ = "1.2.3"
 
 USER_AGENT = "AstroCatalogClient/1.0 (Python urllib; astrophysics archive research)"
+
+G_MSUN_KMS_D: float = 1.036149e-7
+T_PERI_J2017_5_TO_OBSTIME_D: float = 2739.375
+LOO_LEVERAGE_MAX: float = 0.85
 
 PUBLIC_ENDPOINTS: Dict[str, str] = {
     "gaia_dr4_tap_sync": "https://gea.esac.esa.int/tap-server/tap/sync",
@@ -59,6 +74,27 @@ PUBLIC_ENDPOINTS: Dict[str, str] = {
     "vizier_cfa_asu_tsv": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
 }
 
+# Documented fail-closed expected-value parity tolerances
+PARITY_TOLERANCES: Dict[str, Any] = {
+    "trap1_full_frac_abs": 0.015,
+    "trap1_smoke_r1_min_frac": 0.65,
+    "trap1_smoke_r2_flat20_min_frac": 0.90,
+    "trap1_smoke_r3_max_frac": 0.05,
+    "trap2_s110_att_chi2_rel": 0.02,
+    "trap2_s110_shift_chi2_rel": 0.08,
+    "trap2_s110_amp_abs": 0.02,
+    "trap2_s110_shift_px_abs": 0.05,
+    "trap2_s64_bleed_peak_rel": 0.02,
+    "trap2_s64_raw_3x3_diff_pct_abs": 0.50,
+    "trap3_full_frac_abs": 0.015,
+    "trap4_full_frac_abs": 0.025,
+    "trap5_ztf_r2_abs": 0.02,
+    "trap5_ztf_z_sigma_abs": 0.25,
+    "trap5_w3_baseline_host_frac_abs": 0.010,
+    "trap5_w3_baseline_stat_sigma_abs": 0.050,
+    "trap5_w3_grid_median_host_frac_abs": 0.015,
+}
+
 # Exact public Gaia DR4 coordinates & archive identifiers for flagship worked examples
 # (all non-private public IDs already released in VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json)
 PUBLIC_TARGETS: Dict[str, Dict[str, Any]] = {
@@ -69,6 +105,7 @@ PUBLIC_TARGETS: Dict[str, Dict[str, Any]] = {
         "sector": 110,
         "camera_ccd": "1-4",
         "cutout_size": 7,
+        "quiet_btjd_window_d": (0.05, 0.40),
         "event_btjds": [4360.274848, 4360.277163],
         "ffiindex": 1353362,
     },
@@ -97,9 +134,14 @@ PUBLIC_TARGETS: Dict[str, Dict[str, Any]] = {
     },
     "trap5_unwise_w3": {
         "source_id": "5738295836120508800",
-        "ra_deg": 142.68072943893563,
-        "dec_deg": -12.446868779527291,
-        "gal_offset_en_arcsec": (2.439, 1.264),
+        "ra_j2017_5_deg": 142.68072943893563,
+        "dec_j2017_5_deg": -12.446868779527291,
+        "pmra_mas_yr": 5.958698084305207,
+        "pmdec_mas_yr": -5.624069699202929,
+        "allwise_epoch_dt_yr": -7.0,
+        "vhs_galaxy_ra_deg": 142.681411,
+        "vhs_galaxy_dec_deg": -12.446507,
+        "stamp_half_px": 8,
         "img_url": "https://unwise.me/data/allwise/unwise-coadds/fulldepth/142/1421m122/unwise-1421m122-w3-img-m.fits",
         "invvar_url": "https://unwise.me/data/allwise/unwise-coadds/fulldepth/142/1421m122/unwise-1421m122-w3-invvar-m.fits.gz",
         "photosphere_fraction_of_allwise_w3": 0.1967,
@@ -126,7 +168,7 @@ TRAP_RECIPES: Dict[str, Dict[str, Any]] = {
         ),
     },
     "trap2": {
-        "name": "TESS Sector 110 Cross-Camera Pointing (7x7 Bilinear Shift) & Sector 64 Bleed Column (15x15)",
+        "name": "TESS Sector 110 Cross-Camera Pointing (7x7 Cubic-Spline Shift) & Sector 64 Bleed Column (15x15)",
         "primary_archive": "MAST TESSCut Live FFI Cutouts (S110 Cam 1-4 & S64 Cam 3-1)",
         "endpoints": [
             PUBLIC_ENDPOINTS["mast_tesscut_astrocut"],
@@ -134,8 +176,9 @@ TRAP_RECIPES: Dict[str, Dict[str, Any]] = {
         ],
         "selection_summary": (
             "Fetch live 7x7 S110 cutout for DR4 3203626624464125696 (FFIINDEX 1353362, BTJD "
-            "4360.27485 & 4360.27716), build quiet median template, fit nested attenuation vs "
-            "bilinear shift+amplitude models; fetch live 15x15 S64 cutout for DR4 5233834472477656960 "
+            "4360.27485 & 4360.27716), build quiet median template from |dt| in [0.05, 0.40] d "
+            "(n=250/251 cadences) with border-median sky subtraction, fit nested attenuation vs "
+            "cubic-spline shift+amplitude models; fetch live 15x15 S64 cutout for DR4 5233834472477656960 "
             "(FFIINDEX 795003) and compute adjacent-cadence bleed-column difference image."
         ),
     },
@@ -144,21 +187,26 @@ TRAP_RECIPES: Dict[str, Dict[str, Any]] = {
         "primary_archive": "ESA Gaia DR4 TAP (gaia_source LEFT JOIN all_source_astrometry on 657 public open NSS IDs)",
         "endpoints": [PUBLIC_ENDPOINTS["gaia_dr4_tap_sync"]],
         "selection_summary": (
-            "Query gaiadr4.gaia_source LEFT JOIN gaiadr4.all_source_astrometry on the 657/689 "
-            "(95.4%) publicly released open NSS IDs (32 active follow-up targets withheld), "
-            "verify silent-zero ipd_frac_multi_peak recovery on NULL-ruwe vs finite-ruwe subsets."
+            "Query gaiadr4.gaia_source LEFT JOIN gaiadr4.all_source_astrometry (with ESA CDN "
+            "Parquet fallback) on the 657/689 (95.4%) publicly released open NSS IDs (32 active "
+            "follow-up targets withheld), verifying silent-zero ipd_frac_multi_peak recovery."
         ),
     },
     "trap4": {
-        "name": "Gaia DR4 RVS Same-Row Joint (Bit 20 & rv_validity_flag == True) & Composite Invalid Masks",
-        "primary_archive": "ESA Gaia DR4 CDN RvsEpochParametersSingle Parquet (657 public open NSS IDs + 5-star Table A4)",
-        "endpoints": [PUBLIC_ENDPOINTS["gaia_dr4_cdn_rvs_epoch_base"]],
+        "name": "Gaia DR4 RVS Joint Bit 20, Paired LOO Keplerian Orbit Purity (h < 0.85), & External Spectrograph Ruler",
+        "primary_archive": "ESA Gaia DR4 CDN RvsEpochParametersSingle + Orbital NSS Orbits + Live Harvard CfA VizieR",
+        "endpoints": [
+            PUBLIC_ENDPOINTS["gaia_dr4_cdn_rvs_epoch_base"],
+            PUBLIC_ENDPOINTS["gaia_dr4_cdn_nss_two_body_orbit_base"],
+            PUBLIC_ENDPOINTS["vizier_cfa_asu_tsv"],
+        ],
         "selection_summary": (
-            "Stream ESA DR4 CDN RvsEpochParametersSingle Parquet shards via HTTP Range requests "
-            "(deterministic HEALPix base-4 source_id prefix + row-group min/max pruning) on "
-            "released public open NSS IDs plus exact 5-star Table A4 flagship check (verifying "
-            "5972624437134620416 14/14 valid Bit 20 vs 4/5 N_valid == 0 and bitwise "
-            "(rv_invalid_reason & 2048) != 0)."
+            "Stream ESA DR4 CDN RvsEpochParametersSingle Parquet shards on released public open "
+            "NSS IDs, verify exact 5-star Table A4 check, filter solution_type='Orbital', "
+            "evaluate Section 6.4 paired zero-leakage LOO Keplerian residuals (h < 0.85), broken-orbit "
+            "McNemar cuts, high-SNR control (SNR>=5 & err<=10), cohort outlier purity, and live "
+            "Harvard CfA VizieR external spectrograph ruler (APOGEE/GALAH/LAMOST MRS/LRS/RAVE) "
+            "with no artificial star cap under --all-public."
         ),
     },
     "trap5": {
@@ -172,8 +220,9 @@ TRAP_RECIPES: Dict[str, Dict[str, Any]] = {
         ],
         "selection_summary": (
             "Verify live ZTF expid 320253966 metadata (INFOBITS=33554433) and same-CCD peers for "
-            "2D spatial extinction plane LOO calibration, and compute live 675-configuration 4-factor "
-            "unWISE W3 sensitivity envelope on unwise-1421m122-w3-img-m.fits + invvar."
+            "2D spatial extinction plane LOO calibration (explicitly reporting DEGRADED_FALLBACK "
+            "if IRSA single-frame psfcat times out), and compute live 675-config 4-factor unWISE "
+            "W3 envelope on 17x17 AllWISE J2010.5 PM-propagated target + VHS DR5 galaxy coordinates."
         ),
     },
 }
@@ -182,8 +231,97 @@ ALL_TRAPS = ("trap1", "trap2", "trap3", "trap4", "trap5")
 
 
 # =============================================================================
-# PURE-STDLIB STATISTICAL HELPERS (EXACT CLOPPER-PEARSON, FISHER, MANN-WHITNEY)
+# FAIL-CLOSED PARITY ENGINE & PURE-STDLIB STATISTICAL HELPERS
 # =============================================================================
+def evaluate_parity_checks(checks: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Evaluate explicit expected-value parity assertions fail-closed.
+    Each check specifies: name, passed (bool), and observed/expected/tolerance details.
+    """
+    n_total = len(checks)
+    failed = [c for c in checks if not bool(c.get("passed"))]
+    return {
+        "n_checks": n_total,
+        "n_passed": n_total - len(failed),
+        "n_failed": len(failed),
+        "all_passed": (n_total > 0) and (len(failed) == 0),
+        "failed_names": [str(c.get("name", "unnamed")) for c in failed],
+        "checks": list(checks),
+    }
+
+
+def _make_abs_check(name: str, observed: Optional[float], expected: float, tol: float) -> Dict[str, Any]:
+    if observed is None or not math.isfinite(observed):
+        return {
+            "name": name,
+            "kind": "abs_tol",
+            "observed": observed,
+            "expected": expected,
+            "abs_delta": None,
+            "tolerance": tol,
+            "passed": False,
+        }
+    delta = abs(observed - expected)
+    return {
+        "name": name,
+        "kind": "abs_tol",
+        "observed": round(observed, 5),
+        "expected": round(expected, 5),
+        "abs_delta": round(delta, 5),
+        "tolerance": tol,
+        "passed": delta <= tol,
+    }
+
+
+def _make_rel_check(name: str, observed: Optional[float], expected: float, rel_tol: float) -> Dict[str, Any]:
+    if observed is None or not math.isfinite(observed) or expected == 0.0:
+        return {
+            "name": name,
+            "kind": "rel_tol",
+            "observed": observed,
+            "expected": expected,
+            "rel_delta": None,
+            "tolerance": rel_tol,
+            "passed": False,
+        }
+    rel = abs(observed - expected) / abs(expected)
+    return {
+        "name": name,
+        "kind": "rel_tol",
+        "observed": round(observed, 5),
+        "expected": round(expected, 5),
+        "rel_delta": round(rel, 5),
+        "tolerance": rel_tol,
+        "passed": rel <= rel_tol,
+    }
+
+
+def _make_bool_check(name: str, condition: bool, detail: Any = None) -> Dict[str, Any]:
+    return {"name": name, "kind": "bool", "passed": bool(condition), "detail": detail}
+
+
+def resolve_overall_status(trap_statuses: Sequence[str], offline_pass: bool) -> Tuple[str, int]:
+    """
+    Fail-closed top-level status & exit code resolver:
+      - offline validation fail or missing optional deps -> exit 2
+      - any FAILED_PARITY -> FAILED_PARITY (exit 3)
+      - any ERROR -> ERROR (exit 1)
+      - any DEGRADED_FALLBACK -> DEGRADED_FALLBACK (exit 4)
+      - all OK -> OK (exit 0)
+    """
+    if not offline_pass:
+        return "OFFLINE_VALIDATION_FAILED", 2
+    if any(s == "MISSING_OPTIONAL_DEPENDENCY" for s in trap_statuses):
+        return "MISSING_OPTIONAL_DEPENDENCY", 2
+    if any(s == "FAILED_PARITY" for s in trap_statuses):
+        return "FAILED_PARITY", 3
+    if any(s in ("ERROR", "PARTIAL") for s in trap_statuses):
+        return "ERROR", 1
+    if any(s == "DEGRADED_FALLBACK" for s in trap_statuses):
+        return "DEGRADED_FALLBACK", 4
+    return "OK", 0
+
+
 def _betacf(a: float, b: float, x: float) -> float:
     """Continued fraction for incomplete beta I_x(a, b) via modified Lentz algorithm."""
     max_iter = 200
@@ -225,7 +363,6 @@ def _betacf(a: float, b: float, x: float) -> float:
 
 
 def _reg_inc_beta(x: float, a: float, b: float) -> float:
-    """Regularized incomplete beta function I_x(a, b) in pure Python stdlib."""
     if x <= 0.0:
         return 0.0
     if x >= 1.0:
@@ -244,7 +381,6 @@ def _reg_inc_beta(x: float, a: float, b: float) -> float:
 
 
 def _beta_ppf_stdlib(q: float, a: float, b: float) -> float:
-    """Invert regularized incomplete beta I_x(a, b) = q on [0, 1] via bisection."""
     if q <= 0.0:
         return 0.0
     if q >= 1.0:
@@ -306,6 +442,18 @@ def fisher_exact_two_sided_p(a: int, b: int, c: int, d: int) -> float:
     return min(1.0, max(0.0, p_sum))
 
 
+def mcnemar_exact_one_sided_p(cleared: int, newly_triggered: int) -> float:
+    """Exact one-sided McNemar binomial p-value P(Bin(cleared+newly_triggered, 0.5) >= cleared)."""
+    n = cleared + newly_triggered
+    if n <= 0:
+        return 1.0
+    p_sum = 0.0
+    denom = float(1 << n)
+    for k in range(cleared, n + 1):
+        p_sum += math.comb(n, k) / denom
+    return min(1.0, max(0.0, p_sum))
+
+
 def mann_whitney_u_test(
     x: Sequence[float],
     y: Sequence[float],
@@ -332,7 +480,6 @@ def mann_whitney_u_test(
     except ImportError:
         pass
 
-    # Pure-stdlib tie-corrected rank sum + normal approximation
     combined = [(v, 0) for v in xs] + [(v, 1) for v in ys]
     combined.sort(key=lambda t: t[0])
     n_tot = nx + ny
@@ -405,15 +552,8 @@ def evaluate_trap1_source_epochs(
     """
     Evaluate one Gaia DR4 EpochPhotometry source across Regimes 1, 2, and 3 using
     exact schema-v3 quality gates and exact transit_id matching against clean G.
-    Each row in `transits` holds raw native DR4 columns:
-      transit_id, g_obs_time, g_mag, g_flux_over_error, bp_obs_time, bp_mag,
-      bp_flux_over_error, rp_obs_time, rp_mag, rp_flux_over_error,
-      transit_acq_flags, phot_ccd_proc_flags (len>=12), xp_ccd_info_flags (len>=2).
     """
     sid = kit.lossless_id(source_id)
-
-    # 1. Clean G transits: >= 5/9 AF CCDs (phot_ccd_proc_flags[1..9]) have (flag & 362) == 0
-    #    AND (transit_acq_flags & 4096) == 0, finite obs_time & mag in (2, 23), foerr >= 5.0
     g_clean: Dict[str, Tuple[float, float]] = {}
     g_mags: List[float] = []
     for r in transits:
@@ -489,7 +629,6 @@ def evaluate_trap1_source_epochs(
                 abs_db = abs(db)
                 if abs_db < isolated_min_abs_delta_mag:
                     continue
-                # Isolation check: <= 1 distinct-timestamp (dt > 1e-6 d) same-sign point >= 0.50 mag within +-0.50 d
                 near_ts: List[float] = []
                 for _, ot, om, _ in clean_pts:
                     od = om - b_med
@@ -533,7 +672,7 @@ def evaluate_trap1_source_epochs(
 
 
 # =============================================================================
-# TRAP 2 CORE SOLVERS: 7x7 BILINEAR SHIFT MODEL & S64 BLEED DIFFERENCE IMAGE
+# TRAP 2 CORE SOLVERS: 7x7 CUBIC-SPLINE & BILINEAR SHIFT + S64 BLEED DIFFERENCE
 # =============================================================================
 def _shift_2d_bilinear(stamp: Sequence[Sequence[float]], dx: float, dy: float) -> List[List[float]]:
     """Pure-stdlib 2D bilinear sub-pixel shift T(x - dx, y - dy) with zero padding outside stamp."""
@@ -567,19 +706,17 @@ def _shift_2d_bilinear(stamp: Sequence[Sequence[float]], dx: float, dy: float) -
     return out
 
 
-def fit_tess_7x7_bilinear_shift(
+def _fit_7x7_with_shifter(
     event_stamp: Sequence[Sequence[float]],
     quiet_template: Sequence[Sequence[float]],
-    pixel_err_stamp: Optional[Sequence[Sequence[float]]] = None,
+    pixel_err_stamp: Optional[Sequence[Sequence[float]]],
+    shift_fn: Any,
+    interpolator_name: str,
     search_radius_px: float = 3.0,
     coarse_step_px: float = 0.25,
     fine_step_px: float = 0.05,
+    refine_nelder_mead: bool = False,
 ) -> Dict[str, Any]:
-    """
-    Pure-stdlib 7x7 bilinear pointing-shift forward model matching Section 4.1 / Table 2:
-      I_model(x, y) = A * T_quiet(x - dx, y - dy) + bg0 + gx*(x - x0) + gy*(y - y0)
-    Compares attenuation-only (dx=dy=0), pure-shift (A=1 fixed), and shift+amplitude.
-    """
     ny = len(event_stamp)
     nx = len(event_stamp[0])
     cx = 0.5 * (nx - 1)
@@ -594,8 +731,8 @@ def fit_tess_7x7_bilinear_shift(
     n_pix = nx * ny
 
     def _fit_at(dx: float, dy: float, fix_unit_amp: bool) -> Tuple[float, float, List[float]]:
-        sh = _shift_2d_bilinear(quiet_template, dx, dy)
-        t_flat = [sh[y][x] for y in range(ny) for x in range(nx)]
+        sh = shift_fn(quiet_template, dx, dy)
+        t_flat = [float(sh[y][x]) for y in range(ny) for x in range(nx)]
         if fix_unit_amp:
             ata = [[0.0] * 3 for _ in range(3)]
             atb = [0.0] * 3
@@ -657,13 +794,28 @@ def fit_tess_7x7_bilinear_shift(
                 q, amp, bg = _fit_at(dx, dy, fix_unit_amp=fix_unit_amp)
                 if q < best[0]:
                     best = (q, dx, dy, amp, bg)
+        if refine_nelder_mead:
+            try:
+                from scipy.optimize import minimize  # type: ignore[import-not-found]
+
+                res = minimize(
+                    lambda p: _fit_at(float(p[0]), float(p[1]), fix_unit_amp=fix_unit_amp)[0],
+                    [best[1], best[2]],
+                    method="Nelder-Mead",
+                    options={"xatol": 1.0e-4, "fatol": 1.0e-4},
+                )
+                q_r, amp_r, bg_r = _fit_at(float(res.x[0]), float(res.x[1]), fix_unit_amp=fix_unit_amp)
+                if q_r < best[0]:
+                    best = (q_r, float(res.x[0]), float(res.x[1]), amp_r, bg_r)
+            except ImportError:
+                pass
         return best
 
     q_sh, dx_sh, dy_sh, _, bg_sh = _search(fix_unit_amp=True)
     q_sa, dx_sa, dy_sa, a_sa, bg_sa = _search(fix_unit_amp=False)
     q_red_pct = (100.0 * (q_att - q_sa) / q_att) if (math.isfinite(q_att) and q_att > 0.0) else 0.0
     return {
-        "interpolator": "bilinear_2d",
+        "interpolator": interpolator_name,
         "model_attenuation_only": {
             "chi2_Q": round(q_att, 4),
             "amplitude_scale": round(a_att, 4),
@@ -684,17 +836,80 @@ def fit_tess_7x7_bilinear_shift(
     }
 
 
+def fit_tess_7x7_bilinear_shift(
+    event_stamp: Sequence[Sequence[float]],
+    quiet_template: Sequence[Sequence[float]],
+    pixel_err_stamp: Optional[Sequence[Sequence[float]]] = None,
+    search_radius_px: float = 3.0,
+    coarse_step_px: float = 0.25,
+    fine_step_px: float = 0.05,
+) -> Dict[str, Any]:
+    """Pure-stdlib 7x7 bilinear pointing-shift forward model."""
+    return _fit_7x7_with_shifter(
+        event_stamp,
+        quiet_template,
+        pixel_err_stamp,
+        _shift_2d_bilinear,
+        "bilinear_2d_stdlib",
+        search_radius_px=search_radius_px,
+        coarse_step_px=coarse_step_px,
+        fine_step_px=fine_step_px,
+    )
+
+
+def fit_tess_7x7_cubic_shift(
+    event_stamp: Sequence[Sequence[float]],
+    quiet_template: Sequence[Sequence[float]],
+    pixel_err_stamp: Optional[Sequence[Sequence[float]]] = None,
+    search_radius_px: float = 3.0,
+    coarse_step_px: float = 0.25,
+    fine_step_px: float = 0.05,
+) -> Dict[str, Any]:
+    """
+    Exact Section 4.1 / Table 2 7x7 cubic-spline pointing-shift forward model
+    (scipy.ndimage.shift order=3 mode='constant' cval=0.0 + Nelder-Mead sub-pixel
+    refinement when scipy is available; falls back to toolkit Catmull-Rom bicubic
+    in pure stdlib).
+    """
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+        from scipy.ndimage import shift as nd_shift  # type: ignore[import-not-found]
+
+        tmpl_arr = np.asarray(quiet_template, dtype=np.float64)
+
+        def _scipy_cubic(_t: Any, dx: float, dy: float) -> Any:
+            return nd_shift(tmpl_arr, (dy, dx), order=3, mode="constant", cval=0.0)
+
+        return _fit_7x7_with_shifter(
+            event_stamp,
+            quiet_template,
+            pixel_err_stamp,
+            _scipy_cubic,
+            "cubic_spline_order3_scipy",
+            search_radius_px=search_radius_px,
+            coarse_step_px=coarse_step_px,
+            fine_step_px=fine_step_px,
+            refine_nelder_mead=True,
+        )
+    except ImportError:
+        return _fit_7x7_with_shifter(
+            event_stamp,
+            quiet_template,
+            pixel_err_stamp,
+            kit._shift_stamp_bicubic,
+            "bicubic_catmull_rom_stdlib",
+            search_radius_px=search_radius_px,
+            coarse_step_px=coarse_step_px,
+            fine_step_px=fine_step_px,
+        )
+
+
 def analyze_tess_s64_bleed_cutout(
     event_stamp: Sequence[Sequence[float]],
     prev_stamp: Sequence[Sequence[float]],
     target_xy: Tuple[float, float] = (7.0634, 7.2846),
 ) -> Dict[str, Any]:
-    """
-    Pure-stdlib Sector 64 15x15 adjacent-cadence difference-image analyzer:
-    isolates saturated vertical bleed columns (> 2,000 e-/s/px), peak bleed-column
-    step in (event - prev), unmasked inner annulus (r=2.0..3.5 px) jump, and raw 3x3
-    target flux stability.
-    """
+    """Sector 64 15x15 adjacent-cadence difference-image bleed-column analyzer."""
     ny = len(event_stamp)
     nx = len(event_stamp[0])
     tx, ty = target_xy
@@ -781,11 +996,11 @@ def compute_unwise_w3_675_envelope(
     photosphere_frac: float = 0.1967,
     pixscale_arcsec: float = 2.75,
     nominal_fwhm_arcsec: float = 6.5,
-    fit_radius_px: float = 6.5,
+    fit_radius_px: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
     Pure-stdlib 675-configuration 4-factor weighted least-squares unWISE W3 deblending
-    envelope:
+    envelope (default fit_radius_px=None fits the full 17x17 cutout matching Section 7.3):
       5 PSF widths (0.8..1.2x) x 5 galaxy morphologies (1.00..1.30x)
       x 9 centroid shifts (-0.5, 0, +0.5 arcsec along & perp target-galaxy axis)
       x 3 sky models (annulus fixed, free constant, free tilted plane) = 675 configs.
@@ -815,7 +1030,7 @@ def compute_unwise_w3_675_envelope(
             r = math.hypot(float(x) - tx, float(y) - ty)
             if 6.0 <= r <= 10.0:
                 ann_vals.append(val)
-            if r <= fit_radius_px:
+            if fit_radius_px is None or r <= fit_radius_px:
                 xf.append(float(x))
                 yf.append(float(y))
                 yv.append(val)
@@ -946,7 +1161,7 @@ def compute_unwise_w3_675_envelope(
 
 
 # =============================================================================
-# TRAP 4 BULLET #3 SOLVERS: PAIRED LOO KEPLERIAN ORBIT PURITY & VIZIER RULER
+# TRAP 4 SECTION 6.4 SOLVERS: PAIRED LOO KEPLERIAN PURITY (h < 0.85) & VIZIER
 # =============================================================================
 def solve_kepler_eccentric_anomaly(mean_anom_rad: float, ecc: float) -> float:
     """Solve Kepler's equation E - e*sin(E) = M in pure stdlib via Newton-Raphson."""
@@ -965,7 +1180,7 @@ def solve_kepler_eccentric_anomaly(mean_anom_rad: float, ecc: float) -> float:
 
 
 def _kepler_design_row(time_d: float, period_d: float, ecc: float, t_peri_tcb_d: float) -> Tuple[float, float, float]:
-    """Fixed-ephemeris Keplerian RV basis (1, cos(nu) + e, sin(nu)) -> linear in (gamma, A, B)."""
+    """Fixed-ephemeris Keplerian RV basis (1, cos(nu), sin(nu)) -> linear in (gamma, A, B)."""
     m_rad = 2.0 * math.pi * ((time_d - t_peri_tcb_d) / period_d)
     ea = solve_kepler_eccentric_anomaly(m_rad, ecc)
     cos_e = math.cos(ea)
@@ -973,7 +1188,7 @@ def _kepler_design_row(time_d: float, period_d: float, ecc: float, t_peri_tcb_d:
     denom = 1.0 - ecc * cos_e
     cos_nu = (cos_e - ecc) / denom
     sin_nu = (math.sqrt(max(0.0, 1.0 - ecc * ecc)) * sin_e) / denom
-    return (1.0, cos_nu + ecc, sin_nu)
+    return (1.0, cos_nu, sin_nu)
 
 
 def fit_fixed_ephemeris_keplerian_rv(
@@ -983,17 +1198,20 @@ def fit_fixed_ephemeris_keplerian_rv(
     period_d: float,
     ecc: float,
     t_peri_tcb_d: float,
+    loo_leverage_max: float = LOO_LEVERAGE_MAX,
 ) -> Optional[Dict[str, Any]]:
     """
-    Weighted linear least-squares fit of v(t) = gamma + A*(cos(nu)+e) + B*sin(nu)
-    at fixed astrometric ephemeris (P, e, t_peri_tcb_d), returning exact LOO
-    residuals, LOO prediction SEs, orbit RMS, reduced chi2_nu, and K1 = hypot(A, B).
+    Weighted linear least-squares fit of v(t) = gamma + A*cos(nu) + B*sin(nu)
+    at fixed astrometric ephemeris (P, e, t_peri_tcb_d), matching Section 6.4:
+      - Exact error floor err >= 1e-3 km/s
+      - Exact LOO leverage gate h_ii < 0.85 (high-leverage epochs excluded from LOO stats)
+      - Returns gamma, K1, f_M_spec, rms, chi2_nu, and masked LOO residuals/pred SEs.
     """
     n = len(times_d)
     if n < 5 or period_d <= 0.0 or not (0.0 <= ecc < 1.0):
         return None
     rows = [_kepler_design_row(float(t), period_d, ecc, t_peri_tcb_d) for t in times_d]
-    sigs = [max(0.5, float(e)) for e in rv_errs]
+    sigs = [max(1.0e-3, float(e)) for e in rv_errs]
     ws = [1.0 / (s * s) for s in sigs]
 
     ata = [[0.0] * 3 for _ in range(3)]
@@ -1009,11 +1227,19 @@ def fit_fixed_ephemeris_keplerian_rv(
     cov = kit._invert_small_matrix(ata)
     if cov is None:
         return None
+
+    # Condition-number guard via Frobenius norm of X^T W X and its inverse (cond <= 1e4 -> ||A||*||A^-1|| <= 1e8)
+    norm_a = math.sqrt(sum(ata[i][j] * ata[i][j] for i in range(3) for j in range(3)))
+    norm_inv = math.sqrt(sum(cov[i][j] * cov[i][j] for i in range(3) for j in range(3)))
+    if not (math.isfinite(norm_a * norm_inv) and (norm_a * norm_inv) <= 1.0e8):
+        return None
+
     beta = [sum(cov[i][j] * atb[j] for j in range(3)) for i in range(3)]
 
     in_res: List[float] = []
-    loo_res: List[float] = []
-    loo_pred_se: List[float] = []
+    loo_valid: List[bool] = []
+    loo_res: List[Optional[float]] = []
+    loo_pred_se: List[Optional[float]] = []
     chi2 = 0.0
     for k in range(n):
         phi = rows[k]
@@ -1021,40 +1247,83 @@ def fit_fixed_ephemeris_keplerian_rv(
         r_k = float(rvs[k]) - pred
         in_res.append(r_k)
         chi2 += ws[k] * r_k * r_k
-        # Hat-matrix leverage h_kk = w_k * phi^T Cov phi
         quad = sum(phi[i] * cov[i][j] * phi[j] for i in range(3) for j in range(3))
         h_kk = ws[k] * quad
-        if h_kk < 0.999:
+        if h_kk < loo_leverage_max:
+            loo_valid.append(True)
             loo_res.append(r_k / (1.0 - h_kk))
             loo_pred_se.append(sigs[k] / math.sqrt(1.0 - h_kk))
         else:
-            loo_res.append(r_k)
-            loo_pred_se.append(sigs[k] * 10.0)
+            loo_valid.append(False)
+            loo_res.append(None)
+            loo_pred_se.append(None)
 
     rms = math.sqrt(sum(r * r for r in in_res) / n)
     chi2_nu = chi2 / max(1, n - 3)
     k1 = math.hypot(beta[1], beta[2])
+    fm_spec = G_MSUN_KMS_D * period_d * (k1 ** 3) * ((1.0 - ecc * ecc) ** 1.5)
     return {
         "n": n,
         "beta": beta,
         "cov": cov,
         "gamma_kms": round(beta[0], 4),
         "k1_kms": round(k1, 4),
+        "fm_spec_msun": round(fm_spec, 5),
         "rms_kms": round(rms, 4),
         "chi2_nu": round(chi2_nu, 4),
+        "loo_valid": loo_valid,
         "loo_residuals_kms": loo_res,
         "loo_pred_se_kms": loo_pred_se,
     }
+
+
+def parse_vizier_external_rv_record(rec: Dict[str, str]) -> Tuple[Optional[float], Optional[float], str]:
+    """
+    Parse one Harvard CfA VizieR external spectrograph record with exact Section 6.4
+    quality gates, including LAMOST DR7 MRS snr >= 5.0 AND |RVb0 - RVr0| <= 50.0 km/s.
+    Returns (rv_kms, err_kms, survey_name).
+    """
+    sv = str(rec.get("_survey", ""))
+
+    def _flt(key: str) -> Optional[float]:
+        return kit._finite(rec.get(key))
+
+    if sv == "APOGEE_DR17":
+        return _flt("HRV"), _flt("e_HRV"), sv
+    if sv == "GALAH_DR3":
+        return _flt("RVgalah"), _flt("e_RVgalah"), sv
+    if sv == "LAMOST_DR7_MRS":
+        snr = _flt("snr")
+        if snr is not None and snr < 5.0:
+            return None, None, sv
+        rvb, rvr = _flt("RVb0"), _flt("RVr0")
+        if rvb is not None and rvr is not None and abs(rvb - rvr) > 50.0:
+            return None, None, sv
+        for rk, ek in (("RVbr0", "e_RVbr0"), ("RVb0", "e_RVb0"), ("RVr0", "e_RVr0")):
+            rv = _flt(rk)
+            if rv is not None and abs(rv) < 1000.0:
+                return rv, _flt(ek), sv
+        return None, None, sv
+    if sv == "LAMOST_DR7_LRS":
+        rv = _flt("RV")
+        if rv is not None and abs(rv) < 1000.0:
+            return rv, _flt("e_RV"), sv
+        return None, None, sv
+    if sv == "RAVE_DR6":
+        return _flt("HRV"), _flt("e_HRV"), sv
+    return None, None, sv
 
 
 def evaluate_bit20_paired_orbit_purity(
     rvs_by_sid: Dict[str, Sequence[Dict[str, Any]]],
     orbits_by_sid: Dict[str, Dict[str, float]],
     min_clean_epochs: int = 6,
+    loo_leverage_max: float = LOO_LEVERAGE_MAX,
 ) -> Dict[str, Any]:
     """
-    Zero-leakage paired within-star LOO Keplerian accuracy & before/after Bit-20
-    masking purity evaluator (reproducing Bullet #3 Test A in pure Python stdlib).
+    Complete Section 6.4 paired within-star zero-leakage LOO Keplerian accuracy
+    (h < 0.85), high-SNR matched control (SNR >= 5 & err <= 10), broken-orbit
+    McNemar purity cuts (RMS > 20/15, chi2_nu > 5/3), and cohort outlier purity.
     """
     cln_loo_abs: List[float] = []
     cln_loo_z_rv: List[float] = []
@@ -1062,26 +1331,32 @@ def evaluate_bit20_paired_orbit_purity(
     b20_oos_abs: List[float] = []
     b20_oos_z_rv: List[float] = []
     b20_oos_z_pred: List[float] = []
+
+    hi_snr_b20_abs: List[float] = []
+    hi_snr_cln_abs: List[float] = []
+    hi_snr_b20_z: List[float] = []
+    hi_snr_cln_z: List[float] = []
+
     rms_before_list: List[float] = []
     rms_after_list: List[float] = []
     chi2_before_list: List[float] = []
     chi2_after_list: List[float] = []
+    star_k1_map: Dict[str, float] = {}
     star_summaries: List[Dict[str, Any]] = []
+
+    # Cohort-wide N_valid >= 6 before vs N_clean >= 6 after masking Bit 20
+    cohort_n_valid_stars = 0
+    cohort_pass_before = 0
+    cohort_pass_after = 0
+    cohort_outlier_before = 0
+    cohort_outlier_after = 0
+    cohort_clean_before = 0
+    cohort_clean_after = 0
 
     for sid, eps in rvs_by_sid.items():
         orb = orbits_by_sid.get(sid)
-        if not orb:
-            continue
-        per = kit._finite(orb.get("period"))
-        ecc = kit._finite(orb.get("eccentricity"))
-        tp = kit._finite(orb.get("t_periastron"))
-        if per is None or ecc is None or tp is None or per <= 0.0 or not (0.0 <= ecc < 1.0):
-            continue
-        # DR4 nss_two_body_orbit t_periastron is referenced to J2017.5 (+2739.375 d from JD 2455197.5)
-        t_peri_tcb = tp + 2739.375
-
-        cln_rows: List[Tuple[float, float, float]] = []
-        b20_rows: List[Tuple[float, float, float]] = []
+        cln_rows: List[Tuple[float, float, float, Optional[float]]] = []
+        b20_rows: List[Tuple[float, float, float, Optional[float]]] = []
         for ep in eps:
             vf = kit._parse_bool_strict(ep.get("rv_validity_flag"))
             inv = kit._parse_u64_strict(ep.get("rv_invalid_reason", 0)) or 0
@@ -1089,14 +1364,62 @@ def evaluate_bit20_paired_orbit_purity(
             rv = kit._finite(ep.get("radial_velocity"))
             rve = kit._finite(ep.get("radial_velocity_error"))
             t_rv = kit._finite(ep.get("obs_time_rv"))
+            snr_v = kit._finite(ep.get("expected_sig_to_noise"))
             if not vf or inv != 0 or rv is None or rve is None or t_rv is None or rve <= 0.0:
                 continue
             if st & kit.GAIA_RVS_STATUS_BIT20_IS_AMBIGUOUS:
-                b20_rows.append((t_rv, rv, rve))
+                b20_rows.append((t_rv, rv, rve, snr_v))
             else:
-                cln_rows.append((t_rv, rv, rve))
+                cln_rows.append((t_rv, rv, rve, snr_v))
 
-        if len(cln_rows) < min_clean_epochs or len(b20_rows) < 1:
+        n_val_tot = len(cln_rows) + len(b20_rows)
+        if n_val_tot > 0:
+            cohort_n_valid_stars += 1
+            if n_val_tot >= min_clean_epochs:
+                cohort_pass_before += 1
+            if len(cln_rows) >= min_clean_epochs:
+                cohort_pass_after += 1
+
+        if not orb:
+            continue
+        per = kit._finite(orb.get("period"))
+        ecc = kit._finite(orb.get("eccentricity"))
+        tp = kit._finite(orb.get("t_periastron"))
+        if per is None or ecc is None or tp is None or per <= 0.0 or not (0.0 <= ecc < 1.0):
+            continue
+        t_peri_tcb = tp + T_PERI_J2017_5_TO_OBSTIME_D
+
+        all_rows = cln_rows + b20_rows
+        fit_all = (
+            fit_fixed_ephemeris_keplerian_rv(
+                [r[0] for r in all_rows],
+                [r[1] for r in all_rows],
+                [r[2] for r in all_rows],
+                per,
+                ecc,
+                t_peri_tcb,
+                loo_leverage_max=loo_leverage_max,
+            )
+            if len(all_rows) >= min_clean_epochs
+            else None
+        )
+        if fit_all is not None:
+            star_k1_map[sid] = fit_all["k1_kms"]
+            fm_ast = kit._finite(orb.get("fm_ast_msun"))
+            is_extreme_out = (
+                fit_all["fm_spec_msun"] >= 10.0
+                and (fm_ast is None or fm_ast <= 0.0 or fit_all["fm_spec_msun"] >= 10.0 * fm_ast)
+            )
+            if is_extreme_out:
+                cohort_outlier_before += 1
+                if len(cln_rows) >= min_clean_epochs:
+                    cohort_outlier_after += 1
+            else:
+                cohort_clean_before += 1
+                if len(cln_rows) >= min_clean_epochs:
+                    cohort_clean_after += 1
+
+        if len(cln_rows) < min_clean_epochs or len(b20_rows) < 1 or fit_all is None:
             continue
 
         fit_cln = fit_fixed_ephemeris_keplerian_rv(
@@ -1106,23 +1429,16 @@ def evaluate_bit20_paired_orbit_purity(
             per,
             ecc,
             t_peri_tcb,
+            loo_leverage_max=loo_leverage_max,
         )
-        all_rows = cln_rows + b20_rows
-        fit_all = fit_fixed_ephemeris_keplerian_rv(
-            [r[0] for r in all_rows],
-            [r[1] for r in all_rows],
-            [r[2] for r in all_rows],
-            per,
-            ecc,
-            t_peri_tcb,
-        )
-        if fit_cln is None or fit_all is None:
+        if fit_cln is None:
             continue
 
+        star_k1_map[sid] = max(fit_cln["k1_kms"], fit_all["k1_kms"])
         beta = fit_cln["beta"]
         cov = fit_cln["cov"]
         star_b20_abs: List[float] = []
-        for t_rv, rv, rve in b20_rows:
+        for t_rv, rv, rve, snr_v in b20_rows:
             phi = _kepler_design_row(t_rv, per, ecc, t_peri_tcb)
             pred = beta[0] * phi[0] + beta[1] * phi[1] + beta[2] * phi[2]
             ar = abs(rv - pred)
@@ -1132,13 +1448,24 @@ def evaluate_bit20_paired_orbit_purity(
             b20_oos_z_rv.append(ar / rve)
             b20_oos_z_pred.append(ar / sig_p)
             star_b20_abs.append(ar)
+            if snr_v is not None and snr_v >= 5.0 and rve <= 10.0:
+                hi_snr_b20_abs.append(ar)
+                hi_snr_b20_z.append(ar / rve)
 
-        star_cln_abs = [abs(x) for x in fit_cln["loo_residuals_kms"]]
-        for k, (_, _, rve) in enumerate(cln_rows):
-            ar = star_cln_abs[k]
+        for k, (_, _, rve, snr_v) in enumerate(cln_rows):
+            if not fit_cln["loo_valid"][k]:
+                continue
+            lr_k = fit_cln["loo_residuals_kms"][k]
+            lse_k = fit_cln["loo_pred_se_kms"][k]
+            if lr_k is None or lse_k is None:
+                continue
+            ar = abs(lr_k)
             cln_loo_abs.append(ar)
             cln_loo_z_rv.append(ar / rve)
-            cln_loo_z_pred.append(ar / fit_cln["loo_pred_se_kms"][k])
+            cln_loo_z_pred.append(ar / lse_k)
+            if snr_v is not None and snr_v >= 5.0 and rve <= 10.0:
+                hi_snr_cln_abs.append(ar)
+                hi_snr_cln_z.append(ar / rve)
 
         rms_before_list.append(fit_all["rms_kms"])
         rms_after_list.append(fit_cln["rms_kms"])
@@ -1157,7 +1484,7 @@ def evaluate_bit20_paired_orbit_purity(
 
     n_stars = len(star_summaries)
     if n_stars == 0:
-        return {"n_paired_stars_fitted": 0}
+        return {"n_paired_stars_fitted": 0, "loo_leverage_max": loo_leverage_max, "star_k1_map": star_k1_map}
 
     def _rate_cmp(xs: Sequence[float], ys: Sequence[float], thresh: float) -> Dict[str, Any]:
         kx = sum(1 for v in xs if v > thresh)
@@ -1176,9 +1503,25 @@ def evaluate_bit20_paired_orbit_purity(
             "fisher_p_two_sided": fisher_exact_two_sided_p(kx, nx - kx, ky, ny - ky),
         }
 
+    def _broken_cut(before_vals: Sequence[float], after_vals: Sequence[float], thresh: float) -> Dict[str, Any]:
+        b_cnt = sum(1 for v in before_vals if v > thresh)
+        a_cnt = sum(1 for v in after_vals if v > thresh)
+        cleared = sum(1 for b, a in zip(before_vals, after_vals) if (b > thresh) and (a <= thresh))
+        newly = sum(1 for b, a in zip(before_vals, after_vals) if (b <= thresh) and (a > thresh))
+        return {
+            "n_stars": len(before_vals),
+            "before_count": b_cnt,
+            "after_count": a_cnt,
+            "cleared_by_masking": cleared,
+            "newly_triggered_by_masking": newly,
+            "net_reduction_frac": round((b_cnt - a_cnt) / b_cnt, 4) if b_cnt > 0 else None,
+            "mcnemar_p_one_sided_greater": mcnemar_exact_one_sided_p(cleared, newly),
+        }
+
     n_rms_improved = sum(1 for b, a in zip(rms_before_list, rms_after_list) if b > a)
     star_summaries.sort(key=lambda r: r["rms_before_kms"] - r["rms_after_kms"], reverse=True)
     return {
+        "loo_leverage_max": loo_leverage_max,
         "n_paired_stars_fitted": n_stars,
         "n_oos_b20_transits": len(b20_oos_abs),
         "n_loo_cln_transits": len(cln_loo_abs),
@@ -1194,6 +1537,16 @@ def evaluate_bit20_paired_orbit_purity(
             "gt_50_kms": _rate_cmp(b20_oos_abs, cln_loo_abs, 50.0),
             "gt_100_kms": _rate_cmp(b20_oos_abs, cln_loo_abs, 100.0),
         },
+        "high_snr_matched_control_snr_ge_5_err_le_10": {
+            "n_b20": len(hi_snr_b20_abs),
+            "n_cln": len(hi_snr_cln_abs),
+            "abs_resid_median_kms": [
+                round(statistics.median(hi_snr_b20_abs), 4) if hi_snr_b20_abs else None,
+                round(statistics.median(hi_snr_cln_abs), 4) if hi_snr_cln_abs else None,
+            ],
+            "abs_resid_mwu": mann_whitney_u_test(hi_snr_b20_abs, hi_snr_cln_abs, alternative="greater"),
+            "z_sigma_rv_mwu": mann_whitney_u_test(hi_snr_b20_z, hi_snr_cln_z, alternative="greater"),
+        },
         "orbit_rms_before_after_median_kms": [
             round(statistics.median(rms_before_list), 4),
             round(statistics.median(rms_after_list), 4),
@@ -1204,73 +1557,129 @@ def evaluate_bit20_paired_orbit_purity(
         ],
         "n_stars_rms_improved": n_rms_improved,
         "frac_stars_rms_improved": round(n_rms_improved / n_stars, 4),
+        "broken_orbit_purity_cuts": {
+            "orbit_rms_gt_20_kms": _broken_cut(rms_before_list, rms_after_list, 20.0),
+            "orbit_rms_gt_15_kms": _broken_cut(rms_before_list, rms_after_list, 15.0),
+            "orbit_chi2_nu_gt_5": _broken_cut(chi2_before_list, chi2_after_list, 5.0),
+            "orbit_chi2_nu_gt_3": _broken_cut(chi2_before_list, chi2_after_list, 3.0),
+        },
+        "cohort_outlier_purity": {
+            "n_valid_rv_stars": cohort_n_valid_stars,
+            "n_pass_N_valid_ge_6_before": cohort_pass_before,
+            "n_pass_N_clean_ge_6_after": cohort_pass_after,
+            "extreme_fm_outliers_before": cohort_outlier_before,
+            "extreme_fm_outliers_after": cohort_outlier_after,
+            "clean_non_outliers_before": cohort_clean_before,
+            "clean_non_outliers_after": cohort_clean_after,
+            "clean_retention_frac": round(cohort_clean_after / cohort_clean_before, 4) if cohort_clean_before > 0 else None,
+        },
         "top_rms_reduction_examples": star_summaries[:5],
+        "star_k1_map": star_k1_map,
     }
 
 
 def query_harvard_vizier_external_rvs(
     coords_by_sid: Dict[str, Tuple[float, float]],
     rvs_by_sid: Dict[str, Sequence[Dict[str, Any]]],
-    radius_arcsec: float = 3.0,
+    star_k1_map: Optional[Dict[str, float]] = None,
+    radius_arcsec: float = 3.5,
     timeout: float = 20.0,
+    max_workers: int = 12,
 ) -> Dict[str, Any]:
     """
-    Live Harvard CfA VizieR external spectrograph RV cross-match across APOGEE DR17,
-    GALAH DR3, LAMOST DR7 MRS (SNR >= 5), LAMOST DR7 LRS, and RAVE DR6.
+    Live Harvard CfA VizieR external spectrograph RV cross-match across ALL supplied
+    stars (no hard-coded cap; single 5-catalog request per star over APOGEE DR17,
+    GALAH DR3, LAMOST DR7 MRS [SNR >= 5 & |RVb0 - RVr0| <= 50], LAMOST DR7 LRS,
+    and RAVE DR6), reporting pooled excess > max(20, 2*K1) and per-survey breakdowns.
     """
-    catalogs = (
-        ("APOGEE_DR17", "III/286/catalog", "HRV", None),
-        ("GALAH_DR3", "J/MNRAS/506/150/spect", "RVgalah", None),
-        ("LAMOST_DR7_MRS", "V/156/dr7mrs", "RVbr0", "snr"),
-        ("LAMOST_DR7_LRS", "V/156/dr7slrs", "RV", None),
-        ("RAVE_DR6", "III/283/ravedr6", "HRV", None),
-    )
-    b20_diffs: List[float] = []
-    cln_diffs: List[float] = []
-    matched_records: List[Dict[str, Any]] = []
+    res_map = {
+        "yCat_5156": "LAMOST_DR7",
+        "yCat_3286": "APOGEE_DR17",
+        "yCat_75060150": "GALAH_DR3",
+        "yCat_3283": "RAVE_DR6",
+    }
+    survey_priority = ("APOGEE_DR17", "GALAH_DR3", "LAMOST_DR7_MRS", "RAVE_DR6", "LAMOST_DR7_LRS")
+
+    def _query_one(sid: str, ra: float, dec: float) -> Tuple[str, List[Dict[str, str]], int]:
+        url = f"{PUBLIC_ENDPOINTS['vizier_cfa_asu_tsv']}?" + urllib.parse.urlencode({
+            "-source": "V/156/dr7slrs,V/156/dr7mrs,III/286/catalog,J/MNRAS/506/150/spect,III/283/ravedr6",
+            "-c": f"{ra:.6f} {dec:+.6f}",
+            "-c.rs": f"{radius_arcsec:.1f}",
+            "-out": "RAJ2000,DEJ2000,ObsID,MObsID,RV,e_RV,RVb0,e_RVb0,RVr0,e_RVr0,RVbr0,e_RVbr0,HRV,e_HRV,RVgalah,e_RVgalah,snr",
+        })
+        try:
+            txt = _http_get_text(url, timeout=timeout, retries=2)
+        except Exception:
+            return sid, [], 1
+        matches: List[Dict[str, str]] = []
+        cur_res: Optional[str] = None
+        header: Optional[List[str]] = None
+        skip_u = 0
+        for ln in txt.splitlines():
+            if ln.startswith("#RESOURCE="):
+                cur_res = ln.split("=", 1)[1].strip()
+                header = None
+                skip_u = 0
+                continue
+            if ln.startswith("#TABLE="):
+                header = None
+                skip_u = 0
+                continue
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            if header is None:
+                header = [c.strip() for c in ln.split("\t")]
+                skip_u = 2
+                continue
+            if skip_u > 0:
+                skip_u -= 1
+                continue
+            vals = [v.strip() for v in ln.split("\t")]
+            if len(vals) < len(header):
+                vals += [""] * (len(header) - len(vals))
+            rec = dict(zip(header, vals))
+            if cur_res == "yCat_5156":
+                rec["_survey"] = "LAMOST_DR7_MRS" if ("MObsID" in header or "RVb0" in header) else "LAMOST_DR7_LRS"
+            else:
+                rec["_survey"] = res_map.get(str(cur_res), str(cur_res))
+            matches.append(rec)
+        return sid, matches, 0
+
+    raw_by_sid: Dict[str, List[Dict[str, str]]] = {}
     n_errors = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = [pool.submit(_query_one, sid, ra, dec) for sid, (ra, dec) in coords_by_sid.items()]
+        for fut in concurrent.futures.as_completed(futs):
+            sid, recs, err_c = fut.result()
+            n_errors += err_c
+            if recs:
+                raw_by_sid[sid] = recs
 
-    def _query_one_star(sid: str, ra: float, dec: float) -> Tuple[str, List[Tuple[str, float]], int]:
-        ext_vals: List[Tuple[str, float]] = []
-        errs = 0
-        for sname, cat, rv_col, snr_col in catalogs:
-            out_cols = f"{rv_col},{snr_col}" if snr_col else rv_col
-            url = f"{PUBLIC_ENDPOINTS['vizier_cfa_asu_tsv']}?" + urllib.parse.urlencode({
-                "-source": cat,
-                "-c": f"{ra:.6f} {dec:+.6f}",
-                "-c.rs": f"{radius_arcsec:.1f}",
-                "-out": out_cols,
-                "-out.max": "5",
-            })
-            try:
-                txt = _http_get_text(url, timeout=timeout, retries=1)
-                data_lines = [ln for ln in txt.splitlines() if ln.strip() and not ln.startswith("#")]
-                if len(data_lines) <= 3:
-                    continue
-                for row_ln in data_lines[3:]:
-                    parts = row_ln.split("\t")
-                    rv_ext = kit._finite(parts[0].strip() if parts else None)
-                    if rv_ext is None:
-                        continue
-                    if snr_col and len(parts) > 1:
-                        snr_v = kit._finite(parts[1].strip())
-                        if snr_v is None or snr_v < 5.0:
-                            continue
-                    ext_vals.append((sname, rv_ext))
-            except Exception:
-                errs += 1
-        return sid, ext_vals, errs
+    b20_diffs_all: List[float] = []
+    cln_diffs_all: List[float] = []
+    b20_gt_amp = 0
+    cln_gt_amp = 0
+    b20_gt_50 = 0
+    cln_gt_50 = 0
+    per_survey_data: Dict[str, Dict[str, Any]] = {
+        sv: {"stars": set(), "paired_stars": set(), "b20": [], "cln": []} for sv in survey_priority
+    }
+    matched_records: List[Dict[str, Any]] = []
+    n_paired_stars = 0
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        futs = [pool.submit(_query_one_star, sid, ra, dec) for sid, (ra, dec) in coords_by_sid.items()]
-        per_star_ext = [f.result() for f in concurrent.futures.as_completed(futs)]
-
-    for sid, ext_vals, errs in sorted(per_star_ext, key=lambda x: x[0]):
-        n_errors += errs
-        if not ext_vals:
+    for sid in sorted(raw_by_sid.keys()):
+        parsed_by_sv: Dict[str, List[float]] = {}
+        for rec in raw_by_sid[sid]:
+            rv_ext, _, sv = parse_vizier_external_rv_record(rec)
+            if rv_ext is not None and sv in per_survey_data:
+                parsed_by_sv.setdefault(sv, []).append(rv_ext)
+        if not parsed_by_sv:
             continue
-        primary_survey = ext_vals[0][0]
-        rv_ext_med = statistics.median(v for _, v in ext_vals)
+        prim_sv = next((sv for sv in survey_priority if sv in parsed_by_sv), next(iter(parsed_by_sv)))
+        rv_ext_prim = statistics.median(parsed_by_sv[prim_sv])
+        k1_b = float((star_k1_map or {}).get(sid, 0.0))
+        amp_thresh = max(20.0, 2.0 * k1_b)
+
         star_b20_d: List[float] = []
         star_cln_d: List[float] = []
         for ep in rvs_by_sid.get(sid, ()):
@@ -1280,30 +1689,106 @@ def query_harvard_vizier_external_rvs(
             rv = kit._finite(ep.get("radial_velocity"))
             if not vf or inv != 0 or rv is None:
                 continue
-            d = abs(rv - rv_ext_med)
+            d = abs(rv - rv_ext_prim)
             if st & kit.GAIA_RVS_STATUS_BIT20_IS_AMBIGUOUS:
-                b20_diffs.append(d)
+                b20_diffs_all.append(d)
                 star_b20_d.append(d)
+                if d > amp_thresh:
+                    b20_gt_amp += 1
+                if d > 50.0:
+                    b20_gt_50 += 1
             else:
-                cln_diffs.append(d)
+                cln_diffs_all.append(d)
                 star_cln_d.append(d)
+                if d > amp_thresh:
+                    cln_gt_amp += 1
+                if d > 50.0:
+                    cln_gt_50 += 1
+
+        if star_b20_d and star_cln_d:
+            n_paired_stars += 1
+
+        for sv, sv_rvs in parsed_by_sv.items():
+            sv_med = statistics.median(sv_rvs)
+            per_survey_data[sv]["stars"].add(sid)
+            s_b20 = []
+            s_cln = []
+            for ep in rvs_by_sid.get(sid, ()):
+                vf = kit._parse_bool_strict(ep.get("rv_validity_flag"))
+                inv = kit._parse_u64_strict(ep.get("rv_invalid_reason", 0)) or 0
+                st = kit._parse_u64_strict(ep.get("radial_velocity_status", 0)) or 0
+                rv = kit._finite(ep.get("radial_velocity"))
+                if not vf or inv != 0 or rv is None:
+                    continue
+                d_sv = abs(rv - sv_med)
+                if st & kit.GAIA_RVS_STATUS_BIT20_IS_AMBIGUOUS:
+                    s_b20.append(d_sv)
+                else:
+                    s_cln.append(d_sv)
+            per_survey_data[sv]["b20"].extend(s_b20)
+            per_survey_data[sv]["cln"].extend(s_cln)
+            if s_b20 and s_cln:
+                per_survey_data[sv]["paired_stars"].add(sid)
+
         matched_records.append({
             "source_id": sid,
-            "primary_survey": primary_survey,
-            "rv_ext_kms": round(rv_ext_med, 3),
+            "primary_survey": prim_sv,
+            "rv_ext_kms": round(rv_ext_prim, 3),
+            "amp_thresh_kms": round(amp_thresh, 3),
             "n_b20_val": len(star_b20_d),
             "n_cln_val": len(star_cln_d),
             "med_diff_b20_kms": round(statistics.median(star_b20_d), 3) if star_b20_d else None,
             "med_diff_cln_kms": round(statistics.median(star_cln_d), 3) if star_cln_d else None,
         })
 
+    per_survey_summary: Dict[str, Any] = {}
+    for sv in survey_priority:
+        sd = per_survey_data[sv]
+        per_survey_summary[sv] = {
+            "n_stars": len(sd["stars"]),
+            "n_paired": len(sd["paired_stars"]),
+            "n_b20_transits": len(sd["b20"]),
+            "n_cln_transits": len(sd["cln"]),
+            "b20_median_abs_diff_kms": round(statistics.median(sd["b20"]), 4) if sd["b20"] else None,
+            "cln_median_abs_diff_kms": round(statistics.median(sd["cln"]), 4) if sd["cln"] else None,
+            "mwu_b20_gt_cln": mann_whitney_u_test(sd["b20"], sd["cln"], alternative="greater"),
+        }
+
+    nb_all = len(b20_diffs_all)
+    nc_all = len(cln_diffs_all)
+    rb_amp = (b20_gt_amp / nb_all) if nb_all > 0 else 0.0
+    rc_amp = (cln_gt_amp / nc_all) if nc_all > 0 else 0.0
+    rb_50 = (b20_gt_50 / nb_all) if nb_all > 0 else 0.0
+    rc_50 = (cln_gt_50 / nc_all) if nc_all > 0 else 0.0
     return {
         "n_stars_queried": len(coords_by_sid),
         "n_stars_matched": len(matched_records),
+        "n_paired_stars": n_paired_stars,
         "n_vizier_errors": n_errors,
-        "pooled_b20_median_abs_diff_kms": round(statistics.median(b20_diffs), 4) if b20_diffs else None,
-        "pooled_cln_median_abs_diff_kms": round(statistics.median(cln_diffs), 4) if cln_diffs else None,
-        "pooled_mwu_b20_gt_cln": mann_whitney_u_test(b20_diffs, cln_diffs, alternative="greater"),
+        "pooled_b20_median_abs_diff_kms": round(statistics.median(b20_diffs_all), 4) if b20_diffs_all else None,
+        "pooled_cln_median_abs_diff_kms": round(statistics.median(cln_diffs_all), 4) if cln_diffs_all else None,
+        "pooled_mwu_b20_gt_cln": mann_whitney_u_test(b20_diffs_all, cln_diffs_all, alternative="greater"),
+        "excess_gt_max_20_2K1": {
+            "b20_k": b20_gt_amp,
+            "b20_n": nb_all,
+            "b20_rate": round(rb_amp, 5),
+            "cln_k": cln_gt_amp,
+            "cln_n": nc_all,
+            "cln_rate": round(rc_amp, 5),
+            "rate_ratio_b20_over_cln": round(rb_amp / rc_amp, 3) if rc_amp > 0 else None,
+            "fisher_p_two_sided": fisher_exact_two_sided_p(b20_gt_amp, nb_all - b20_gt_amp, cln_gt_amp, nc_all - cln_gt_amp),
+        },
+        "excess_gt_50_kms": {
+            "b20_k": b20_gt_50,
+            "b20_n": nb_all,
+            "b20_rate": round(rb_50, 5),
+            "cln_k": cln_gt_50,
+            "cln_n": nc_all,
+            "cln_rate": round(rc_50, 5),
+            "rate_ratio_b20_over_cln": round(rb_50 / rc_50, 3) if rc_50 > 0 else None,
+            "fisher_p_two_sided": fisher_exact_two_sided_p(b20_gt_50, nb_all - b20_gt_50, cln_gt_50, nc_all - cln_gt_50),
+        },
+        "per_survey_breakdown_exploratory": per_survey_summary,
         "matched_records": matched_records,
     }
 
@@ -1350,6 +1835,51 @@ class HttpRangeFile(io.RawIOBase):
         self.bytes_fetched = 0
         self._tail_start = max(0, self.size - tail_cache_bytes)
         self._tail_buf = self._fetch_range(self._tail_start, self.size - 1) if self.size > 0 else b""
+        self._prefetched: List[Tuple[int, int, bytes]] = []
+
+    def prefetch_ranges(self, ranges: Sequence[Tuple[int, int]], max_workers: int = 6) -> None:
+        """Fetch multiple independent byte ranges concurrently in pure Python (zero PyArrow threading)."""
+        valid = [(max(0, int(a)), min(self.size - 1, int(b))) for a, b in ranges if int(a) <= int(b) < self.size]
+        if not valid:
+            self._prefetched = []
+            return
+
+        def _get_one(a: int, b: int) -> Tuple[int, int, bytes]:
+            last_exc: Optional[Exception] = None
+            for attempt in range(3):
+                conn = http.client.HTTPSConnection(self._host, timeout=self.timeout)
+                try:
+                    conn.request(
+                        "GET",
+                        self._path,
+                        headers={"User-Agent": USER_AGENT, "Range": f"bytes={a}-{b}"},
+                    )
+                    resp = conn.getresponse()
+                    data = resp.read()
+                    if resp.status not in (200, 206):
+                        raise urllib.error.HTTPError(self.url, resp.status, resp.reason, resp.headers, None)
+                    return a, b, data
+                except Exception as exc:
+                    last_exc = exc
+                    if attempt < 2:
+                        time.sleep(0.5 * (attempt + 1))
+                finally:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+            assert last_exc is not None
+            raise last_exc
+
+        results: List[Tuple[int, int, bytes]] = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(max_workers, len(valid))) as pool:
+            for item in pool.map(lambda ab: _get_one(ab[0], ab[1]), valid):
+                results.append(item)
+                self.bytes_fetched += len(item[2])
+        self._prefetched = results
+
+    def clear_prefetch(self) -> None:
+        self._prefetched = []
 
     def _get_conn(self) -> http.client.HTTPSConnection:
         if self._conn is None:
@@ -1444,6 +1974,13 @@ class HttpRangeFile(io.RawIOBase):
                 data = self._tail_buf[s_off:e_off]
                 self.pos += len(data)
                 return data
+            for pa_s, pa_e, pa_buf in self._prefetched:
+                if self.pos >= pa_s and end <= pa_e:
+                    s_off = self.pos - pa_s
+                    e_off = end - pa_s + 1
+                    data = pa_buf[s_off:e_off]
+                    self.pos += len(data)
+                    return data
             data = self._fetch_range(self.pos, end)
             self.pos += len(data)
             return data
@@ -1456,10 +1993,7 @@ class HttpRangeFile(io.RawIOBase):
 
 
 def source_id_to_hp_prefix(source_id: Any) -> str:
-    """
-    Map a 64-bit Gaia DR4 source_id deterministically to its ESA CDN HEALPix base-4
-    region prefix (top 4 bits = hex face 0..B, next 24 bits = 12 base-4 digits).
-    """
+    """Map a 64-bit Gaia DR4 source_id deterministically to its ESA CDN HEALPix base-4 prefix."""
     sid = int(kit.lossless_id(source_id))
     face = sid >> 59
     hp12 = (sid & ((1 << 59) - 1)) >> 35
@@ -1531,15 +2065,126 @@ def _require_optional_deps(names: Sequence[str]) -> Tuple[Optional[Dict[str, Any
     return loaded, None
 
 
+def _stream_esa_cdn_parquet_for_ids(
+    table_root_url: str,
+    sids: Sequence[str],
+    columns: Sequence[str],
+    timeout: float = 45.0,
+) -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, Any]]:
+    """Stream exact rows for target Gaia DR4 source_ids from ESA DR4 CDN Parquet (zero disk)."""
+    import pyarrow as pa  # type: ignore[import-not-found]
+    import pyarrow.compute as pc  # type: ignore[import-not-found]
+    import pyarrow.parquet as pq  # type: ignore[import-not-found]
+
+    idx_txt = _http_get_text(table_root_url + "_data_file_sizes.txt", timeout=timeout)
+    by_region: Dict[str, List[str]] = {}
+    for ln in idx_txt.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        rel = s.split()[0].lstrip("./")
+        if "region=" in rel:
+            rgn = rel.split("region=")[1].split("/")[0]
+            by_region.setdefault(rgn, []).append(rel)
+
+    region_to_sids: Dict[str, Dict[int, str]] = {}
+    for sid in sids:
+        hp = source_id_to_hp_prefix(sid)
+        matches = [r for r in by_region if hp.startswith(r)]
+        if matches:
+            rgn = max(matches, key=len)
+            region_to_sids.setdefault(rgn, {})[int(sid)] = sid
+
+    cols_req = list(columns)
+    if "source_id" not in cols_req:
+        cols_req = ["source_id"] + cols_req
+
+    out: Dict[str, List[Dict[str, Any]]] = {sid: [] for sid in sids}
+    total_shards = 0
+    total_mb = 0.0
+
+    for rgn, sid_map in region_to_sids.items():
+        remaining = set(sid_map.keys())
+        for rel in by_region[rgn]:
+            if not remaining:
+                break
+            hrf = HttpRangeFile(table_root_url + rel, timeout=timeout)
+            try:
+                pf = pq.ParquetFile(hrf, pre_buffer=False)
+                total_shards += 1
+                avail = set(pf.schema_arrow.names)
+                cols_use = [c for c in cols_req if c in avail]
+                min_r = min(remaining)
+                max_r = max(remaining)
+                for rg in range(pf.num_row_groups):
+                    if not remaining:
+                        break
+                    md = pf.metadata.row_group(rg)
+                    sidx = [md.column(c).path_in_schema for c in range(md.num_columns)].index("source_id")
+                    st = md.column(sidx).statistics
+                    if st is not None and st.has_min_max:
+                        if max_r < st.min or min_r > st.max:
+                            continue
+                        if not any(st.min <= t <= st.max for t in remaining):
+                            continue
+                    sid_tbl = pf.read_row_group(rg, columns=["source_id"], use_threads=False)
+                    mask = pc.is_in(sid_tbl["source_id"], value_set=pa.array(list(remaining), type=pa.int64()))
+                    if not pc.any(mask).as_py():
+                        continue
+                    payload_cols = [c for c in cols_use if c != "source_id"]
+                    if payload_cols:
+                        col_name_to_idx = {md.column(c).path_in_schema: c for c in range(md.num_columns)}
+                        ranges_to_fetch: List[Tuple[int, int]] = []
+                        for cname in payload_cols:
+                            cmeta = md.column(col_name_to_idx[cname])
+                            offsets = [cmeta.data_page_offset]
+                            if cmeta.has_dictionary_page and cmeta.dictionary_page_offset is not None:
+                                offsets.append(cmeta.dictionary_page_offset)
+                            c_start = min(offsets)
+                            c_end = c_start + cmeta.total_compressed_size - 1
+                            ranges_to_fetch.append((c_start, c_end))
+                        hrf.prefetch_ranges(ranges_to_fetch, max_workers=6)
+                        try:
+                            pay_tbl = pf.read_row_group(rg, columns=payload_cols, use_threads=False)
+                        finally:
+                            hrf.clear_prefetch()
+                        sub_sid = sid_tbl.filter(mask).to_pydict()["source_id"]
+                        sub_pay = pay_tbl.filter(mask).to_pydict()
+                        pydict = {"source_id": sub_sid, **sub_pay}
+                    else:
+                        pydict = sid_tbl.filter(mask).to_pydict()
+                    found_here = set()
+                    n_hit = len(pydict["source_id"])
+                    for i in range(n_hit):
+                        v = pydict["source_id"][i]
+                        out[sid_map[v]].append({c: pydict[c][i] for c in cols_use})
+                        found_here.add(v)
+                    if found_here:
+                        remaining -= found_here
+                        if remaining:
+                            min_r = min(remaining)
+                            max_r = max(remaining)
+                total_mb += hrf.bytes_fetched / 1.0e6
+            finally:
+                hrf.close()
+
+    meta = {
+        "regions_queried": len(region_to_sids),
+        "shards_inspected": total_shards,
+        "total_streamed_mb_ram": round(total_mb, 2),
+    }
+    return out, meta
+
+
 # =============================================================================
-# LIVE ARCHIVE REPRODUCERS (TRAPS 1 TO 5)
+# LIVE ARCHIVE REPRODUCERS (TRAPS 1 TO 5, STRICTLY FAIL-CLOSED)
 # =============================================================================
 def reproduce_trap1_live(
     ev: Dict[str, Any],
     max_per_shard: int = 2500,
     timeout: float = 45.0,
 ) -> Dict[str, Any]:
-    """Stream the 6 exact ESA Gaia DR4 CDN EpochPhotometry Parquet shards in RAM."""
+    """Stream the 6 exact ESA Gaia DR4 CDN EpochPhotometry Parquet shards in RAM (fail-closed)."""
     _, err = _require_optional_deps(("pyarrow",))
     if err:
         return {"status": "MISSING_OPTIONAL_DEPENDENCY", "error": err}
@@ -1595,73 +2240,76 @@ def reproduce_trap1_live(
         t0 = time.perf_counter()
         try:
             hrf = HttpRangeFile(url, timeout=timeout)
-            pf = pq.ParquetFile(hrf)
-            selected = 0
-            cur_sid: Optional[int] = None
-            cur_rows: List[Dict[str, Any]] = []
+            try:
+                pf = pq.ParquetFile(hrf, pre_buffer=False)
+                selected = 0
+                cur_sid: Optional[int] = None
+                cur_rows: List[Dict[str, Any]] = []
 
-            def _flush_source(sid_int: int, rows_buf: List[Dict[str, Any]]) -> bool:
-                nonlocal selected
-                res = evaluate_trap1_source_epochs(sid_int, rows_buf)
-                if not res["eligible_r1"]:
-                    return False
-                selected += 1
-                for rk in reg_keys:
-                    rr = res["regimes"].get(rk)
-                    if not rr or not rr["eligible"]:
-                        continue
-                    st = agg[rk]
-                    st["n_eligible_sources"] += 1
-                    pk = rr["peak_spike"]
-                    if pk is not None:
-                        st["n_spikes"] += 1
-                        if pk["bit7_set"]:
-                            st["n_bit7_set"] += 1
-                        st["spike_amps"].append(pk["abs_delta_band_mag"])
-                        st["spike_g_mags"].append(rr["g_median_mag"])
-                        if pk["g_matched"]:
-                            st["n_matched"] += 1
-                            if pk["flat_lt_0p20"]:
-                                st["n_flat_lt_0p20"] += 1
-                            if pk["flat_lt_0p10"]:
-                                st["n_flat_lt_0p10"] += 1
-                            if pk["flagged_fixed_branch_a"]:
-                                st["n_flagged_fixed"] += 1
+                def _flush_source(sid_int: int, rows_buf: List[Dict[str, Any]]) -> bool:
+                    nonlocal selected
+                    res = evaluate_trap1_source_epochs(sid_int, rows_buf)
+                    if not res["eligible_r1"]:
+                        return False
+                    selected += 1
+                    for rk in reg_keys:
+                        rr = res["regimes"].get(rk)
+                        if not rr or not rr["eligible"]:
+                            continue
+                        st = agg[rk]
+                        st["n_eligible_sources"] += 1
+                        pk = rr["peak_spike"]
+                        if pk is not None:
+                            st["n_spikes"] += 1
+                            if pk["bit7_set"]:
+                                st["n_bit7_set"] += 1
+                            st["spike_amps"].append(pk["abs_delta_band_mag"])
+                            st["spike_g_mags"].append(rr["g_median_mag"])
+                            if pk["g_matched"]:
+                                st["n_matched"] += 1
+                                if pk["flat_lt_0p20"]:
+                                    st["n_flat_lt_0p20"] += 1
+                                if pk["flat_lt_0p10"]:
+                                    st["n_flat_lt_0p10"] += 1
+                                if pk["flagged_fixed_branch_a"]:
+                                    st["n_flagged_fixed"] += 1
+                            else:
+                                st["n_held_no_g"] += 1
                         else:
-                            st["n_held_no_g"] += 1
-                    else:
-                        st["ctrl_g_mags"].append(rr["g_median_mag"])
-                return selected >= max_per_shard
+                            st["ctrl_g_mags"].append(rr["g_median_mag"])
+                    return selected >= max_per_shard
 
-            done_shard = False
-            for batch in pf.iter_batches(batch_size=32768, columns=cols):
-                pycols = {c: batch.column(c).to_pylist() for c in cols}
-                n_b = batch.num_rows
-                for i in range(n_b):
-                    sid_i = pycols["source_id"][i]
-                    if sid_i is None:
-                        continue
-                    if cur_sid is not None and sid_i != cur_sid:
-                        if _flush_source(cur_sid, cur_rows):
-                            done_shard = True
-                            break
-                        cur_rows = []
-                    cur_sid = sid_i
-                    cur_rows.append({c: pycols[c][i] for c in cols})
-                if done_shard:
-                    break
-            if not done_shard and cur_sid is not None and cur_rows:
-                _flush_source(cur_sid, cur_rows)
+                done_shard = False
+                for batch in pf.iter_batches(batch_size=32768, columns=cols, use_threads=False):
+                    pycols = {c: batch.column(c).to_pylist() for c in cols}
+                    n_b = batch.num_rows
+                    for i in range(n_b):
+                        sid_i = pycols["source_id"][i]
+                        if sid_i is None:
+                            continue
+                        if cur_sid is not None and sid_i != cur_sid:
+                            if _flush_source(cur_sid, cur_rows):
+                                done_shard = True
+                                break
+                            cur_rows = []
+                        cur_sid = sid_i
+                        cur_rows.append({c: pycols[c][i] for c in cols})
+                    if done_shard:
+                        break
+                if not done_shard and cur_sid is not None and cur_rows:
+                    _flush_source(cur_sid, cur_rows)
 
-            mb = hrf.bytes_fetched / 1.0e6
-            total_mb += mb
-            shard_receipts.append({
-                "region_key": rgn,
-                "status": "OK",
-                "n_eligible_selected": selected,
-                "streamed_mb_ram": round(mb, 2),
-                "elapsed_s": round(time.perf_counter() - t0, 2),
-            })
+                mb = hrf.bytes_fetched / 1.0e6
+                total_mb += mb
+                shard_receipts.append({
+                    "region_key": rgn,
+                    "status": "OK",
+                    "n_eligible_selected": selected,
+                    "streamed_mb_ram": round(mb, 2),
+                    "elapsed_s": round(time.perf_counter() - t0, 2),
+                })
+            finally:
+                hrf.close()
         except Exception as exc:
             shard_receipts.append({
                 "region_key": rgn,
@@ -1723,7 +2371,6 @@ def reproduce_trap1_live(
             "delta_frac_flagged_fixed": round(f_fl - pr["exact_transit_id"]["frac_flagged_fixed_branch_a"], 5),
         }
 
-    # Cross-regime Fisher exact test (Regime 1 vs Regime 3 spike rate)
     r1s = agg["regime1_xp_only_v1_like"]
     r3s = agg["regime3_strict_all_dpac_zero"]
     fisher_r1_vs_r3 = fisher_exact_two_sided_p(
@@ -1732,12 +2379,32 @@ def reproduce_trap1_live(
         r3s["n_spikes"],
         max(0, r3s["n_eligible_sources"] - r3s["n_spikes"]),
     )
-    mwu_amp_r1_vs_r3 = mann_whitney_u_test(
-        r1s["spike_amps"], r3s["spike_amps"], alternative="greater"
-    )
+    mwu_amp_r1_vs_r3 = mann_whitney_u_test(r1s["spike_amps"], r3s["spike_amps"], alternative="greater")
     ok_shards = sum(1 for s in shard_receipts if s["status"] == "OK")
+
+    is_full = max_per_shard >= 2500
+    checks: List[Dict[str, Any]] = [
+        _make_bool_check("trap1_all_6_shards_ok", ok_shards == len(shard_specs), f"{ok_shards}/{len(shard_specs)}"),
+    ]
+    if is_full:
+        tol = PARITY_TOLERANCES["trap1_full_frac_abs"]
+        checks.extend([
+            _make_abs_check("trap1_r1_spike_frac", recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"], published["regime1_xp_only_v1_like"]["frac_sources_with_spike"], tol),
+            _make_abs_check("trap1_r2_flat20_frac", recomputed["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["frac_flat_lt_0p20"], published["regime2_hw_clean_keep_bit7"]["exact_transit_id_frac_flat_lt_0p20"], tol),
+            _make_abs_check("trap1_r3_spike_frac", recomputed["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"], published["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"], tol),
+        ])
+    else:
+        checks.extend([
+            _make_bool_check("trap1_smoke_r1_spike_rate_gt_65pct", recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"] >= PARITY_TOLERANCES["trap1_smoke_r1_min_frac"], recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"]),
+            _make_bool_check("trap1_smoke_r2_flat20_gt_90pct", recomputed["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["frac_flat_lt_0p20"] >= PARITY_TOLERANCES["trap1_smoke_r2_flat20_min_frac"], recomputed["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["frac_flat_lt_0p20"]),
+            _make_bool_check("trap1_smoke_r3_spike_rate_lt_5pct", recomputed["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"] <= PARITY_TOLERANCES["trap1_smoke_r3_max_frac"], recomputed["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"]),
+            _make_bool_check("trap1_smoke_fisher_r1_vs_r3_lt_1e-6", fisher_r1_vs_r3 < 1.0e-6, fisher_r1_vs_r3),
+        ])
+    parity = evaluate_parity_checks(checks)
+    status = "ERROR" if ok_shards < len(shard_specs) else ("OK" if parity["all_passed"] else "FAILED_PARITY")
     return {
-        "status": "OK" if ok_shards == len(shard_specs) else "PARTIAL",
+        "status": status,
+        "run_scope": "full_public_cohort" if is_full else "smoke_subset",
         "max_per_shard": max_per_shard,
         "shards_ok": ok_shards,
         "shards_total": len(shard_specs),
@@ -1750,12 +2417,13 @@ def reproduce_trap1_live(
         "recomputed": recomputed,
         "published_schema_v3": published,
         "deltas": deltas,
+        "parity_checks": parity,
     }
 
 
 def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str, Any]:
-    """Fetch live MAST TESSCut FFI cutouts for S110 (7x7) and S64 (15x15) in RAM."""
-    deps, err = _require_optional_deps(("numpy", "astropy"))
+    """Fetch live MAST TESSCut FFI cutouts for S110 (7x7 cubic spline) and S64 (15x15 bleed), fail-closed."""
+    deps, err = _require_optional_deps(("numpy", "astropy", "scipy"))
     if err:
         return {"status": "MISSING_OPTIONAL_DEPENDENCY", "error": err}
     np = deps["numpy"]
@@ -1765,7 +2433,9 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
     pub_s110 = p2["s110_cross_camera_and_reproducible_7x7_recipe_w12"]
     pub_s64 = p2["s64_live_15x15_saturated_bleed_column_closure_w14"]
 
-    out: Dict[str, Any] = {"status": "OK"}
+    out: Dict[str, Any] = {}
+    checks: List[Dict[str, Any]] = []
+    had_error = False
 
     # --- S110 Cam 1-4 (3203626624464125696) 7x7 cutout ---
     t110 = PUBLIC_TARGETS["trap2_s110_cam14"]
@@ -1786,32 +2456,37 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
                 ferr = np.array(tab["FLUX_ERR"], dtype=np.float64)
                 qual = np.array(tab["QUALITY"], dtype=np.int64)
                 btjd = np.array(tab["TIME"], dtype=np.float64)
-                i_ref = int(np.argmin(np.abs(btjd - t110["event_btjds"][0])))
-                lo, hi = max(0, i_ref - 150), min(len(tab), i_ref + 150)
-                rel = np.arange(lo, hi)
-                qmask = (qual[lo:hi] == 0) & np.all(np.isfinite(flux[lo:hi]), axis=(1, 2)) & (np.abs(rel - i_ref) > 10)
-                quiet_cube = flux[lo:hi][qmask]
-                med_stamp = np.nanmedian(quiet_cube, axis=0)
                 yy, xx = np.mgrid[0:7, 0:7]
                 border = (xx == 0) | (xx == 6) | (yy == 0) | (yy == 6)
-                a_bg = np.column_stack([np.ones(int(border.sum())), xx[border] - 3.0, yy[border] - 3.0])
-                coef, *_ = np.linalg.lstsq(a_bg, med_stamp[border], rcond=None)
-                bg_plane = coef[0] + coef[1] * (xx - 3.0) + coef[2] * (yy - 3.0)
-                tmpl = med_stamp - bg_plane
                 ap_r1p5 = np.hypot(xx - 3.0, yy - 3.0) <= 1.5
-                base_ap_flux = float(np.sum(tmpl[ap_r1p5]))
+                dlo, dhi = t110["quiet_btjd_window_d"]
 
                 ev_recomputed: List[Dict[str, Any]] = []
                 pub_ev_map = {round(e["btjd"], 4): e for e in pub_s110["events"]}
                 for target_btjd in t110["event_btjds"]:
                     idx = int(np.argmin(np.abs(btjd - target_btjd)))
+                    qmask = (
+                        (qual == 0)
+                        & np.all(np.isfinite(flux), axis=(1, 2))
+                        & (np.abs(btjd - btjd[idx]) >= dlo)
+                        & (np.abs(btjd - btjd[idx]) <= dhi)
+                    )
+                    quiet_cube = flux[qmask]
+                    med_stamp = np.nanmedian(quiet_cube, axis=0)
+                    tmpl = med_stamp - float(np.median(med_stamp[border]))
+                    base_ap_flux = float(np.sum(tmpl[ap_r1p5]))
+
                     ev_stamp = flux[idx]
                     er_raw = ferr[idx]
                     er_med = float(np.nanmedian(er_raw[np.isfinite(er_raw) & (er_raw > 0)]))
                     er_stamp = np.where(np.isfinite(er_raw) & (er_raw > 0), er_raw, er_med)
-                    fit_bilin = fit_tess_7x7_bilinear_shift(
-                        ev_stamp.tolist(), tmpl.tolist(), er_stamp.tolist(),
-                        search_radius_px=3.0, coarse_step_px=0.25, fine_step_px=0.05,
+                    fit_cubic = fit_tess_7x7_cubic_shift(
+                        ev_stamp.tolist(),
+                        tmpl.tolist(),
+                        er_stamp.tolist(),
+                        search_radius_px=3.0,
+                        coarse_step_px=0.25,
+                        fine_step_px=0.05,
                     )
                     ev_bg_med = float(np.median(ev_stamp[border]))
                     rel_ap_flux = float(np.sum((ev_stamp - ev_bg_med)[ap_r1p5]) / base_ap_flux) if base_ap_flux > 0 else None
@@ -1822,8 +2497,9 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
                         "quality_flag": int(qual[idx]),
                         "n_quiet_baseline_cadences": int(quiet_cube.shape[0]),
                         "raw_relative_flux_r1p5": round(rel_ap_flux, 4) if rel_ap_flux is not None else None,
-                        "recomputed_bilinear_7x7": fit_bilin,
+                        "recomputed_cubic_7x7": fit_cubic,
                         "published_schema_v3": {
+                            "n_quiet_baseline_cadences": pe["n_quiet_baseline_cadences"],
                             "attenuation_chi2_Q": pe["model_attenuation_only"]["chi2_Q"],
                             "shift_amp_chi2_Q": pe["model_shift_and_amplitude"]["chi2_Q"],
                             "recovered_amplitude_scale": pe["model_shift_and_amplitude"]["recovered_amplitude_scale"],
@@ -1831,17 +2507,35 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
                         } if pe else None,
                         "deltas": {
                             "delta_attenuation_chi2_Q": round(
-                                fit_bilin["model_attenuation_only"]["chi2_Q"] - pe["model_attenuation_only"]["chi2_Q"], 2
+                                fit_cubic["model_attenuation_only"]["chi2_Q"] - pe["model_attenuation_only"]["chi2_Q"], 2
                             ),
                             "delta_shift_amp_chi2_Q": round(
-                                fit_bilin["model_shift_and_amplitude"]["chi2_Q"] - pe["model_shift_and_amplitude"]["chi2_Q"], 2
+                                fit_cubic["model_shift_and_amplitude"]["chi2_Q"] - pe["model_shift_and_amplitude"]["chi2_Q"], 2
                             ),
                             "delta_amplitude_scale": round(
-                                fit_bilin["model_shift_and_amplitude"]["recovered_amplitude_scale"]
+                                fit_cubic["model_shift_and_amplitude"]["recovered_amplitude_scale"]
                                 - pe["model_shift_and_amplitude"]["recovered_amplitude_scale"], 4
+                            ),
+                            "delta_shift_dx_px": round(
+                                fit_cubic["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0]
+                                - pe["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], 4
+                            ),
+                            "delta_shift_dy_px": round(
+                                fit_cubic["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1]
+                                - pe["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], 4
                             ),
                         } if pe else None,
                     })
+                    if pe:
+                        tag = f"s110_idx{idx}"
+                        checks.extend([
+                            _make_bool_check(f"{tag}_n_quiet_exact", int(quiet_cube.shape[0]) == pe["n_quiet_baseline_cadences"], int(quiet_cube.shape[0])),
+                            _make_rel_check(f"{tag}_att_chi2_Q", fit_cubic["model_attenuation_only"]["chi2_Q"], pe["model_attenuation_only"]["chi2_Q"], PARITY_TOLERANCES["trap2_s110_att_chi2_rel"]),
+                            _make_rel_check(f"{tag}_shift_amp_chi2_Q", fit_cubic["model_shift_and_amplitude"]["chi2_Q"], pe["model_shift_and_amplitude"]["chi2_Q"], PARITY_TOLERANCES["trap2_s110_shift_chi2_rel"]),
+                            _make_abs_check(f"{tag}_amplitude_scale", fit_cubic["model_shift_and_amplitude"]["recovered_amplitude_scale"], pe["model_shift_and_amplitude"]["recovered_amplitude_scale"], PARITY_TOLERANCES["trap2_s110_amp_abs"]),
+                            _make_abs_check(f"{tag}_shift_dx_px", fit_cubic["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], pe["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], PARITY_TOLERANCES["trap2_s110_shift_px_abs"]),
+                            _make_abs_check(f"{tag}_shift_dy_px", fit_cubic["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], pe["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], PARITY_TOLERANCES["trap2_s110_shift_px_abs"]),
+                        ])
                 out["s110_cam14_3203626624464125696"] = {
                     "status": "OK",
                     "fits_member": fname,
@@ -1849,7 +2543,7 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
                     "events": ev_recomputed,
                 }
     except Exception as exc:
-        out["status"] = "PARTIAL"
+        had_error = True
         out["s110_cam14_3203626624464125696"] = {"status": "ERROR", "error": str(exc)}
 
     # --- S64 Cam 3-1 (5233834472477656960) 15x15 cutout ---
@@ -1893,10 +2587,18 @@ def reproduce_trap2_live(ev: Dict[str, Any], timeout: float = 60.0) -> Dict[str,
                         "delta_adjacent_3x3_raw_diff_pct": round(bleed["adjacent_3x3_raw_diff_pct"] - pub_3x3_pct, 4),
                     },
                 }
+                checks.extend([
+                    _make_bool_check("s64_bleed_column_culprit_confirmed", bleed["bleed_column_culprit_confirmed"], bleed["bleed_peak_xy_px"]),
+                    _make_rel_check("s64_bleed_peak_e_per_s_px", bleed["bleed_peak_e_per_s_px"], pub_peak, PARITY_TOLERANCES["trap2_s64_bleed_peak_rel"]),
+                    _make_abs_check("s64_raw_3x3_diff_pct", bleed["adjacent_3x3_raw_diff_pct"], pub_3x3_pct, PARITY_TOLERANCES["trap2_s64_raw_3x3_diff_pct_abs"]),
+                ])
     except Exception as exc:
-        out["status"] = "PARTIAL"
+        had_error = True
         out["s64_cam31_5233834472477656960"] = {"status": "ERROR", "error": str(exc)}
 
+    parity = evaluate_parity_checks(checks)
+    out["parity_checks"] = parity
+    out["status"] = "ERROR" if had_error else ("OK" if parity["all_passed"] else "FAILED_PARITY")
     return out
 
 
@@ -1907,7 +2609,6 @@ def _select_public_nss_ids(ev: Dict[str, Any], nss_limit: Optional[int], all_pub
     all_pub_657 = [kit.lossless_id(x) for x in acct["public_source_ids_689_subset"]]
     pub_set = set(all_pub_657)
 
-    # Always prioritize published flagship examples (strictly within the 657 released public IDs!)
     priority: List[str] = []
     for row in p4["live_joint_bit20_and_rv_validity_flag_audit_w7"]["v1_table7_5_stars_forensic_erratum_audit"]:
         sid = kit.lossless_id(row["source_id"])
@@ -1921,24 +2622,24 @@ def _select_public_nss_ids(ev: Dict[str, Any], nss_limit: Optional[int], all_pub
         sid = kit.lossless_id(sid_raw)
         if sid in pub_set and sid not in priority:
             priority.append(sid)
-    b3_blk = p4.get("bullet3_empirical_rv_accuracy_and_external_spectrograph_validation")
-    if isinstance(b3_blk, dict):
-        for ex_r in b3_blk.get("test_a_paired_loo_keplerian_and_purity", {}).get("before_vs_after_masking_bit20", {}).get("top_5_public_rms_reduction_examples", [])[:3]:
+
+    val_blk = p4.get("gaia_dr4_bit20_empirical_and_external_validation")
+    if isinstance(val_blk, dict):
+        for ex_r in val_blk.get("test_a_paired_loo_keplerian_and_purity", {}).get("before_vs_after_masking_bit20", {}).get("top_5_public_rms_reduction_examples", [])[:3]:
             sid = kit.lossless_id(ex_r["source_id"])
             if sid in pub_set and sid not in priority:
                 priority.append(sid)
-        for sid_raw in b3_blk.get("test_b_external_spectrograph_ruler", {}).get("public_paired_flagship_ids", [])[:4]:
+        for sid_raw in val_blk.get("test_b_external_spectrograph_ruler", {}).get("public_paired_flagship_ids", [])[:5]:
             sid = kit.lossless_id(sid_raw)
             if sid in pub_set and sid not in priority:
                 priority.append(sid)
 
     ordered = priority + [sid for sid in all_pub_657 if sid not in set(priority)]
-    if all_public or nss_limit is None or nss_limit >= len(ordered):
-        chosen = ordered
-    else:
-        chosen = ordered[: max(len(priority), nss_limit)]
+    is_full = bool(all_public or nss_limit is None or nss_limit >= len(ordered))
+    chosen = ordered if is_full else ordered[: max(len(priority), nss_limit)]
 
     disclaimer = {
+        "run_scope": "full_public_cohort" if is_full else "smoke_subset",
         "n_total_cohort_in_paper": acct["n_total_cohort"],
         "n_public_released_ids": acct["n_public_emitted_ids_689"],
         "n_withheld_active_followup_targets": acct["n_redacted_active_followup_ids"],
@@ -1952,112 +2653,13 @@ def _select_public_nss_ids(ev: Dict[str, Any], nss_limit: Optional[int], all_pub
     return chosen, disclaimer
 
 
-def _stream_esa_cdn_parquet_for_ids(
-    table_root_url: str,
-    sids: Sequence[str],
-    columns: Sequence[str],
-    timeout: float = 45.0,
-) -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, Any]]:
-    """
-    Stream exact rows for target Gaia DR4 source_ids directly from an ESA DR4 CDN
-    Parquet product (e.g. GaiaSource, AllSourceAstrometry, RvsEpochParametersSingle)
-    via HTTP/1.1 keep-alive Range requests, row-group min/max pruning, C++ PyArrow
-    filtering (zero-copy, no multi-thread PythonFile GIL deadlock), and zero disk files.
-    """
-    import pyarrow as pa  # type: ignore[import-not-found]
-    import pyarrow.compute as pc  # type: ignore[import-not-found]
-    import pyarrow.parquet as pq  # type: ignore[import-not-found]
-
-    idx_txt = _http_get_text(table_root_url + "_data_file_sizes.txt", timeout=timeout)
-    by_region: Dict[str, List[str]] = {}
-    for ln in idx_txt.splitlines():
-        s = ln.strip()
-        if not s:
-            continue
-        rel = s.split()[0].lstrip("./")
-        if "region=" in rel:
-            rgn = rel.split("region=")[1].split("/")[0]
-            by_region.setdefault(rgn, []).append(rel)
-
-    region_to_sids: Dict[str, Dict[int, str]] = {}
-    for sid in sids:
-        hp = source_id_to_hp_prefix(sid)
-        matches = [r for r in by_region if hp.startswith(r)]
-        if matches:
-            rgn = max(matches, key=len)
-            region_to_sids.setdefault(rgn, {})[int(sid)] = sid
-
-    cols_req = list(columns)
-    if "source_id" not in cols_req:
-        cols_req = ["source_id"] + cols_req
-
-    out: Dict[str, List[Dict[str, Any]]] = {sid: [] for sid in sids}
-    total_shards = 0
-    total_mb = 0.0
-
-    for rgn, sid_map in region_to_sids.items():
-        remaining = set(sid_map.keys())
-        for rel in by_region[rgn]:
-            if not remaining:
-                break
-            hrf = HttpRangeFile(table_root_url + rel, timeout=timeout)
-            try:
-                pf = pq.ParquetFile(hrf, pre_buffer=False)
-                total_shards += 1
-                avail = set(pf.schema_arrow.names)
-                cols_use = [c for c in cols_req if c in avail]
-                min_r = min(remaining)
-                max_r = max(remaining)
-                for rg in range(pf.num_row_groups):
-                    if not remaining:
-                        break
-                    md = pf.metadata.row_group(rg)
-                    sidx = [md.column(c).path_in_schema for c in range(md.num_columns)].index("source_id")
-                    st = md.column(sidx).statistics
-                    if st is not None and st.has_min_max:
-                        if max_r < st.min or min_r > st.max:
-                            continue
-                        if not any(st.min <= t <= st.max for t in remaining):
-                            continue
-                    # Read source_id column first (tiny); only fetch payload columns if a target actually exists
-                    sid_tbl = pf.read_row_group(rg, columns=["source_id"], use_threads=False)
-                    mask = pc.is_in(sid_tbl["source_id"], value_set=pa.array(list(remaining), type=pa.int64()))
-                    if not pc.any(mask).as_py():
-                        continue
-                    payload_cols = [c for c in cols_use if c != "source_id"]
-                    tbl = pf.read_row_group(rg, columns=cols_use, use_threads=False) if payload_cols else sid_tbl
-                    sub = tbl.filter(mask)
-                    pydict = sub.to_pydict()
-                    found_here = set()
-                    n_hit = len(pydict["source_id"])
-                    for i in range(n_hit):
-                        v = pydict["source_id"][i]
-                        out[sid_map[v]].append({c: pydict[c][i] for c in cols_use})
-                        found_here.add(v)
-                    if found_here:
-                        remaining -= found_here
-                        if remaining:
-                            min_r = min(remaining)
-                            max_r = max(remaining)
-                total_mb += hrf.bytes_fetched / 1.0e6
-            finally:
-                hrf.close()
-
-    meta = {
-        "regions_queried": len(region_to_sids),
-        "shards_inspected": total_shards,
-        "total_streamed_mb_ram": round(total_mb, 2),
-    }
-    return out, meta
-
-
 def reproduce_trap3_live(
     ev: Dict[str, Any],
     nss_limit: Optional[int] = 100,
     all_public: bool = False,
     timeout: float = 45.0,
 ) -> Dict[str, Any]:
-    """Query live ESA Gaia DR4 TAP (with automatic ESA CDN Parquet fallback on TAP 503) on public NSS IDs."""
+    """Query live ESA Gaia DR4 TAP (with per-chunk ESA CDN Parquet fallback) on public NSS IDs, fail-closed."""
     p3 = ev["pillars"]["pillar_3_gaia_dr4_asymmetric_silent_zero_ipd_nss_trap"]
     pub_rec = p3["trap3_corrected_recovery_counts"]
     sids, disclaimer = _select_public_nss_ids(ev, nss_limit=nss_limit, all_public=all_public)
@@ -2091,15 +2693,9 @@ def reproduce_trap3_live(
     if missed_sids:
         _, dep_err = _require_optional_deps(("pyarrow",))
         if dep_err:
-            return {
-                "status": "ERROR",
-                "cohort_accounting": disclaimer,
-                "error": f"TAP failed on {len(missed_sids)} IDs ({tap_errors[0]}); {dep_err}",
-            }
+            return {"status": "ERROR", "cohort_accounting": disclaimer, "error": f"TAP failed on {len(missed_sids)} IDs ({tap_errors[0]}); {dep_err}"}
         try:
-            source_backend = (
-                f"esa_dr4_tap+cdn_fallback (tap_rows={len(rows_all)}, cdn_fallback_ids={len(missed_sids)})"
-            )
+            source_backend = f"esa_dr4_tap+cdn_fallback (tap_rows={len(rows_all)}, cdn_fallback_ids={len(missed_sids)})"
             gs_map, m_gs = _stream_esa_cdn_parquet_for_ids(
                 PUBLIC_ENDPOINTS["gaia_dr4_cdn_gaia_source_base"],
                 missed_sids,
@@ -2133,17 +2729,19 @@ def reproduce_trap3_live(
         except Exception as cdn_exc:
             return {"status": "ERROR", "cohort_accounting": disclaimer, "error": f"TAP ({tap_errors[0]}); CDN ({cdn_exc})"}
 
-    n_all = 0
-    n_null_ruwe = 0
-    n_fin_ruwe = 0
+    # Deduplicate by lossless source_id
+    dedup: Dict[str, Dict[str, Any]] = {}
+    for r in rows_all:
+        dedup[kit.lossless_id(r["source_id"])] = r
+
+    n_all = n_null_ruwe = n_fin_ruwe = 0
     all_fmp = all_h20 = all_h25 = all_union = 0
     null_fmp = null_h20 = null_h25 = null_union = 0
     fin_fmp = fin_h20 = 0
     silent_zero_caught = 0
     erratum_finite_found: List[str] = []
 
-    for r in rows_all:
-        sid = kit.lossless_id(r["source_id"])
+    for sid, r in dedup.items():
         gs_row = {
             "ruwe": r.get("gs_ruwe"),
             "ipd_frac_multi_peak": r.get("gs_fmp"),
@@ -2198,6 +2796,21 @@ def reproduce_trap3_live(
     f_null_fmp = (null_fmp / n_null_ruwe) if n_null_ruwe > 0 else 0.0
     f_null_u = (null_union / n_null_ruwe) if n_null_ruwe > 0 else 0.0
 
+    erratum_ok = set(pub_rec["finite_gs_ruwe_with_asa_fmp_gt_0_public_ids"]).issubset(set(erratum_finite_found))
+    checks: List[Dict[str, Any]] = [
+        _make_bool_check("trap3_all_queried_ids_joined", n_all == len(sids), f"{n_all}/{len(sids)}"),
+        _make_bool_check("trap3_all_3_erratum_finite_ruwe_ids_verified", erratum_ok, sorted(erratum_finite_found)),
+        _make_bool_check("trap3_silent_zero_caught_gt_0", silent_zero_caught > 0, silent_zero_caught),
+    ]
+    if disclaimer["run_scope"] == "full_public_cohort":
+        tol = PARITY_TOLERANCES["trap3_full_frac_abs"]
+        checks.extend([
+            _make_abs_check("trap3_full_all_frac_fmp_gt_0", f_all_fmp, pub_rec["all_689_orbits"]["frac_fmp_gt_0"], tol),
+            _make_abs_check("trap3_full_null_ruwe_frac_fmp_gt_0", f_null_fmp, pub_rec["null_gs_ruwe_678_subset"]["frac_fmp_gt_0"], tol),
+            _make_abs_check("trap3_full_all_frac_union", f_all_u, pub_rec["all_689_orbits"]["frac_union"], tol),
+        ])
+    parity = evaluate_parity_checks(checks)
+
     recomputed = {
         "n_joined_rows": n_all,
         "silent_zero_trap_caught_count": silent_zero_caught,
@@ -2242,18 +2855,17 @@ def reproduce_trap3_live(
         "delta_all_frac_union": round(f_all_u - pub_rec["all_689_orbits"]["frac_union"], 5),
         "delta_null_ruwe_frac_fmp_gt_0": round(f_null_fmp - pub_rec["null_gs_ruwe_678_subset"]["frac_fmp_gt_0"], 5),
         "delta_null_ruwe_frac_union": round(f_null_u - pub_rec["null_gs_ruwe_678_subset"]["frac_union"], 5),
-        "all_3_erratum_finite_ruwe_ids_verified": set(pub_rec["finite_gs_ruwe_with_asa_fmp_gt_0_public_ids"]).issubset(
-            set(erratum_finite_found)
-        ),
+        "all_3_erratum_finite_ruwe_ids_verified": erratum_ok,
     }
     return {
-        "status": "OK",
+        "status": "OK" if parity["all_passed"] else "FAILED_PARITY",
         "backend": source_backend,
         "cdn_streaming": cdn_meta,
         "cohort_accounting": disclaimer,
         "recomputed": recomputed,
         "published_schema_v3": published,
         "deltas": deltas,
+        "parity_checks": parity,
     }
 
 
@@ -2263,7 +2875,16 @@ def reproduce_trap4_live(
     all_public: bool = False,
     timeout: float = 45.0,
 ) -> Dict[str, Any]:
-    """Stream ESA Gaia DR4 CDN RvsEpochParametersSingle Parquet shards in RAM on public NSS IDs + 5-star Table A4."""
+    """
+    Full Section 6.4 Trap 4 live reproduction (fail-closed):
+      - Streams ESA DR4 CDN RvsEpochParametersSingle Parquet shards in RAM
+      - Verifies 5-star Table A4 flagship check bit-for-bit
+      - Fetches deduplicated nss_solution_type='Orbital' astrometric orbits (TAP + CDN fallback)
+      - Evaluates paired LOO Keplerian residuals (h < 0.85), high-SNR control, broken-orbit
+        McNemar cuts, and cohort outlier purity
+      - Queries live Harvard CfA VizieR across ALL queried stars (zero cap under --all-public)
+        computing excess > max(20, 2*K1) and per-survey exploratory breakdowns.
+    """
     _, err = _require_optional_deps(("pyarrow",))
     if err:
         return {"status": "MISSING_OPTIONAL_DEPENDENCY", "error": err}
@@ -2283,6 +2904,7 @@ def reproduce_trap4_live(
                 "obs_time_rv",
                 "radial_velocity",
                 "radial_velocity_error",
+                "expected_sig_to_noise",
                 "rv_validity_flag",
                 "rv_invalid_reason",
                 "radial_velocity_status",
@@ -2295,6 +2917,7 @@ def reproduce_trap4_live(
                     "obs_time_rv": r.get("obs_time_rv"),
                     "radial_velocity": r.get("radial_velocity"),
                     "radial_velocity_error": r.get("radial_velocity_error"),
+                    "expected_sig_to_noise": r.get("expected_sig_to_noise"),
                     "rv_validity_flag": r.get("rv_validity_flag"),
                     "rv_invalid_reason": str(r.get("rv_invalid_reason") if r.get("rv_invalid_reason") is not None else 0),
                     "radial_velocity_status": str(
@@ -2308,16 +2931,9 @@ def reproduce_trap4_live(
     except Exception as exc:
         return {"status": "ERROR", "cohort_accounting": disclaimer, "error": str(exc)}
 
-    tot_transits = 0
-    tot_valid_fin = 0
-    tot_b20_all = 0
-    tot_b20_valid_inv0 = 0
-    tot_inv_bit11 = 0
-    tot_inv_any = 0
-    tot_b54_all = 0
-    n_targets_with_rows = 0
-    n_t_b20_any = 0
-    n_t_b20_joint_valid = 0
+    tot_transits = tot_valid_fin = tot_b20_all = tot_b20_valid_inv0 = 0
+    tot_inv_bit11 = tot_inv_any = tot_b54_all = 0
+    n_targets_with_rows = n_t_b20_any = n_t_b20_joint_valid = 0
 
     table_a4_check: List[Dict[str, Any]] = []
     for sid in sids:
@@ -2370,8 +2986,100 @@ def reproduce_trap4_live(
                 ),
             })
 
+    # Fetch deduplicated solution_type = 'Orbital' astrometric orbits + coordinates (TAP + CDN fallback)
+    orbits_by_sid: Dict[str, Dict[str, float]] = {}
+    coords_by_sid: Dict[str, Tuple[float, float]] = {}
+    orbit_backend = "esa_dr4_tap"
+    missed_orb: List[str] = []
+    for i in range(0, len(sids), 50):
+        chunk = sids[i:i + 50]
+        id_csv = ", ".join(chunk)
+        adql_orb = (
+            "SELECT source_id, ra, dec, parallax, period, eccentricity, t_periastron, "
+            "a_thiele_innes, b_thiele_innes, f_thiele_innes, g_thiele_innes "
+            "FROM gaiadr4.nss_two_body_orbit "
+            f"WHERE solution_type = 'Orbital' AND source_id IN ({id_csv})"
+        )
+        try:
+            for row in query_gaia_tap_dicts(adql_orb, timeout=timeout, retries=4):
+                sid_o = kit.lossless_id(row["source_id"])
+                if sid_o in orbits_by_sid:
+                    continue
+                per_v = kit._finite(row.get("period"))
+                ecc_v = kit._finite(row.get("eccentricity"))
+                tp_v = kit._finite(row.get("t_periastron"))
+                ra_v = kit._finite(row.get("ra"))
+                dec_v = kit._finite(row.get("dec"))
+                if per_v is not None and ecc_v is not None and tp_v is not None:
+                    orb_entry: Dict[str, float] = {"period": per_v, "eccentricity": ecc_v, "t_periastron": tp_v}
+                    a_ti = kit._finite(row.get("a_thiele_innes"))
+                    b_ti = kit._finite(row.get("b_thiele_innes"))
+                    f_ti = kit._finite(row.get("f_thiele_innes"))
+                    g_ti = kit._finite(row.get("g_thiele_innes"))
+                    plx = kit._finite(row.get("parallax"))
+                    if None not in (a_ti, b_ti, f_ti, g_ti, plx) and plx > 0.0 and per_v > 0.0:
+                        u_ti = 0.5 * (a_ti * a_ti + b_ti * b_ti + f_ti * f_ti + g_ti * g_ti)
+                        v_ti = a_ti * g_ti - b_ti * f_ti
+                        a0_mas = math.sqrt(max(0.0, u_ti + math.sqrt(max(0.0, u_ti * u_ti - v_ti * v_ti))))
+                        a0_au = a0_mas / plx
+                        p_yr = per_v / 365.25
+                        orb_entry["fm_ast_msun"] = (a0_au ** 3) / (p_yr * p_yr)
+                    orbits_by_sid[sid_o] = orb_entry
+                if ra_v is not None and dec_v is not None:
+                    coords_by_sid[sid_o] = (ra_v, dec_v)
+        except Exception:
+            missed_orb.extend(chunk)
+        if i + 50 < len(sids):
+            time.sleep(0.35)
+
+    if missed_orb:
+        orbit_backend = f"esa_dr4_tap+cdn_nss_fallback (fallback_ids={len(missed_orb)})"
+        try:
+            nss_map, _ = _stream_esa_cdn_parquet_for_ids(
+                PUBLIC_ENDPOINTS["gaia_dr4_cdn_nss_two_body_orbit_base"],
+                missed_orb,
+                (
+                    "source_id", "solution_type", "ra", "dec", "parallax",
+                    "period", "eccentricity", "t_periastron",
+                    "a_thiele_innes", "b_thiele_innes", "f_thiele_innes", "g_thiele_innes",
+                ),
+                timeout=timeout,
+            )
+            for sid_o, rows in nss_map.items():
+                if sid_o in orbits_by_sid:
+                    continue
+                orb_rows = [r for r in rows if str(r.get("solution_type", "")).strip() == "Orbital"]
+                if not orb_rows:
+                    continue
+                r0 = orb_rows[0]
+                per_v = kit._finite(r0.get("period"))
+                ecc_v = kit._finite(r0.get("eccentricity"))
+                tp_v = kit._finite(r0.get("t_periastron"))
+                ra_v = kit._finite(r0.get("ra"))
+                dec_v = kit._finite(r0.get("dec"))
+                if per_v is not None and ecc_v is not None and tp_v is not None:
+                    orbits_by_sid[sid_o] = {"period": per_v, "eccentricity": ecc_v, "t_periastron": tp_v}
+                if ra_v is not None and dec_v is not None:
+                    coords_by_sid[sid_o] = (ra_v, dec_v)
+        except Exception:
+            pass
+
+    orbit_purity = evaluate_bit20_paired_orbit_purity(by_sid, orbits_by_sid, loo_leverage_max=LOO_LEVERAGE_MAX)
+    star_k1_map = orbit_purity.pop("star_k1_map", {})
+
+    # Query Harvard CfA VizieR across ALL stars with coordinates (NO artificial 20-star cap!)
+    viz_coords = {sid: coords_by_sid[sid] for sid in sids if sid in coords_by_sid}
+    vizier_ruler = (
+        query_harvard_vizier_external_rvs(viz_coords, by_sid, star_k1_map=star_k1_map, radius_arcsec=3.5, timeout=min(timeout, 20.0))
+        if viz_coords
+        else {"n_stars_queried": 0, "n_stars_matched": 0, "n_vizier_errors": 0}
+    )
+
     frac_t_joint = (n_t_b20_joint_valid / n_targets_with_rows) if n_targets_with_rows > 0 else 0.0
     frac_tr_joint = (tot_b20_valid_inv0 / tot_valid_fin) if tot_valid_fin > 0 else 0.0
+    tA4_ok = (len(table_a4_check) == 5) and all(r["exact_match"] for r in table_a4_check)
+
+    val_pub = p4.get("gaia_dr4_bit20_empirical_and_external_validation", {})
     recomputed = {
         "n_targets_with_rvs_rows": n_targets_with_rows,
         "per_transit": {
@@ -2393,111 +3101,65 @@ def reproduce_trap4_live(
         },
         "table_a4_five_star_flagship_check": {
             "n_checked": len(table_a4_check),
-            "all_5_exact_match": len(table_a4_check) == 5 and all(r["exact_match"] for r in table_a4_check),
+            "all_5_exact_match": tA4_ok,
             "stars": table_a4_check,
         },
+        "paired_loo_keplerian_purity": {
+            "orbit_backend": orbit_backend,
+            **orbit_purity,
+        },
+        "external_spectrograph_ruler_live": vizier_ruler,
     }
-    # Bullet #3 live paired LOO Keplerian orbit-purity test + Harvard VizieR external spectrograph check
-    orbits_by_sid: Dict[str, Dict[str, float]] = {}
-    coords_by_sid: Dict[str, Tuple[float, float]] = {}
-    orbit_backend = "esa_dr4_tap"
-    try:
-        for i in range(0, len(sids), 50):
-            chunk = sids[i:i + 50]
-            id_csv = ", ".join(chunk)
-            adql_orb = (
-                "SELECT nss.source_id, gs.ra, gs.dec, nss.period, nss.eccentricity, nss.t_periastron "
-                "FROM gaiadr4.nss_two_body_orbit AS nss "
-                "JOIN gaiadr4.gaia_source AS gs ON nss.source_id = gs.source_id "
-                f"WHERE nss.source_id IN ({id_csv})"
-            )
-            for row in query_gaia_tap_dicts(adql_orb, timeout=timeout, retries=3):
-                sid_o = kit.lossless_id(row["source_id"])
-                per_v = kit._finite(row.get("period"))
-                ecc_v = kit._finite(row.get("eccentricity"))
-                tp_v = kit._finite(row.get("t_periastron"))
-                ra_v = kit._finite(row.get("ra"))
-                dec_v = kit._finite(row.get("dec"))
-                if per_v is not None and ecc_v is not None and tp_v is not None:
-                    orbits_by_sid[sid_o] = {"period": per_v, "eccentricity": ecc_v, "t_periastron": tp_v}
-                if ra_v is not None and dec_v is not None:
-                    coords_by_sid[sid_o] = (ra_v, dec_v)
-            if i + 50 < len(sids):
-                time.sleep(0.35)
-    except Exception as orb_exc:
-        orbit_backend = f"esa_dr4_cdn_nss_fallback (tap_err={orb_exc})"
-        try:
-            nss_map, _ = _stream_esa_cdn_parquet_for_ids(
-                PUBLIC_ENDPOINTS["gaia_dr4_cdn_nss_two_body_orbit_base"],
-                sids,
-                ("source_id", "period", "eccentricity", "t_periastron"),
-                timeout=timeout,
-            )
-            for sid_o, rows in nss_map.items():
-                if not rows:
-                    continue
-                r0 = rows[0]
-                per_v = kit._finite(r0.get("period"))
-                ecc_v = kit._finite(r0.get("eccentricity"))
-                tp_v = kit._finite(r0.get("t_periastron"))
-                if per_v is not None and ecc_v is not None and tp_v is not None:
-                    orbits_by_sid[sid_o] = {"period": per_v, "eccentricity": ecc_v, "t_periastron": tp_v}
-        except Exception:
-            pass
-
-    b3_orbit_purity = evaluate_bit20_paired_orbit_purity(by_sid, orbits_by_sid)
-    # Query Harvard VizieR on up to 20 stars with coordinates (always covering prioritized APOGEE/LAMOST flagships)
-    viz_subset = {sid: coords_by_sid[sid] for sid in sids if sid in coords_by_sid}
-    if len(viz_subset) > 20:
-        viz_keys = list(viz_subset.keys())[:20]
-        viz_subset = {k: viz_subset[k] for k in viz_keys}
-    b3_vizier = (
-        query_harvard_vizier_external_rvs(viz_subset, by_sid, radius_arcsec=3.0, timeout=min(timeout, 20.0))
-        if viz_subset
-        else {"n_stars_queried": 0}
-    )
-
-    b3_pub = p4.get("bullet3_empirical_rv_accuracy_and_external_spectrograph_validation", {})
-    recomputed["bullet3_paired_loo_keplerian_purity"] = {
-        "orbit_backend": orbit_backend,
-        **b3_orbit_purity,
-    }
-    recomputed["bullet3_external_spectrograph_ruler_live"] = b3_vizier
-
     published = {
         "all_689_open_frac_bit20_valid_of_all_valid": pub_689["per_transit"]["frac_bit20_valid_of_all_valid_transits"],
         "all_689_open_frac_targets_joint_bit20_valid": pub_689["per_target"]["frac_targets_joint_bit20_and_valid_true"],
-        "bullet3_pub_657_orbit_rms_before_after_kms": (
-            b3_pub.get("test_a_paired_loo_keplerian_and_purity", {})
+        "pub_657_orbit_rms_before_after_kms": (
+            val_pub.get("test_a_paired_loo_keplerian_and_purity", {})
             .get("before_vs_after_masking_bit20", {})
             .get("orbit_rms_median_kms_before_after")
         ),
-        "bullet3_pub_657_orbit_rms_improved_frac": (
-            b3_pub.get("test_a_paired_loo_keplerian_and_purity", {})
+        "pub_657_orbit_rms_improved_frac": (
+            val_pub.get("test_a_paired_loo_keplerian_and_purity", {})
             .get("before_vs_after_masking_bit20", {})
             .get("orbit_rms_improved_frac")
         ),
-        "bullet3_pub_external_pooled_median_b20_vs_cln_kms": (
-            b3_pub.get("test_b_external_spectrograph_ruler", {})
+        "pub_external_pooled_median_b20_vs_cln_kms": (
+            val_pub.get("test_b_external_spectrograph_ruler", {})
             .get("pooled_all_matched_median_kms_b20_vs_cln")
         ),
     }
     deltas = {
-        "delta_per_transit_joint_bit20_valid": round(
-            frac_tr_joint - pub_689["per_transit"]["frac_bit20_valid_of_all_valid_transits"], 5
-        ),
-        "delta_per_target_joint_bit20_valid": round(
-            frac_t_joint - pub_689["per_target"]["frac_targets_joint_bit20_and_valid_true"], 5
-        ),
-        "table_a4_all_5_exact_match": recomputed["table_a4_five_star_flagship_check"]["all_5_exact_match"],
+        "delta_per_transit_joint_bit20_valid": round(frac_tr_joint - pub_689["per_transit"]["frac_bit20_valid_of_all_valid_transits"], 5),
+        "delta_per_target_joint_bit20_valid": round(frac_t_joint - pub_689["per_target"]["frac_targets_joint_bit20_and_valid_true"], 5),
+        "table_a4_all_5_exact_match": tA4_ok,
     }
+
+    checks: List[Dict[str, Any]] = [
+        _make_bool_check("trap4_table_a4_all_5_exact_match", tA4_ok, len(table_a4_check)),
+        _make_bool_check("trap4_all_queried_targets_fetched", n_targets_with_rows == len(sids), f"{n_targets_with_rows}/{len(sids)}"),
+        _make_bool_check("trap4_keplerian_paired_stars_fitted_gt_0", orbit_purity.get("n_paired_stars_fitted", 0) > 0, orbit_purity.get("n_paired_stars_fitted", 0)),
+        _make_bool_check("trap4_vizier_zero_errors", vizier_ruler.get("n_vizier_errors", 1) == 0, vizier_ruler.get("n_vizier_errors")),
+        _make_bool_check("trap4_vizier_matched_gt_0", vizier_ruler.get("n_stars_matched", 0) > 0, vizier_ruler.get("n_stars_matched")),
+    ]
+    if orbit_purity.get("n_paired_stars_fitted", 0) > 0:
+        rms_ba = orbit_purity["orbit_rms_before_after_median_kms"]
+        checks.append(_make_bool_check("trap4_orbit_rms_improves_after_masking", rms_ba[1] < rms_ba[0], rms_ba))
+    if disclaimer["run_scope"] == "full_public_cohort":
+        tol4 = PARITY_TOLERANCES["trap4_full_frac_abs"]
+        checks.extend([
+            _make_abs_check("trap4_full_per_transit_joint_b20", frac_tr_joint, pub_689["per_transit"]["frac_bit20_valid_of_all_valid_transits"], tol4),
+            _make_abs_check("trap4_full_per_target_joint_b20", frac_t_joint, pub_689["per_target"]["frac_targets_joint_bit20_and_valid_true"], tol4),
+            _make_bool_check("trap4_full_vizier_matched_ge_45", vizier_ruler.get("n_stars_matched", 0) >= 45, vizier_ruler.get("n_stars_matched")),
+        ])
+    parity = evaluate_parity_checks(checks)
     return {
-        "status": "OK",
+        "status": "OK" if parity["all_passed"] else "FAILED_PARITY",
         "cohort_accounting": disclaimer,
         "cdn_streaming": cdn_meta,
         "recomputed": recomputed,
         "published_schema_v3": published,
         "deltas": deltas,
+        "parity_checks": parity,
     }
 
 
@@ -2506,7 +3168,13 @@ def reproduce_trap5_live(
     repo_root: Path,
     timeout: float = 45.0,
 ) -> Dict[str, Any]:
-    """Live IRSA ZTF DR24 exposure/peer verification + live 675-config unWISE W3 FITS envelope."""
+    """
+    Live Trap 5 reproduction (fail-closed + explicit DEGRADED_FALLBACK):
+      - ZTF DR24: live IRSA IBE metadata + IRSA TAP ztf_objects_dr24 + live single-frame psfcat.fits.
+        If psfcat.fits times out and fixture fallback is used, status is DEGRADED_FALLBACK (NEVER OK!).
+      - unWISE W3: live IRSA AllWISE TAP + live unwise.me AllWISE W3 FITS/invvar on exact J2010.5
+        PM-propagated target + VHS DR5 galaxy coordinates on 17x17 cutout -> exact 675-config parity!
+    """
     deps, err = _require_optional_deps(("numpy", "astropy"))
     if err:
         return {"status": "MISSING_OPTIONAL_DEPENDENCY", "error": err}
@@ -2517,7 +3185,10 @@ def reproduce_trap5_live(
     p5 = ev["pillars"]["pillar_5_cross_survey_spoc_ztf_2d_loo_and_unwise_w3_budget"]
     pub_ztf = p5["ztf_2d_spatial_extinction_plane_loo_closure_w13"]
     pub_w3 = p5["unwise_w3_675config_4factor_uncertainty_budget_w18"]
-    out: Dict[str, Any] = {"status": "OK"}
+    out: Dict[str, Any] = {}
+    checks: List[Dict[str, Any]] = []
+    had_error = False
+    had_fallback = False
 
     # --- 5A. Live ZTF DR24 IBE metadata + ztf_objects_dr24 + 2D LOO plane ---
     t_ztf = PUBLIC_TARGETS["trap5_ztf_plane"]
@@ -2532,7 +3203,6 @@ def reproduce_trap5_live(
         data_rows = [ln.split() for ln in ibe_txt.splitlines() if ln.strip() and not ln.startswith(("\\", "|"))]
         if data_rows:
             r0 = data_rows[0]
-            # POS query prepends in_row_id, in_ra, in_dec
             ffd, fld, ccd, qid, flt, itc, infob, see, eid = r0[-9:]
             ztf_res["live_ibe_metadata"] = {
                 "status": "OK",
@@ -2546,10 +3216,11 @@ def reproduce_trap5_live(
                 "expid": str(eid),
                 "infobits_ge_2pow25": int(infob) >= kit.ZTF_DR24_BAD_INFOBITS_MIN,
             }
+            checks.append(_make_bool_check("ztf_live_infobits_33554433", int(infob) == 33554433, int(infob)))
         else:
             ztf_res["live_ibe_metadata"] = {"status": "NO_ROWS"}
+            checks.append(_make_bool_check("ztf_live_ibe_rows_present", False, 0))
 
-        # Live IRSA TAP ztf_objects_dr24 for target + nearest published peers
         oid_list = ", ".join([t_ztf["ztf_oid"]] + t_ztf["nearest_peer_oids"])
         tap_rows = query_irsa_tap_dicts(
             f"SELECT oid, ra, dec, medianmag, nobs, filtercode FROM ztf_objects_dr24 WHERE oid IN ({oid_list})",
@@ -2563,8 +3234,8 @@ def reproduce_trap5_live(
                 None,
             ),
         }
+        checks.append(_make_bool_check("ztf_live_objects_dr24_4_rows", len(tap_rows) == 4, len(tap_rows)))
 
-        # Attempt live single-frame psfcat.fits to recompute same-CCD delta_mag peers from raw IRSA FITS
         plane_source = "live_irsa_psfcat"
         plane_fit: Optional[Dict[str, Any]] = None
         if data_rows:
@@ -2579,7 +3250,6 @@ def reproduce_trap5_live(
                     hdr = hdul[0].header
                     cat = hdul[1].data
                     magzp = float(hdr.get("MAGZP", 0.0))
-                    # Query same-CCD catalog baselines from ztf_objects_dr24 within 0.35 deg
                     cone_rows = query_irsa_tap_dicts(
                         "SELECT oid, ra, dec, medianmag, nobs FROM ztf_objects_dr24 "
                         f"WHERE filtercode='zr' AND nobs>=200 AND medianmag BETWEEN 12.5 AND 15.5 "
@@ -2622,6 +3292,7 @@ def reproduce_trap5_live(
                 ztf_res["live_psfcat_status"] = f"TIMEOUT_OR_UNAVAILABLE ({pexc})"
 
         if plane_fit is None:
+            had_fallback = True
             plane_source = "shipped_public_18peer_fixture_fallback"
             fx = json.loads((repo_root / "fixtures" / "public_archive_examples_v1.json").read_text(encoding="utf-8"))
             zfx = fx["examples"]["trap5_ztf_2d_spatial_plane_4004621326333259264"]
@@ -2654,21 +3325,31 @@ def reproduce_trap5_live(
             "delta_loo_r2": round(plane_fit["loo_cv_r_squared"] - pub_pl["loo_cv_r_squared"], 4),
             "delta_target_z_sigma": round(plane_fit["target_2d_plane_z_sigma"] - pub_pl["target_2d_plane_z_sigma"], 4),
         }
-        ztf_res["status"] = "OK"
+        ztf_res["status"] = "DEGRADED_FALLBACK" if plane_source != "live_irsa_psfcat" else "OK"
+        checks.extend([
+            _make_abs_check("ztf_2d_loo_r2", plane_fit["loo_cv_r_squared"], pub_pl["loo_cv_r_squared"], PARITY_TOLERANCES["trap5_ztf_r2_abs"]),
+            _make_abs_check("ztf_2d_target_z_sigma", plane_fit["target_2d_plane_z_sigma"], pub_pl["target_2d_plane_z_sigma"], PARITY_TOLERANCES["trap5_ztf_z_sigma_abs"]),
+        ])
     except Exception as exc:
-        out["status"] = "PARTIAL"
+        had_error = True
         ztf_res["status"] = "ERROR"
         ztf_res["error"] = str(exc)
     out["ztf_dr24_2d_plane_4004621326333259264"] = ztf_res
 
-    # --- 5B. Live AllWISE TAP + Live unWISE AllWISE W3 FITS 675-config sensitivity envelope ---
+    # --- 5B. Live AllWISE TAP + Live unWISE AllWISE W3 FITS 675-config envelope (exact J2010.5 PM + 17x17) ---
     t_w3 = PUBLIC_TARGETS["trap5_unwise_w3"]
     w3_res: Dict[str, Any] = {}
     try:
+        ra17, dec17 = t_w3["ra_j2017_5_deg"], t_w3["dec_j2017_5_deg"]
+        dt_yr = t_w3["allwise_epoch_dt_yr"]
+        ra_ep = ra17 + (t_w3["pmra_mas_yr"] * dt_yr / 3.6e6) / math.cos(math.radians(dec17))
+        dec_ep = dec17 + (t_w3["pmdec_mas_yr"] * dt_yr / 3.6e6)
+        ra_g, dec_g = t_w3["vhs_galaxy_ra_deg"], t_w3["vhs_galaxy_dec_deg"]
+
         aw_rows = query_irsa_tap_dicts(
             "SELECT designation, ra, dec, w1mpro, w2mpro, w3mpro, w3sigmpro, w3snr "
             "FROM allwise_p3as_psd "
-            f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {t_w3['ra_deg']:.6f}, {t_w3['dec_deg']:.6f}, 0.0028))=1",
+            f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra17:.6f}, {dec17:.6f}, 0.0028))=1",
             timeout=timeout,
         )
         w3_res["live_allwise_tap"] = aw_rows[0] if aw_rows else None
@@ -2679,14 +3360,10 @@ def reproduce_trap5_live(
             img = np.array(hi[0].data, dtype=np.float64)
             iv = np.array(hiv[0].data, dtype=np.float64)
             wcs = WCS(hi[0].header)
-            ra_t, dec_t = t_w3["ra_deg"], t_w3["dec_deg"]
-            off_e, off_n = t_w3["gal_offset_en_arcsec"]
-            ra_g = ra_t + (off_e / 3600.0) / math.cos(math.radians(dec_t))
-            dec_g = dec_t + (off_n / 3600.0)
-            xt, yt = wcs.wcs_world2pix(ra_t, dec_t, 0)
+            xt, yt = wcs.wcs_world2pix(ra_ep, dec_ep, 0)
             xg, yg = wcs.wcs_world2pix(ra_g, dec_g, 0)
             cx, cy = int(round(float(xt))), int(round(float(yt)))
-            half = 10
+            half = int(t_w3["stamp_half_px"])
             sub_img = img[cy - half:cy + half + 1, cx - half:cx + half + 1]
             sub_iv = iv[cy - half:cy + half + 1, cx - half:cx + half + 1]
             tx_sub = float(xt) - (cx - half)
@@ -2700,11 +3377,16 @@ def reproduce_trap5_live(
             target_xy=(tx_sub, ty_sub),
             gal_xy=(gx_sub, gy_sub),
             photosphere_frac=t_w3["photosphere_fraction_of_allwise_w3"],
+            fit_radius_px=None,
         )
         pub_prop = pub_w3["live_unwise_allwise_w3_4factor_uncertainty_propagation"]
         pub_base = pub_prop["baseline_fit_wf1p0_point_gal_0shift_free_plane"]
         pub_grid = pub_prop["full_4factor_grid_summary"]
         w3_res["status"] = "OK"
+        w3_res["epoch_propagation_note"] = (
+            "Gaia DR4 J2017.5 target position propagated -7.0 yr via DR4 proper motion to "
+            "AllWISE W3 epoch J2010.5 alongside VHS DR5 galaxy coordinates on a 17x17 cutout."
+        )
         w3_res["downloaded_mb_ram"] = round((len(img_bytes) + len(iv_bytes)) / 1.0e6, 2)
         w3_res["recomputed_675_envelope"] = env
         w3_res["published_schema_v3"] = {
@@ -2718,19 +3400,33 @@ def reproduce_trap5_live(
         base_r = env["baseline_wf1p0_point_gal_0shift_free_plane"]
         w3_res["deltas"] = {
             "delta_baseline_host_frac": round(base_r["host_flux_fraction"] - pub_base["host_flux_fraction"], 4),
-            "delta_baseline_stat_sigma": round(
-                base_r["host_excess_stat_only_sigma"] - pub_base["host_excess_stat_only_sigma"], 4
-            ),
-            "delta_grid_median_host_frac": round(
-                env["host_fraction_min_med_max"][1] - pub_grid["host_fraction_min_med_max"][1], 4
-            ),
+            "delta_baseline_stat_sigma": round(base_r["host_excess_stat_only_sigma"] - pub_base["host_excess_stat_only_sigma"], 4),
+            "delta_grid_median_host_frac": round(env["host_fraction_min_med_max"][1] - pub_grid["host_fraction_min_med_max"][1], 4),
             "max_sigma_below_1p5": env["stat_only_host_excess_sigma_min_max"][1] < 1.50,
         }
+        checks.extend([
+            _make_bool_check("unwise_w3_n_configs_675", env["n_configurations"] == 675, env["n_configurations"]),
+            _make_abs_check("unwise_w3_baseline_host_frac", base_r["host_flux_fraction"], pub_base["host_flux_fraction"], PARITY_TOLERANCES["trap5_w3_baseline_host_frac_abs"]),
+            _make_abs_check("unwise_w3_baseline_stat_sigma", base_r["host_excess_stat_only_sigma"], pub_base["host_excess_stat_only_sigma"], PARITY_TOLERANCES["trap5_w3_baseline_stat_sigma_abs"]),
+            _make_abs_check("unwise_w3_grid_median_host_frac", env["host_fraction_min_med_max"][1], pub_grid["host_fraction_min_med_max"][1], PARITY_TOLERANCES["trap5_w3_grid_median_host_frac_abs"]),
+            _make_bool_check("unwise_w3_max_sigma_below_1p5", env["stat_only_host_excess_sigma_min_max"][1] < 1.50, env["stat_only_host_excess_sigma_min_max"][1]),
+        ])
     except Exception as exc:
-        out["status"] = "PARTIAL"
+        had_error = True
         w3_res["status"] = "ERROR"
         w3_res["error"] = str(exc)
     out["unwise_w3_675config_5738295836120508800"] = w3_res
+
+    parity = evaluate_parity_checks(checks)
+    out["parity_checks"] = parity
+    if had_error:
+        out["status"] = "ERROR"
+    elif not parity["all_passed"]:
+        out["status"] = "FAILED_PARITY"
+    elif had_fallback:
+        out["status"] = "DEGRADED_FALLBACK"
+    else:
+        out["status"] = "OK"
     return out
 
 
@@ -2740,6 +3436,7 @@ def reproduce_trap5_live(
 def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
     ev_path = repo_root / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json"
     fix_path = repo_root / "fixtures" / "public_archive_examples_v1.json"
+    ext_path = repo_root / "data" / "gaia_dr4_bit20_external_validation_v1.json"
     checks: Dict[str, Any] = {
         "all_endpoints_https": all(u.startswith("https://") for u in PUBLIC_ENDPOINTS.values()),
         "all_cdn_urls_https": all(
@@ -2748,6 +3445,7 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         "user_agent_neutral": USER_AGENT.startswith("AstroCatalogClient/"),
         "evidence_json_present": ev_path.exists(),
         "public_fixture_present": fix_path.exists(),
+        "external_validation_json_present": ext_path.exists(),
     }
     deterministic: Dict[str, Any] = {}
     if ev_path.exists():
@@ -2765,7 +3463,6 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         checks["withheld_followup_ids_count"] = acct["n_redacted_active_followup_ids"]
         checks["private_blocklist_overlap"] = acct["private_blocklist_overlap_in_emitted_ids"]
 
-        # Deterministic Clopper-Pearson 95% CI parity verification against published schema-v3
         ci_p1_r2 = clopper_pearson_ci95(10851, 10974)
         pub_p1_r2 = p1["three_regime_exact_transit_id_results"]["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["ci95_flat_lt_0p20"]
         ci_p3_null = clopper_pearson_ci95(32, 678)
@@ -2782,6 +3479,12 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         )
         deterministic["clopper_pearson_ci95_max_abs_diff"] = round(ci_max_err, 6)
         deterministic["clopper_pearson_ci95_parity_ok"] = ci_max_err < 1.0e-4
+
+    if ext_path.exists():
+        ext_obj = json.loads(ext_path.read_text(encoding="utf-8"))
+        checks["external_validation_schema"] = ext_obj.get("schema")
+        checks["external_validation_n_public_stars"] = ext_obj.get("scope_and_provenance", {}).get("n_public_open_nss_stars_audited")
+        checks["external_validation_withheld_used"] = ext_obj.get("scope_and_provenance", {}).get("n_withheld_active_targets_used")
 
     if fix_path.exists():
         fx = json.loads(fix_path.read_text(encoding="utf-8"))
@@ -2805,8 +3508,10 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         and checks["user_agent_neutral"]
         and checks["evidence_json_present"]
         and checks["public_fixture_present"]
+        and checks["external_validation_json_present"]
         and checks.get("cdn_urls_match_evidence_json", False)
         and checks.get("private_blocklist_overlap", 1) == 0
+        and checks.get("external_validation_withheld_used", 1) == 0
         and deterministic.get("clopper_pearson_ci95_parity_ok", False)
         and deterministic.get("ztf_2d_loo_parity_ok", False)
     )
@@ -2830,8 +3535,8 @@ def _parse_traps_arg(raw: str) -> List[str]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Live public-archive cohort-to-table regenerator for all 5 Gaia DR4 & multi-survey "
-            "traps in Boutin (2026, doi:10.83295/un4w-rhm8)."
+            "Fail-closed live public-archive cohort-to-table regenerator for all 5 Gaia DR4 & "
+            "multi-survey traps in Boutin (2026, doi:10.83295/un4w-rhm8)."
         )
     )
     ap.add_argument(
@@ -2840,7 +3545,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default=None,
         help="Execution mode: 'dry-run' (stdlib offline validation, default) or 'live' (stream public archives).",
     )
-    # Backwards-compatible aliases from v1.2.1
     ap.add_argument("--dry-run", action="store_true", default=False, help="Alias for --mode dry-run.")
     ap.add_argument("--live", action="store_true", default=False, help="Alias for --mode live.")
     ap.add_argument(
@@ -2848,28 +3552,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default=None,
         help="Comma-separated traps to execute (e.g. 'trap1,trap3') or 'all' (default: all).",
     )
-    ap.add_argument(
-        "--trap",
-        default=None,
-        help="Backwards-compatible alias for --traps.",
-    )
+    ap.add_argument("--trap", default=None, help="Backwards-compatible alias for --traps.")
     ap.add_argument(
         "--max-per-shard",
         type=int,
         default=2500,
-        help="Trap 1 eligible sources per ESA DR4 CDN Parquet shard (default: 2500 -> 15,000 total).",
+        help="Trap 1 eligible sources per ESA DR4 CDN Parquet shard (default: 2500 -> 15,000 full public cohort).",
     )
     ap.add_argument(
         "--nss-limit",
         type=int,
         default=100,
-        help="Trap 3/4 public open NSS source_id limit when --all-public is not set (default: 100 of 657).",
+        help="Trap 3/4 public open NSS smoke-test limit when --all-public is not set (default: 100 of 657).",
     )
     ap.add_argument(
         "--all-public",
         action="store_true",
         default=False,
-        help="Query all 657/689 publicly released open NSS IDs for Traps 3 & 4 (32 follow-up targets withheld).",
+        help="Query all 657/689 publicly released open NSS IDs (and full VizieR cross-match) for Traps 3 & 4.",
     )
     ap.add_argument(
         "--timeout",
@@ -2912,11 +3612,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "version": __version__,
         "mode": run_mode,
         "user_agent": USER_AGENT,
+        "parity_tolerances": PARITY_TOLERANCES,
         "public_endpoints": PUBLIC_ENDPOINTS,
         "selected_traps": {k: TRAP_RECIPES[k] for k in selected},
         "offline_validation": offline,
     }
 
+    trap_statuses: List[str] = []
     if run_mode == "live":
         ev_path = repo_root / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json"
         if not ev_path.exists():
@@ -2939,7 +3641,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 )
             elif tk == "trap5":
                 live_results["trap5"] = reproduce_trap5_live(ev, repo_root=repo_root, timeout=args.timeout)
+            trap_statuses.append(str(live_results[tk].get("status", "ERROR")))
         report["live_reproduction"] = live_results
+
+    overall_status, exit_code = resolve_overall_status(trap_statuses, offline["offline_checks_pass"])
+    report["overall_status"] = overall_status
 
     unsafe = _check_unsafe_ints(report)
     if unsafe:
@@ -2953,18 +3659,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         out_path.write_bytes(out_txt.encode("utf-8"))
     print(out_txt, end="")
 
-    if not offline["offline_checks_pass"]:
-        return 2
-    if run_mode == "live":
-        statuses = [v.get("status") for v in report["live_reproduction"].values()]
-        if any(s == "MISSING_OPTIONAL_DEPENDENCY" for s in statuses):
-            for tk, v in report["live_reproduction"].items():
-                if v.get("status") == "MISSING_OPTIONAL_DEPENDENCY":
-                    print(f"Error ({tk}): {v['error']}", file=sys.stderr)
-            return 2
-        if any(s != "OK" for s in statuses):
-            return 1
-    return 0
+    if overall_status == "MISSING_OPTIONAL_DEPENDENCY" and "live_reproduction" in report:
+        for tk, v in report["live_reproduction"].items():
+            if v.get("status") == "MISSING_OPTIONAL_DEPENDENCY":
+                print(f"Error ({tk}): {v['error']}", file=sys.stderr)
+    return exit_code
 
 
 if __name__ == "__main__":

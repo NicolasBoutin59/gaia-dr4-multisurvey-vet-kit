@@ -7,7 +7,7 @@
   },
   "companion_toolkit": {
     "filename": "gaia_dr4_multisurvey_vet_kit.py",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "bytes": 105000,
     "sha256": "24fcf60832f0cce9b6a8d8a1b0729cde918606458e9b63ed7ea7631ff23df03d",
     "stdlib_only": true,
@@ -7983,9 +7983,11 @@
           "3. Even for a luminous twin, an unblended main-sequence primary cannot reach f_M_spec = 15-267 M_sun without either a massive dark companion (which would require f_M_ast >= f_M_spec!) or spurious RV inflation."
         ]
       },
-      "bullet3_empirical_rv_accuracy_and_external_spectrograph_validation": {
-        "schema": "bullet3_bit20_empirical_and_external_validation.1",
-        "generated_utc": "2026-12-29T10:41:44Z",
+      "gaia_dr4_bit20_empirical_and_external_validation": {
+        "schema": "gaia_dr4_bit20_external_validation.1",
+        "companion_json_file": "data/gaia_dr4_bit20_external_validation_v1.json",
+        "companion_json_sha256": "883fe6a8647480d9413256e1686cb0eb57f986dbb36bce2a2de750f553be5a4a",
+        "generated_utc": "2026-12-29T11:00:54Z",
         "scope": {
           "n_public_open_nss_stars_audited": 657,
           "n_withheld_active_targets_used": 0,
@@ -8013,6 +8015,7 @@
             3.634
           ],
           "formal_rv_error_wilcoxon_p": 2.6964931882295047e-59,
+          "loo_leverage_cutoff": 0.85,
           "n_paired_stars_keplerian_fitted": 391,
           "n_oos_b20_transits": 3117,
           "n_loo_cln_transits": 8865,
@@ -8294,6 +8297,58 @@
             "fisher_p_greater": 0.003931569521356448
           },
           "paired_star_median_wilcoxon_caveat_p": 0.15503869974054396,
+          "per_survey_breakdown_exploratory": {
+            "APOGEE_DR17": {
+              "n_stars": 11,
+              "n_paired": 8,
+              "n_b20_transits": 77,
+              "n_cln_transits": 398,
+              "b20_median_abs_diff_kms": 6.7041,
+              "cln_median_abs_diff_kms": 4.0618,
+              "mwu_p_one_sided_greater": 0.0021352512076964615,
+              "exploratory_note": "Exploratory per-survey breakdown (secondary to pooled external ruler)."
+            },
+            "GALAH_DR3": {
+              "n_stars": 4,
+              "n_paired": 4,
+              "n_b20_transits": 29,
+              "n_cln_transits": 87,
+              "b20_median_abs_diff_kms": 7.8898,
+              "cln_median_abs_diff_kms": 5.3581,
+              "mwu_p_one_sided_greater": 0.05405814247871802,
+              "exploratory_note": "Exploratory per-survey breakdown (secondary to pooled external ruler)."
+            },
+            "LAMOST_DR7_MRS": {
+              "n_stars": 3,
+              "n_paired": 2,
+              "n_b20_transits": 17,
+              "n_cln_transits": 90,
+              "b20_median_abs_diff_kms": 33.4422,
+              "cln_median_abs_diff_kms": 9.8773,
+              "mwu_p_one_sided_greater": 2.0368213538580995e-05,
+              "exploratory_note": "Exploratory per-survey breakdown (secondary to pooled external ruler)."
+            },
+            "RAVE_DR6": {
+              "n_stars": 4,
+              "n_paired": 0,
+              "n_b20_transits": 0,
+              "n_cln_transits": 108,
+              "b20_median_abs_diff_kms": null,
+              "cln_median_abs_diff_kms": 2.4413,
+              "mwu_p_one_sided_greater": null,
+              "exploratory_note": "Exploratory per-survey breakdown (secondary to pooled external ruler)."
+            },
+            "LAMOST_DR7_LRS": {
+              "n_stars": 29,
+              "n_paired": 22,
+              "n_b20_transits": 171,
+              "n_cln_transits": 664,
+              "b20_median_abs_diff_kms": 12.5371,
+              "cln_median_abs_diff_kms": 9.7971,
+              "mwu_p_one_sided_greater": 0.006631830551168508,
+              "exploratory_note": "Exploratory per-survey breakdown (secondary to pooled external ruler)."
+            }
+          },
           "public_paired_flagship_ids": [
             "176636714801064704",
             "180106640357339136",

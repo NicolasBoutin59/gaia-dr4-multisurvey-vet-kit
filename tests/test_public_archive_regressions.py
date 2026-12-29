@@ -363,8 +363,12 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mode"], "dry-run")
-        self.assertEqual(rep["version"], "1.2.2")
+        self.assertEqual(rep["version"], "1.2.3")
+        self.assertEqual(rep["overall_status"], "OK")
         self.assertTrue(rep["offline_validation"]["offline_checks_pass"])
+        self.assertTrue(rep["offline_validation"]["external_validation_json_present"])
+        self.assertEqual(rep["offline_validation"]["external_validation_n_public_stars"], 657)
+        self.assertEqual(rep["offline_validation"]["external_validation_withheld_used"], 0)
         self.assertEqual(rep["offline_validation"]["public_nss_open_ids_count"], 657)
         self.assertEqual(rep["offline_validation"]["withheld_followup_ids_count"], 32)
         self.assertEqual(rep["offline_validation"]["private_blocklist_overlap"], 0)
@@ -527,7 +531,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             self.assertEqual(p_bad.returncode, 2)
             self.assertNotIn("Traceback", p_bad.stderr)
 
-    def test_reproducer_bullet3_keplerian_loo_and_bit20_purity_solver(self) -> None:
+    def test_reproducer_keplerian_loo_h085_and_bit20_purity_solver(self) -> None:
         import math
 
         # Verify Kepler's equation inversion across eccentricities
@@ -536,6 +540,26 @@ class TestPublicArchiveRegressions(unittest.TestCase):
                 ea = repro.solve_kepler_eccentric_anomaly(m_rad, ecc)
                 resid = math.remainder((ea - ecc * math.sin(ea)) - m_rad, 2.0 * math.pi)
                 self.assertLess(abs(resid), 1.0e-10)
+
+        # Exact one-sided McNemar p-value check matching Section 6.4 broken-orbit drop
+        self.assertLess(repro.mcnemar_exact_one_sided_p(44, 5), 1.0e-8)
+        self.assertAlmostEqual(repro.mcnemar_exact_one_sided_p(1, 1), 0.75, places=6)
+
+        # LAMOST MRS quality gates: snr >= 5.0 AND |RVb0 - RVr0| <= 50.0 km/s
+        rv_bad_snr, _, _ = repro.parse_vizier_external_rv_record(
+            {"_survey": "LAMOST_DR7_MRS", "snr": "4.9", "RVb0": "10.0", "RVr0": "11.0", "RVbr0": "10.5"}
+        )
+        self.assertIsNone(rv_bad_snr)
+        rv_bad_split, _, _ = repro.parse_vizier_external_rv_record(
+            {"_survey": "LAMOST_DR7_MRS", "snr": "25.0", "RVb0": "10.0", "RVr0": "75.0", "RVbr0": "40.0"}
+        )
+        self.assertIsNone(rv_bad_split)
+        rv_good_mrs, err_good_mrs, sv_mrs = repro.parse_vizier_external_rv_record(
+            {"_survey": "LAMOST_DR7_MRS", "snr": "25.0", "RVb0": "10.0", "RVr0": "12.0", "RVbr0": "11.1", "e_RVbr0": "0.8"}
+        )
+        self.assertEqual(sv_mrs, "LAMOST_DR7_MRS")
+        self.assertAlmostEqual(rv_good_mrs, 11.1, places=4)
+        self.assertAlmostEqual(err_good_mrs, 0.8, places=4)
 
         # Synthetic binary (P=250 d, e=0.30, t_peri=100 d): 10 clean Bit 20=0 transits on orbit + 2 Bit 20=1 transits with 150 km/s outlier
         per, ecc, tp = 250.0, 0.30, 100.0
@@ -550,6 +574,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
                 "obs_time_rv": t_rv,
                 "radial_velocity": v,
                 "radial_velocity_error": 1.0,
+                "expected_sig_to_noise": 12.0,
                 "rv_validity_flag": True,
                 "rv_invalid_reason": 0,
                 "radial_velocity_status": "0",
@@ -562,6 +587,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
                 "obs_time_rv": t_rv,
                 "radial_velocity": v,
                 "radial_velocity_error": 2.0,
+                "expected_sig_to_noise": 8.0,
                 "rv_validity_flag": True,
                 "rv_invalid_reason": 0,
                 "radial_velocity_status": str(1 << 20),
@@ -571,6 +597,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             {"4123968056563767808": eps},
             {"4123968056563767808": {"period": per, "eccentricity": ecc, "t_periastron": tp}},
         )
+        self.assertEqual(res["loo_leverage_max"], 0.85)
         self.assertEqual(res["n_paired_stars_fitted"], 1)
         self.assertEqual(res["n_oos_b20_transits"], 2)
         self.assertEqual(res["n_loo_cln_transits"], 10)
@@ -579,6 +606,80 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertLess(res["orbit_rms_before_after_median_kms"][1], 0.5)
         self.assertEqual(res["extreme_tails"]["gt_100_kms"]["b20_k"], 1)
         self.assertEqual(res["extreme_tails"]["gt_100_kms"]["cln_k"], 0)
+        self.assertEqual(res["broken_orbit_purity_cuts"]["orbit_rms_gt_20_kms"]["cleared_by_masking"], 1)
+        self.assertEqual(res["high_snr_matched_control_snr_ge_5_err_le_10"]["n_b20"], 2)
+        self.assertEqual(res["high_snr_matched_control_snr_ge_5_err_le_10"]["n_cln"], 10)
+
+    def test_public_bit20_external_validation_json_integrity(self) -> None:
+        ext_path = REPO_ROOT / "data" / "gaia_dr4_bit20_external_validation_v1.json"
+        self.assertTrue(ext_path.exists())
+        raw_txt = ext_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", raw_txt)
+        obj = json.loads(raw_txt)
+        self.assertEqual(obj["schema"], "gaia_dr4_bit20_external_validation.1")
+        self.assertEqual(obj["scope_and_provenance"]["n_public_open_nss_stars_audited"], 657)
+        self.assertEqual(obj["scope_and_provenance"]["n_withheld_active_targets_used"], 0)
+        self.assertEqual(repro._check_unsafe_ints(obj), [])
+
+        ps = obj["test_b_external_spectrograph_ruler"]["per_survey_breakdown"]
+        self.assertAlmostEqual(ps["APOGEE_DR17"]["b20_summary"]["median"], 6.7041, places=4)
+        self.assertAlmostEqual(ps["APOGEE_DR17"]["cln_summary"]["median"], 4.0618, places=4)
+        self.assertAlmostEqual(ps["GALAH_DR3"]["b20_summary"]["median"], 7.8898, places=4)
+        self.assertAlmostEqual(ps["GALAH_DR3"]["cln_summary"]["median"], 5.3581, places=4)
+        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["b20_summary"]["median"], 33.4422, places=4)
+        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["cln_summary"]["median"], 9.8773, places=4)
+        self.assertAlmostEqual(ps["LAMOST_DR7_LRS"]["b20_summary"]["median"], 12.5371, places=4)
+        self.assertAlmostEqual(ps["LAMOST_DR7_LRS"]["cln_summary"]["median"], 9.7971, places=4)
+
+    def test_reproducer_fail_closed_parity_and_degraded_fallback_contract(self) -> None:
+        # Strict parity evaluator: 1 failing check -> all_passed=False
+        p_ok = repro.evaluate_parity_checks([
+            repro._make_abs_check("a", 0.2619, 0.2634, 0.01),
+            repro._make_rel_check("b", 785.65, 762.35, 0.08),
+            repro._make_bool_check("c", True),
+        ])
+        self.assertTrue(p_ok["all_passed"])
+        self.assertEqual(p_ok["n_failed"], 0)
+
+        p_fail = repro.evaluate_parity_checks([
+            repro._make_abs_check("a", 0.2828, 0.2634, 0.01),
+            repro._make_bool_check("c", True),
+        ])
+        self.assertFalse(p_fail["all_passed"])
+        self.assertEqual(p_fail["failed_names"], ["a"])
+
+        # Top-level fail-closed status + exit code contract (NEVER exit 0 on parity fail or fallback!)
+        self.assertEqual(repro.resolve_overall_status(["OK", "OK"], True), ("OK", 0))
+        self.assertEqual(repro.resolve_overall_status(["OK", "DEGRADED_FALLBACK"], True), ("DEGRADED_FALLBACK", 4))
+        self.assertEqual(repro.resolve_overall_status(["OK", "FAILED_PARITY"], True), ("FAILED_PARITY", 3))
+        self.assertEqual(repro.resolve_overall_status(["DEGRADED_FALLBACK", "FAILED_PARITY"], True), ("FAILED_PARITY", 3))
+        self.assertEqual(repro.resolve_overall_status(["OK", "ERROR"], True), ("ERROR", 1))
+        self.assertEqual(repro.resolve_overall_status(["MISSING_OPTIONAL_DEPENDENCY"], True), ("MISSING_OPTIONAL_DEPENDENCY", 2))
+        self.assertEqual(repro.resolve_overall_status(["OK"], False), ("OFFLINE_VALIDATION_FAILED", 2))
+
+    def test_reproducer_trap2_s110_cubic_7x7_exact_shift_recovery(self) -> None:
+        import math
+
+        # Deterministic 7x7 cubic-spline/bicubic pointing shift recovery matching S110 geometry
+        tmpl = [
+            [1200.0 * math.exp(-0.5 * (((x - 3.0) ** 2 + (y - 3.0) ** 2) / (1.05 ** 2))) for x in range(7)]
+            for y in range(7)
+        ]
+        # Shift target by S110-like (+2.14, -0.65) px with 0.93 amplitude scale + tilted sky plane
+        ev = [
+            [
+                180.0 + 1.5 * (x - 3.0) - 0.8 * (y - 3.0)
+                + 0.93 * 1200.0 * math.exp(-0.5 * (((x - 5.14) ** 2 + (y - 2.35) ** 2) / (1.05 ** 2)))
+                for x in range(7)
+            ]
+            for y in range(7)
+        ]
+        err = [[4.0 for _ in range(7)] for _ in range(7)]
+        fit = repro.fit_tess_7x7_cubic_shift(ev, tmpl, err, search_radius_px=3.0, coarse_step_px=0.25, fine_step_px=0.05)
+        self.assertGreater(fit["chi2_reduction_vs_attenuation_pct"], 98.0)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["recovered_amplitude_scale"], 0.93, delta=0.025)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], 2.14, delta=0.04)
+        self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], -0.65, delta=0.04)
 
 
 if __name__ == "__main__":

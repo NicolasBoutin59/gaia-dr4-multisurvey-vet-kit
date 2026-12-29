@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this verification toolkit or public evidence tables in your research, please cite the companion paper below."
 title: "gaia-dr4-multisurvey-vet-kit: Zero-Dependency Verification Toolkit for Gaia DR4 and Multi-Survey Time-Domain Artifact Screening"
 type: software
-version: "1.2.2"
+version: "1.2.3"
 date-released: "2026-12-29"
 license: MIT
 repository-code: "https://github.com/NicolasBoutin59/gaia-dr4-multisurvey-vet-kit"
