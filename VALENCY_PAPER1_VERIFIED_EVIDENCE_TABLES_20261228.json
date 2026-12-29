@@ -1,17 +1,23 @@
 {
   "schema": "valency_paper1_verified_evidence_tables.3",
   "date_utc": "2026-12-28",
-  "generated_utc": "2026-12-28T22:05:00Z",
+  "generated_utc": "2026-12-29T13:32:00Z",
   "author": {
     "orcid": "https://orcid.org/0009-0002-2181-3556"
   },
   "companion_toolkit": {
     "filename": "gaia_dr4_multisurvey_vet_kit.py",
-    "version": "1.2.3",
-    "bytes": 105000,
-    "sha256": "24fcf60832f0cce9b6a8d8a1b0729cde918606458e9b63ed7ea7631ff23df03d",
-    "stdlib_only": true,
-    "self_test_status": "26/26 PASS (python -W error::RuntimeWarning)"
+    "version": "1.2.4",
+    "bytes": 107742,
+    "sha256": "bfdcf19b3366b2f5541de748e98de2260ee60f6cdf1eece9feef1c05009357f7",
+    "self_test_status": "28/28 PASS",
+    "unittest_regression_status": "22/22 PASS",
+    "total_tests_status": "50/50 PASS",
+    "runtime_warnings": 0,
+    "reproducer_filename": "reproduce_from_archives.py",
+    "reproducer_version": "1.2.4",
+    "rowgroup_index_file": "data/esa_dr4_parquet_rowgroup_index_v1.json",
+    "rowgroup_index_sha256": "c51e242526b71a461331cf32ba89ba101062d72a960e0b8b15eb68b1996c31db"
   },
   "attributions_and_related_valency_works": [
     {
@@ -7986,8 +7992,8 @@
       "gaia_dr4_bit20_empirical_and_external_validation": {
         "schema": "gaia_dr4_bit20_external_validation.1",
         "companion_json_file": "data/gaia_dr4_bit20_external_validation_v1.json",
-        "companion_json_sha256": "883fe6a8647480d9413256e1686cb0eb57f986dbb36bce2a2de750f553be5a4a",
-        "generated_utc": "2026-12-29T11:00:54Z",
+        "companion_json_sha256": "00b60eb4d37e4848bb62a01ff00fe9908533289791ba567f5d06709747ee67a5",
+        "generated_utc": "2026-12-29T13:32:00Z",
         "scope": {
           "n_public_open_nss_stars_audited": 657,
           "n_withheld_active_targets_used": 0,
@@ -8248,7 +8254,95 @@
                 "fm_spec_after": 1.326,
                 "fm_ast": 0.3585
               }
-            ]
+            ],
+            "degenerate_heldout_mean_outlier_audit": {
+              "n_stars": 373,
+              "raw_mean_before_after": [
+                0.4995,
+                -1392.2196
+              ],
+              "median_before_after": [
+                0.6537,
+                0.7128
+              ],
+              "trimmed_5pct_mean_before_after": [
+                0.5938,
+                0.6237
+              ],
+              "trimmed_1pct_mean_before_after": [
+                0.5517,
+                0.5241
+              ],
+              "mean_after_excluding_single_near_singular_star": 0.3974,
+              "single_dominant_near_singular_star": {
+                "source_id": "5833628235958054400",
+                "q_before": 0.3312,
+                "q_after": -519445.7296,
+                "n_clean": 8,
+                "n_bit20": 4,
+                "n_train": 4,
+                "n_test": 4,
+                "period_d": 321.621,
+                "eccentricity": 0.1602,
+                "train_wls_cond": 8284.24,
+                "train_orbital_phase_span_frac": 0.0391,
+                "physical_cause": "Removing 4 Bit-20 transits leaves 8 clean transits; the chronological 55/45 split places all 4 training epochs inside a 3.9% orbital phase arc (P=321.62 d), making the 3-parameter WLS training matrix near-singular (cond=8284.24) and exploding held-out extrapolation (Q_after=-519445.73). Excluding this single star shifts after.mean from -1392.22 to +0.3974; robust median (+0.6537 -> +0.7128) and 5% trimmed mean (+0.5938 -> +0.6237) are therefore the primary location summaries."
+              },
+              "additional_tail_stars_q_after_lt_minus5": [
+                {
+                  "source_id": "4085827647413138176",
+                  "q_before": -9.2697,
+                  "q_after": -19.1239,
+                  "n_clean": 12,
+                  "n_bit20": 5,
+                  "n_train": 7,
+                  "n_test": 5,
+                  "period_d": 1145.425,
+                  "eccentricity": 0.392,
+                  "train_wls_cond": 31.86,
+                  "train_orbital_phase_span_frac": 0.3335
+                },
+                {
+                  "source_id": "4145724780301915008",
+                  "q_before": 0.0063,
+                  "q_after": -17.0097,
+                  "n_clean": 10,
+                  "n_bit20": 6,
+                  "n_train": 6,
+                  "n_test": 4,
+                  "period_d": 600.514,
+                  "eccentricity": 0.3088,
+                  "train_wls_cond": 9.96,
+                  "train_orbital_phase_span_frac": 0.2169
+                },
+                {
+                  "source_id": "3352027399629687552",
+                  "q_before": -0.9289,
+                  "q_after": -11.2796,
+                  "n_clean": 11,
+                  "n_bit20": 4,
+                  "n_train": 6,
+                  "n_test": 5,
+                  "period_d": 1515.231,
+                  "eccentricity": 0.4726,
+                  "train_wls_cond": 36.05,
+                  "train_orbital_phase_span_frac": 0.3908
+                },
+                {
+                  "source_id": "3357855601530129152",
+                  "q_before": -0.2512,
+                  "q_after": -7.5811,
+                  "n_clean": 10,
+                  "n_bit20": 12,
+                  "n_train": 6,
+                  "n_test": 4,
+                  "period_d": 1562.935,
+                  "eccentricity": 0.5827,
+                  "train_wls_cond": 11.04,
+                  "train_orbital_phase_span_frac": 0.6123
+                }
+              ]
+            }
           }
         },
         "test_b_external_spectrograph_ruler": {
@@ -9665,5 +9759,539 @@
         }
       ]
     }
+  },
+  "multiplicity_ledger": {
+    "schema": "paper1_multiplicity_ledger.1",
+    "n_total_formal_tests": 51,
+    "global_bonferroni_alpha": 0.000980392,
+    "global_bonferroni_formula": "0.05 / 51",
+    "counts_by_class": {
+      "primary_confirmatory": 24,
+      "sensitivity_subgroup": 18,
+      "bulk_core_qualification": 5,
+      "exploratory_per_survey": 4
+    },
+    "primary_confirmatory_pass_count": 24,
+    "primary_confirmatory_total_count": 24,
+    "primary_le_1e_11_count": 14,
+    "weakest_primary_test": {
+      "id": "T33",
+      "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%)",
+      "p_value": 3.05e-05,
+      "bonferroni_margin_ratio": 32.14
+    },
+    "note": "Enumerates all 51 distinct formal hypothesis tests across Sections 3-7 and Table 6 (excluding single-target descriptive conditional peer ranks). All 24/24 primary confirmatory tests clear global alpha_Bonf = 0.05/51 = 9.804e-4 by >= 32x.",
+    "tests": [
+      {
+        "id": "T01",
+        "section_table": "Section 3.3",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
+        "statistic": "Riello+21 C* one-sided MWU",
+        "p_value": 2.22e-12,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T02",
+        "section_table": "Section 3.3",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 1 Reg3 18<=G<19.5 bin",
+        "statistic": "Riello+21 C* one-sided MWU",
+        "p_value": 0.0052,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T03",
+        "section_table": "Section 3.3",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 1 Reg3 G>=19.5 bin",
+        "statistic": "Riello+21 C* one-sided MWU",
+        "p_value": 9.3e-08,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T04",
+        "section_table": "Section 3.3",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
+        "statistic": "ipd_frac_odd_win > 0 one-sided Fisher (6.7x)",
+        "p_value": 2.16e-06,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T05",
+        "section_table": "Section 3.3",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 1 Reg3 spikes (52) vs controls (14,766)",
+        "statistic": "Brighter 3.5 arcsec DR4 neighbor one-sided Fisher (5.6x)",
+        "p_value": 4.04e-07,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T06",
+        "section_table": "Section 3.3",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 1 Reg2 spikes (11,174) vs controls (3,826)",
+        "statistic": "15 arcsec neighbor count one-sided MWU",
+        "p_value": 3.71e-35,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T07",
+        "section_table": "Section 3.3",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 1 Reg2 G<18.0 bright bin",
+        "statistic": "15 arcsec neighbor count one-sided MWU",
+        "p_value": 4.96e-08,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T08",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 S_unseen (N=678)",
+        "statistic": "Per-star all-row Bit 20 frac vs log10(f_M_spec/f_M_ast) Spearman",
+        "p_value": 1.72e-51,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T09",
+        "section_table": "Section 6.2",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 4 S_unseen (N=678)",
+        "statistic": "Partial rank corr controlling for n_sc",
+        "p_value": 1.07e-59,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T10",
+        "section_table": "Section 6.2",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 4 S_unseen N_valid>=1 (N=619)",
+        "statistic": "Live joint Bit 20 & valid frac Spearman",
+        "p_value": 3.45e-40,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T11",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 high-f_M_spec outliers (N=86 vs 592)",
+        "statistic": "All-row Bit 20 frac one-sided MWU",
+        "p_value": 5.37e-34,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T12",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 high-f_M_spec outliers (N=86, 8 n_sc strata)",
+        "statistic": "100,000-draw n_sc-stratified permutation",
+        "p_value": 1e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T13",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 valid-RV outliers (N=43 vs 576)",
+        "statistic": "Joint valid Bit 20 frac one-sided MWU",
+        "p_value": 3.03e-22,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T14",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 valid-RV outliers (N=43)",
+        "statistic": "100,000-draw n_valid-stratified permutation (incidence)",
+        "p_value": 1e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T15",
+        "section_table": "Section 6.2",
+        "class": "primary_confirmatory",
+        "cohort": "Trap 4 valid-RV outliers (N=43)",
+        "statistic": "100,000-draw n_valid-stratified permutation (mean frac)",
+        "p_value": 1e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T16",
+        "section_table": "Section 6.2",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 4 MS_DWARF valid-RV outliers (N=12)",
+        "statistic": "Joint valid Bit 20 frac one-sided MWU",
+        "p_value": 0.000164,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T17",
+        "section_table": "Section 6.2",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 4 MS_DWARF valid-RV outliers (N=12)",
+        "statistic": "100,000-draw n_valid-stratified permutation",
+        "p_value": 3e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T18",
+        "section_table": "Section 6.2",
+        "class": "sensitivity_subgroup",
+        "cohort": "Trap 4 Top-22 valid-RV outliers (N=7)",
+        "statistic": "Joint valid Bit 20 frac one-sided MWU",
+        "p_value": 2.82e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T19",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 OOS vs 8,865 LOO)",
+        "statistic": "Pooled |r| one-sided MWU",
+        "p_value": 1.68e-132,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T20",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Star-median |r| WLS paired Wilcoxon",
+        "p_value": 1.56e-24,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T21",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Star-median |r| unweighted OLS paired Wilcoxon",
+        "p_value": 2.64e-23,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T22",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 vs 8,865)",
+        "statistic": "Catastrophic |r|>5 sigma_RV one-sided Fisher (4.74x)",
+        "p_value": 2.24e-20,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T23",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 vs 8,865)",
+        "statistic": "Catastrophic |r|>5 sigma_pred one-sided Fisher (6.57x)",
+        "p_value": 2.61e-19,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T24",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 vs 8,865)",
+        "statistic": "Extreme |r|>20 km/s one-sided Fisher (4.14x)",
+        "p_value": 5.55e-60,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T25",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 vs 8,865)",
+        "statistic": "Extreme |r|>50 km/s one-sided Fisher (6.30x)",
+        "p_value": 3.82e-25,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T26",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 (3,117 vs 8,865)",
+        "statistic": "Extreme |r|>100 km/s one-sided Fisher (9.24x)",
+        "p_value": 6.46e-14,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T27",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A high-SNR control (SNR>=5, err<=10; 97 vs 1,593)",
+        "statistic": "High-SNR |r| one-sided MWU (1.65x)",
+        "p_value": 9.49e-07,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T28",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A high-SNR control (SNR>=5, err<=10; 97 vs 1,593)",
+        "statistic": "High-SNR |r|/sigma_RV one-sided MWU (1.30x)",
+        "p_value": 0.0185,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T29",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Before vs after masking Bit 20 orbit RMS WLS Wilcoxon",
+        "p_value": 1.04e-44,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T30",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Before vs after masking Bit 20 orbit RMS OLS Wilcoxon",
+        "p_value": 1.02e-45,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T31",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Before vs after masking Bit 20 reduced chi2_nu Wilcoxon",
+        "p_value": 1.88e-11,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T32",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A chronological 55/45 split (N=373)",
+        "statistic": "Held-out predictive_Q after > before Wilcoxon",
+        "p_value": 0.000722,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T33",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Broken-orbit RMS>20 km/s exact one-sided McNemar (-60%)",
+        "p_value": 3.05e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T34",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Broken-orbit chi2_nu>5 exact one-sided McNemar (-64%)",
+        "p_value": 0.00129,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T35",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Broken-orbit chi2_nu>3 exact one-sided McNemar (-64%)",
+        "p_value": 3.8e-09,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T36",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Public open cohort valid RVs (N=598)",
+        "statistic": "Raw-CaII outlier rejection (21/29) vs clean retention (538/554) Fisher",
+        "p_value": 2.71e-22,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T37",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "bulk_core_qualification",
+        "cohort": "All paired stars (N=433)",
+        "statistic": "Formal sigma_RV inflation (5.21 vs 3.63) paired Wilcoxon",
+        "p_value": 2.7e-59,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T38",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "bulk_core_qualification",
+        "cohort": "All paired stars (N=433)",
+        "statistic": "Expected S/N depression (2.62 vs 3.42) paired Wilcoxon",
+        "p_value": 7.58e-60,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T39",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "bulk_core_qualification",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Bulk star-median |r|/sigma_RV paired Wilcoxon (NS)",
+        "p_value": 0.161,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T40",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "bulk_core_qualification",
+        "cohort": "Test A paired N=391 stars",
+        "statistic": "Bulk star-median |r|/sigma_pred paired Wilcoxon",
+        "p_value": 0.014,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T41",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test B all 49 external-matched stars (286 vs 1,273)",
+        "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.49x)",
+        "p_value": 2.91e-07,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T42",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test B paired 35 stars (286 vs 860)",
+        "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.40x)",
+        "p_value": 1.34e-06,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T43",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test B high-prec non-LRS paired 14 stars (123 vs 637)",
+        "statistic": "|RV_Gaia - RV_ext| pooled one-sided MWU (1.81x)",
+        "p_value": 2.33e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T44",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "primary_confirmatory",
+        "cohort": "Test B all 49 external-matched stars (286 vs 1,273)",
+        "statistic": "Excess > max(20, 2*K1) one-sided Fisher (5.67x)",
+        "p_value": 2.33e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T45",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test B paired 35 stars (286 vs 860)",
+        "statistic": "Excess > max(20, 2*K1) one-sided Fisher (3.83x)",
+        "p_value": 0.000785,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T46",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "sensitivity_subgroup",
+        "cohort": "Test B all 49 external-matched stars (286 vs 1,273)",
+        "statistic": "External excess > 50 km/s one-sided Fisher (6.68x)",
+        "p_value": 0.00393,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T47",
+        "section_table": "Section 6.4 / Table 6",
+        "class": "bulk_core_qualification",
+        "cohort": "Test B paired 35 stars",
+        "statistic": "Star-median |RV_Gaia - RV_ext| paired Wilcoxon (NS)",
+        "p_value": 0.155,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T48",
+        "section_table": "Section 6.4",
+        "class": "exploratory_per_survey",
+        "cohort": "Test B APOGEE DR17 (11 stars; 8 paired)",
+        "statistic": "|RV_Gaia - RV_ext| one-sided MWU (6.70 vs 4.06 km/s)",
+        "p_value": 0.0021,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T49",
+        "section_table": "Section 6.4",
+        "class": "exploratory_per_survey",
+        "cohort": "Test B GALAH DR3 (4 stars; 4 paired)",
+        "statistic": "|RV_Gaia - RV_ext| one-sided MWU (7.89 vs 5.36 km/s)",
+        "p_value": 0.054,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      },
+      {
+        "id": "T50",
+        "section_table": "Section 6.4",
+        "class": "exploratory_per_survey",
+        "cohort": "Test B LAMOST DR7 MRS (5 stars; 4 paired)",
+        "statistic": "|RV_Gaia - RV_ext| one-sided MWU (33.44 vs 9.88 km/s)",
+        "p_value": 2.04e-05,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": true
+      },
+      {
+        "id": "T51",
+        "section_table": "Section 6.4",
+        "class": "exploratory_per_survey",
+        "cohort": "Test B LAMOST DR7 LRS (29 stars; 22 paired)",
+        "statistic": "|RV_Gaia - RV_ext| one-sided MWU (12.54 vs 9.80 km/s)",
+        "p_value": 0.0066,
+        "bonferroni_alpha": 0.000980392,
+        "passes_bonferroni": false
+      }
+    ]
   }
 }

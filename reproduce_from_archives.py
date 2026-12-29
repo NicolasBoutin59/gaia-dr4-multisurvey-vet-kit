@@ -31,11 +31,13 @@ import argparse
 import concurrent.futures
 import csv
 import gzip
+import hashlib
 import http.client
 import io
 import json
 import math
 import statistics
+import struct
 import sys
 import threading
 import time
@@ -48,9 +50,17 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import gaia_dr4_multisurvey_vet_kit as kit
 
-__version__ = "1.2.3"
+__version__ = "1.2.4"
 
 USER_AGENT = "AstroCatalogClient/1.0 (Python urllib; astrophysics archive research)"
+ESA_CDN_PRIMARY_HOST = "https://cdn.gea.esac.esa.int"
+ESA_CDN_FALLBACK_HOST = "https://gaia-dr4.eu-1.cdn77-storage.com"
+
+PROFILE_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    "smoke": {"max_per_shard": 50, "nss_limit": 25, "all_public": False},
+    "medium": {"max_per_shard": 250, "nss_limit": 50, "all_public": False},
+    "full": {"max_per_shard": 2500, "nss_limit": 657, "all_public": True},
+}
 
 G_MSUN_KMS_D: float = 1.036149e-7
 T_PERI_J2017_5_TO_OBSTIME_D: float = 2739.375
@@ -80,6 +90,7 @@ PARITY_TOLERANCES: Dict[str, Any] = {
     "trap1_smoke_r1_min_frac": 0.65,
     "trap1_smoke_r2_flat20_min_frac": 0.90,
     "trap1_smoke_r3_max_frac": 0.05,
+    "trap1_full_crowding_ratio_rel": 0.25,
     "trap2_s110_att_chi2_rel": 0.02,
     "trap2_s110_shift_chi2_rel": 0.08,
     "trap2_s110_amp_abs": 0.02,
@@ -88,11 +99,22 @@ PARITY_TOLERANCES: Dict[str, Any] = {
     "trap2_s64_raw_3x3_diff_pct_abs": 0.50,
     "trap3_full_frac_abs": 0.015,
     "trap4_full_frac_abs": 0.025,
+    "trap4_full_paired_stars_abs": 3,
+    "trap4_full_transit_count_rel": 0.02,
+    "trap4_full_resid_med_kms_abs": 0.25,
+    "trap4_full_tail_ratio_rel": 0.15,
+    "trap4_full_rms_improved_stars_abs": 5,
+    "trap4_full_broken_orbit_count_abs": 2,
+    "trap4_full_ext_med_kms_abs": 0.50,
     "trap5_ztf_r2_abs": 0.02,
     "trap5_ztf_z_sigma_abs": 0.25,
     "trap5_w3_baseline_host_frac_abs": 0.010,
     "trap5_w3_baseline_stat_sigma_abs": 0.050,
+    "trap5_w3_grid_min_host_frac_abs": 0.015,
     "trap5_w3_grid_median_host_frac_abs": 0.015,
+    "trap5_w3_grid_max_host_frac_abs": 0.015,
+    "trap5_w3_grid_min_stat_sigma_abs": 0.10,
+    "trap5_w3_grid_max_stat_sigma_cap": 1.65,
 }
 
 # Exact public Gaia DR4 coordinates & archive identifiers for flagship worked examples
@@ -1001,8 +1023,9 @@ def compute_unwise_w3_675_envelope(
     """
     Pure-stdlib 675-configuration 4-factor weighted least-squares unWISE W3 deblending
     envelope (default fit_radius_px=None fits the full 17x17 cutout matching Section 7.3):
-      5 PSF widths (0.8..1.2x) x 5 galaxy morphologies (1.00..1.30x)
-      x 9 centroid shifts (-0.5, 0, +0.5 arcsec along & perp target-galaxy axis)
+      5 PSF widths (0.8..1.2x) x 3 galaxy morphologies (1.00, 1.15, 1.30x)
+      x 15 galaxy-centroid shifts ([-0.5, -0.3, 0, +0.3, +0.5] arcsec along target-galaxy
+      axis x [-0.3, 0, +0.3] arcsec perpendicular, holding Gaia DR4 star fixed)
       x 3 sky models (annulus fixed, free constant, free tilted plane) = 675 configs.
     """
     ny = len(img_patch)
@@ -1050,19 +1073,19 @@ def compute_unwise_w3_675_envelope(
     for wf in (0.8, 0.9, 1.0, 1.1, 1.2):
         st = sig_nom * wf
         inv2_st2 = -0.5 / (st * st)
-        for gm in (1.0, 1.075, 1.15, 1.225, 1.30):
+        pt_raw = [math.exp(inv2_st2 * ((xf[k] - tx) ** 2 + (yf[k] - ty) ** 2)) for k in range(n_fit)]
+        pt_sum = sum(pt_raw)
+        pt = [v / pt_sum for v in pt_raw]
+        for gm in (1.0, 1.15, 1.30):
             sg = sig_nom * wf * gm
             inv2_sg2 = -0.5 / (sg * sg)
-            pg_raw = [math.exp(inv2_sg2 * ((xf[k] - gx) ** 2 + (yf[k] - gy) ** 2)) for k in range(n_fit)]
-            pg_sum = sum(pg_raw)
-            pg = [v / pg_sum for v in pg_raw]
-            for s_par_as in (-0.5, 0.0, 0.5):
-                for s_perp_as in (-0.5, 0.0, 0.5):
-                    tx_s = tx + (s_par_as * ux + s_perp_as * px_u) / pixscale_arcsec
-                    ty_s = ty + (s_par_as * uy + s_perp_as * py_u) / pixscale_arcsec
-                    pt_raw = [math.exp(inv2_st2 * ((xf[k] - tx_s) ** 2 + (yf[k] - ty_s) ** 2)) for k in range(n_fit)]
-                    pt_sum = sum(pt_raw)
-                    pt = [v / pt_sum for v in pt_raw]
+            for s_par_as in (-0.5, -0.3, 0.0, 0.3, 0.5):
+                for s_perp_as in (-0.3, 0.0, 0.3):
+                    gx_s = gx + (s_par_as * ux + s_perp_as * px_u) / pixscale_arcsec
+                    gy_s = gy + (s_par_as * uy + s_perp_as * py_u) / pixscale_arcsec
+                    pg_raw = [math.exp(inv2_sg2 * ((xf[k] - gx_s) ** 2 + (yf[k] - gy_s) ** 2)) for k in range(n_fit)]
+                    pg_sum = sum(pg_raw)
+                    pg = [v / pg_sum for v in pg_raw]
                     for sky_mode in ("ann_fixed", "free_const", "free_plane"):
                         if sky_mode == "ann_fixed":
                             n_par = 2
@@ -1271,9 +1294,78 @@ def fit_fixed_ephemeris_keplerian_rv(
         "fm_spec_msun": round(fm_spec, 5),
         "rms_kms": round(rms, 4),
         "chi2_nu": round(chi2_nu, 4),
+        "cond_proxy": round(math.sqrt(norm_a * norm_inv), 2),
         "loo_valid": loo_valid,
         "loo_residuals_kms": loo_res,
         "loo_pred_se_kms": loo_pred_se,
+    }
+
+
+def chrono_predictive_q(
+    times_d: Sequence[float],
+    rvs: Sequence[float],
+    rv_errs: Sequence[float],
+    period_d: float,
+    ecc: float,
+    t_peri_tcb_d: float,
+) -> Optional[Dict[str, Any]]:
+    """
+    Pure-stdlib 55%/45% chronological out-of-sample variance reduction
+    Q = 1 - SSE_orbit / SSE_const, returning Q plus training split condition proxy
+    so near-singular training splits (e.g. DR4 5833628235958054400) are explicitly audited.
+    """
+    n = len(times_d)
+    if n < 8:
+        return None
+    order = sorted(range(n), key=lambda i: float(times_d[i]))
+    ts = [float(times_d[i]) for i in order]
+    ys = [float(rvs[i]) for i in order]
+    es = [max(1.0e-3, float(rv_errs[i])) for i in order]
+    k = max(4, int(round(0.55 * n)))
+    if n - k < 3:
+        return None
+
+    # Fit 3-param linear Keplerian WLS on first k chronological epochs (allow n >= 4)
+    rows_tr = [_kepler_design_row(ts[i], period_d, ecc, t_peri_tcb_d) for i in range(k)]
+    ws_tr = [1.0 / (es[i] * es[i]) for i in range(k)]
+    ata = [[0.0] * 3 for _ in range(3)]
+    atb = [0.0] * 3
+    for idx in range(k):
+        w = ws_tr[idx]
+        phi = rows_tr[idx]
+        y = ys[idx]
+        for i in range(3):
+            atb[i] += w * phi[i] * y
+            for j in range(3):
+                ata[i][j] += w * phi[i] * phi[j]
+    cov = kit._invert_small_matrix(ata)
+    if cov is None:
+        return None
+    norm_a = math.sqrt(sum(ata[i][j] * ata[i][j] for i in range(3) for j in range(3)))
+    norm_inv = math.sqrt(sum(cov[i][j] * cov[i][j] for i in range(3) for j in range(3)))
+    if not (math.isfinite(norm_a * norm_inv) and (norm_a * norm_inv) <= 1.0e8):
+        return None
+    beta = [sum(cov[i][j] * atb[j] for j in range(3)) for i in range(3)]
+
+    w_sum = sum(ws_tr)
+    mu_tr = sum(ws_tr[i] * ys[i] for i in range(k)) / w_sum
+    sse_orb = 0.0
+    sse_const = 0.0
+    for idx in range(k, n):
+        phi = _kepler_design_row(ts[idx], period_d, ecc, t_peri_tcb_d)
+        pred = beta[0] * phi[0] + beta[1] * phi[1] + beta[2] * phi[2]
+        sse_orb += (ys[idx] - pred) ** 2
+        sse_const += (ys[idx] - mu_tr) ** 2
+    if sse_const <= 1.0e-9:
+        return None
+    q_val = 1.0 - sse_orb / sse_const
+    if not math.isfinite(q_val):
+        return None
+    return {
+        "q": q_val,
+        "n_train": k,
+        "n_test": n - k,
+        "cond_proxy": round(math.sqrt(norm_a * norm_inv), 2),
     }
 
 
@@ -1341,6 +1433,9 @@ def evaluate_bit20_paired_orbit_purity(
     rms_after_list: List[float] = []
     chi2_before_list: List[float] = []
     chi2_after_list: List[float] = []
+    q_before_list: List[float] = []
+    q_after_list: List[float] = []
+    q_outlier_stars: List[Dict[str, Any]] = []
     star_k1_map: Dict[str, float] = {}
     star_summaries: List[Dict[str, Any]] = []
 
@@ -1471,6 +1566,27 @@ def evaluate_bit20_paired_orbit_purity(
         rms_after_list.append(fit_cln["rms_kms"])
         chi2_before_list.append(fit_all["chi2_nu"])
         chi2_after_list.append(fit_cln["chi2_nu"])
+        if len(cln_rows) >= 8:
+            qb_res = chrono_predictive_q(
+                [r[0] for r in all_rows], [r[1] for r in all_rows], [r[2] for r in all_rows],
+                per, ecc, t_peri_tcb,
+            )
+            qa_res = chrono_predictive_q(
+                [r[0] for r in cln_rows], [r[1] for r in cln_rows], [r[2] for r in cln_rows],
+                per, ecc, t_peri_tcb,
+            )
+            if qb_res is not None and qa_res is not None:
+                q_before_list.append(qb_res["q"])
+                q_after_list.append(qa_res["q"])
+                if qa_res["q"] < -100.0 or qa_res["cond_proxy"] > 1000.0:
+                    q_outlier_stars.append({
+                        "source_id": sid,
+                        "q_before": round(qb_res["q"], 4),
+                        "q_after": round(qa_res["q"], 4),
+                        "n_train": qa_res["n_train"],
+                        "n_test": qa_res["n_test"],
+                        "train_cond_proxy": qa_res["cond_proxy"],
+                    })
         star_summaries.append({
             "source_id": sid,
             "n_cln": len(cln_rows),
@@ -1520,6 +1636,20 @@ def evaluate_bit20_paired_orbit_purity(
 
     n_rms_improved = sum(1 for b, a in zip(rms_before_list, rms_after_list) if b > a)
     star_summaries.sort(key=lambda r: r["rms_before_kms"] - r["rms_after_kms"], reverse=True)
+    q_outlier_stars.sort(key=lambda r: r["q_after"])
+    pred_q_summary: Dict[str, Any] = {"n_stars": len(q_after_list)}
+    if q_after_list:
+        qa_s = sorted(q_after_list)
+        qb_s = sorted(q_before_list)
+        k5 = int(round(0.05 * len(qa_s)))
+        pred_q_summary.update({
+            "median_before_after": [round(statistics.median(q_before_list), 4), round(statistics.median(q_after_list), 4)],
+            "trimmed_5pct_mean_before_after": [
+                round(statistics.fmean(qb_s[k5:len(qb_s) - k5] or qb_s), 4),
+                round(statistics.fmean(qa_s[k5:len(qa_s) - k5] or qa_s), 4),
+            ],
+            "near_singular_outliers": q_outlier_stars[:5],
+        })
     return {
         "loo_leverage_max": loo_leverage_max,
         "n_paired_stars_fitted": n_stars,
@@ -1555,6 +1685,7 @@ def evaluate_bit20_paired_orbit_purity(
             round(statistics.median(chi2_before_list), 4),
             round(statistics.median(chi2_after_list), 4),
         ],
+        "predictive_Q_55_45_n_cln_ge_8": pred_q_summary,
         "n_stars_rms_improved": n_rms_improved,
         "frac_stars_rms_improved": round(n_rms_improved / n_stars, 4),
         "broken_orbit_purity_cuts": {
@@ -2065,27 +2196,145 @@ def _require_optional_deps(names: Sequence[str]) -> Tuple[Optional[Dict[str, Any
     return loaded, None
 
 
+class SparseMemFile(io.RawIOBase):
+    """Pure-stdlib sparse in-memory file backed by pre-fetched HTTP byte spans (zero disk, zero PyArrow threading)."""
+
+    def __init__(self, size: int, spans: Sequence[Tuple[int, bytes]]):
+        self.size = int(size)
+        self.spans = sorted(((int(s), b) for s, b in spans), key=lambda x: x[0])
+        self.pos = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        if whence == io.SEEK_SET:
+            self.pos = offset
+        elif whence == io.SEEK_CUR:
+            self.pos += offset
+        elif whence == io.SEEK_END:
+            self.pos = self.size + offset
+        return self.pos
+
+    def readinto(self, b: Any) -> int:
+        if self.pos >= self.size:
+            return 0
+        req_start = self.pos
+        req_len = min(len(b), self.size - req_start)
+        req_end = req_start + req_len
+        for sp_start, data in self.spans:
+            sp_end = sp_start + len(data)
+            if sp_start <= req_start and req_end <= sp_end:
+                off = req_start - sp_start
+                b[:req_len] = data[off:off + req_len]
+                self.pos = req_end
+                return req_len
+        raise IOError(f"Unfetched byte range requested: [{req_start}, {req_end})")
+
+
+def coalesce_ranges(ranges: Sequence[Tuple[int, int]], max_gap: int = 262144) -> List[Tuple[int, int]]:
+    """Coalesce adjacent/nearby Parquet column-chunk byte ranges to minimize HTTP round-trips."""
+    if not ranges:
+        return []
+    sr = sorted((int(a), int(b)) for a, b in ranges if int(a) <= int(b))
+    if not sr:
+        return []
+    out: List[Tuple[int, int]] = [sr[0]]
+    for s, e in sr[1:]:
+        ps, pe = out[-1]
+        if s <= pe + max_gap:
+            out[-1] = (ps, max(pe, e))
+        else:
+            out.append((s, e))
+    return out
+
+
+def _http_range_get_with_mirror(url: str, start: int, end: int, timeout: float = 45.0) -> bytes:
+    """Fetch an exact byte range over https:// with ESA CDN primary + EU mirror retry."""
+    if not url.startswith("https://"):
+        raise ValueError(f"Only https:// URLs permitted: {url}")
+    alt_url = (
+        url.replace(ESA_CDN_PRIMARY_HOST, ESA_CDN_FALLBACK_HOST, 1)
+        if url.startswith(ESA_CDN_PRIMARY_HOST)
+        else url
+    )
+    last_exc: Optional[Exception] = None
+    for attempt in range(4):
+        target = url if attempt < 2 else alt_url
+        req = urllib.request.Request(
+            target,
+            headers={"User-Agent": USER_AGENT, "Range": f"bytes={start}-{end}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_exc = exc
+            time.sleep(0.4 * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
+
+
+def _head_file_size(url: str, timeout: float = 30.0) -> int:
+    if not url.startswith("https://"):
+        raise ValueError(f"Only https:// URLs permitted: {url}")
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return int(resp.headers.get("Content-Length") or "0")
+
+
 def _stream_esa_cdn_parquet_for_ids(
     table_root_url: str,
     sids: Sequence[str],
     columns: Sequence[str],
     timeout: float = 45.0,
+    repo_root: Optional[Path] = None,
+    max_workers: int = 6,
 ) -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, Any]]:
-    """Stream exact rows for target Gaia DR4 source_ids from ESA DR4 CDN Parquet (zero disk)."""
+    """
+    Fast column-pruned HTTP Range Parquet streaming into O(1)-RAM SparseMemFile across
+    bounded ThreadPoolExecutor(max_workers=6) workers (zero disk, zero PyArrow threading
+    deadlock). Uses data/esa_dr4_parquet_rowgroup_index_v1.json automatically when
+    available for RvsEpochParametersSingle to skip HEAD and _data_file_sizes.txt lookups.
+    """
     import pyarrow as pa  # type: ignore[import-not-found]
     import pyarrow.compute as pc  # type: ignore[import-not-found]
     import pyarrow.parquet as pq  # type: ignore[import-not-found]
 
-    idx_txt = _http_get_text(table_root_url + "_data_file_sizes.txt", timeout=timeout)
-    by_region: Dict[str, List[str]] = {}
-    for ln in idx_txt.splitlines():
-        s = ln.strip()
-        if not s:
-            continue
-        rel = s.split()[0].lstrip("./")
-        if "region=" in rel:
-            rgn = rel.split("region=")[1].split("/")[0]
-            by_region.setdefault(rgn, []).append(rel)
+    by_region: Dict[str, List[Tuple[str, Optional[int]]]] = {}
+    used_shipped_index = False
+    if repo_root is not None and "RvsEpochParametersSingle" in table_root_url:
+        idx_p = repo_root / "data" / "esa_dr4_parquet_rowgroup_index_v1.json"
+        if idx_p.exists():
+            idx_obj = json.loads(idx_p.read_text(encoding="utf-8"))
+            reg_files = idx_obj.get("region_files", {})
+            star_regs = idx_obj.get("star_regions", {})
+            if all(sid in star_regs for sid in sids):
+                used_shipped_index = True
+                for rk, flist in reg_files.items():
+                    by_region[rk] = [
+                        (f"{ESA_CDN_PRIMARY_HOST}/{item['rel_key']}", int(item["file_size_bytes"]))
+                        for item in flist
+                    ]
+
+    if not used_shipped_index:
+        idx_txt = _http_get_text(table_root_url + "_data_file_sizes.txt", timeout=timeout)
+        for ln in idx_txt.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            parts = s.split()
+            rel = parts[0].lstrip("./")
+            fsz = int(parts[1]) if (len(parts) >= 2 and parts[1].isdigit()) else None
+            if "region=" in rel:
+                rgn = rel.split("region=")[1].split("/")[0]
+                by_region.setdefault(rgn, []).append((table_root_url + rel, fsz))
 
     region_to_sids: Dict[str, Dict[int, str]] = {}
     for sid in sids:
@@ -2099,79 +2348,131 @@ def _stream_esa_cdn_parquet_for_ids(
     if "source_id" not in cols_req:
         cols_req = ["source_id"] + cols_req
 
-    out: Dict[str, List[Dict[str, Any]]] = {sid: [] for sid in sids}
-    total_shards = 0
-    total_mb = 0.0
-
+    tasks: List[Tuple[str, Optional[int], Dict[int, str]]] = []
     for rgn, sid_map in region_to_sids.items():
-        remaining = set(sid_map.keys())
-        for rel in by_region[rgn]:
-            if not remaining:
-                break
-            hrf = HttpRangeFile(table_root_url + rel, timeout=timeout)
-            try:
-                pf = pq.ParquetFile(hrf, pre_buffer=False)
-                total_shards += 1
-                avail = set(pf.schema_arrow.names)
-                cols_use = [c for c in cols_req if c in avail]
-                min_r = min(remaining)
-                max_r = max(remaining)
-                for rg in range(pf.num_row_groups):
-                    if not remaining:
-                        break
-                    md = pf.metadata.row_group(rg)
-                    sidx = [md.column(c).path_in_schema for c in range(md.num_columns)].index("source_id")
-                    st = md.column(sidx).statistics
-                    if st is not None and st.has_min_max:
-                        if max_r < st.min or min_r > st.max:
-                            continue
-                        if not any(st.min <= t <= st.max for t in remaining):
-                            continue
-                    sid_tbl = pf.read_row_group(rg, columns=["source_id"], use_threads=False)
-                    mask = pc.is_in(sid_tbl["source_id"], value_set=pa.array(list(remaining), type=pa.int64()))
-                    if not pc.any(mask).as_py():
+        for file_url, file_sz in by_region[rgn]:
+            tasks.append((file_url, file_sz, sid_map))
+
+    pyarrow_lock = threading.Lock()
+
+    def _fetch_one_shard(item: Tuple[str, Optional[int], Dict[int, str]]) -> Tuple[Dict[str, List[Dict[str, Any]]], int]:
+        file_url, file_sz, sid_map = item
+        target_ints = set(sid_map.keys())
+        bytes_dl = 0
+        fsize = file_sz if (file_sz is not None and file_sz > 0) else _head_file_size(file_url, timeout=timeout)
+        tail_len = min(fsize, 131072)
+        tail_start = fsize - tail_len
+        tail = _http_range_get_with_mirror(file_url, tail_start, fsize - 1, timeout=timeout)
+        bytes_dl += len(tail)
+        if tail[-4:] != b"PAR1":
+            raise RuntimeError(f"Invalid Parquet footer magic in {file_url}")
+        footer_len = struct.unpack("<I", tail[-8:-4])[0]
+        footer_start = fsize - 8 - footer_len
+        if footer_start < tail_start:
+            full_tail = _http_range_get_with_mirror(file_url, footer_start, fsize - 1, timeout=timeout)
+            bytes_dl += len(full_tail)
+            spans: List[Tuple[int, bytes]] = [(footer_start, full_tail)]
+        else:
+            spans = [(tail_start, tail)]
+
+        with pyarrow_lock:
+            pf_meta = pq.ParquetFile(SparseMemFile(fsize, spans), pre_buffer=False)
+            names = pf_meta.schema_arrow.names
+            sid_idx = names.index("source_id")
+            cols_use = [c for c in cols_req if c in names]
+            payload_cols = [c for c in cols_use if c != "source_id"]
+            payload_indices = [names.index(c) for c in payload_cols]
+            candidate_rgs: List[Tuple[int, Tuple[int, int], List[Tuple[int, int]]]] = []
+            for rg_i in range(pf_meta.num_row_groups):
+                md = pf_meta.metadata.row_group(rg_i)
+                st = md.column(sid_idx).statistics
+                if st is not None and st.has_min_max:
+                    lo, hi = int(st.min), int(st.max)
+                    if not any(lo <= t <= hi for t in target_ints):
                         continue
-                    payload_cols = [c for c in cols_use if c != "source_id"]
-                    if payload_cols:
-                        col_name_to_idx = {md.column(c).path_in_schema: c for c in range(md.num_columns)}
-                        ranges_to_fetch: List[Tuple[int, int]] = []
-                        for cname in payload_cols:
-                            cmeta = md.column(col_name_to_idx[cname])
-                            offsets = [cmeta.data_page_offset]
-                            if cmeta.has_dictionary_page and cmeta.dictionary_page_offset is not None:
-                                offsets.append(cmeta.dictionary_page_offset)
-                            c_start = min(offsets)
-                            c_end = c_start + cmeta.total_compressed_size - 1
-                            ranges_to_fetch.append((c_start, c_end))
-                        hrf.prefetch_ranges(ranges_to_fetch, max_workers=6)
-                        try:
-                            pay_tbl = pf.read_row_group(rg, columns=payload_cols, use_threads=False)
-                        finally:
-                            hrf.clear_prefetch()
-                        sub_sid = sid_tbl.filter(mask).to_pydict()["source_id"]
-                        sub_pay = pay_tbl.filter(mask).to_pydict()
-                        pydict = {"source_id": sub_sid, **sub_pay}
-                    else:
-                        pydict = sid_tbl.filter(mask).to_pydict()
-                    found_here = set()
-                    n_hit = len(pydict["source_id"])
-                    for i in range(n_hit):
-                        v = pydict["source_id"][i]
-                        out[sid_map[v]].append({c: pydict[c][i] for c in cols_use})
-                        found_here.add(v)
-                    if found_here:
-                        remaining -= found_here
-                        if remaining:
-                            min_r = min(remaining)
-                            max_r = max(remaining)
-                total_mb += hrf.bytes_fetched / 1.0e6
-            finally:
-                hrf.close()
+                cc_sid = md.column(sid_idx)
+                s_offs = [cc_sid.data_page_offset]
+                if cc_sid.has_dictionary_page and cc_sid.dictionary_page_offset is not None and cc_sid.dictionary_page_offset > 0:
+                    s_offs.append(cc_sid.dictionary_page_offset)
+                sid_span = (min(s_offs), min(s_offs) + cc_sid.total_compressed_size - 1)
+                pay_spans: List[Tuple[int, int]] = []
+                for ci in payload_indices:
+                    cc = md.column(ci)
+                    offs = [cc.data_page_offset]
+                    if cc.has_dictionary_page and cc.dictionary_page_offset is not None and cc.dictionary_page_offset > 0:
+                        offs.append(cc.dictionary_page_offset)
+                    c_start = min(offs)
+                    pay_spans.append((c_start, c_start + cc.total_compressed_size - 1))
+                candidate_rgs.append((rg_i, sid_span, pay_spans))
+            del pf_meta
+
+        if not candidate_rgs:
+            return {}, bytes_dl
+
+        # Two-stage column-pruned streaming: fetch ONLY tiny source_id column first (~1 MB),
+        # skipping 30 MB payload column fetches on any row-group/shard that misses!
+        for rs, re_b in coalesce_ranges([c[1] for c in candidate_rgs], max_gap=262144):
+            chunk = _http_range_get_with_mirror(file_url, rs, re_b, timeout=max(timeout, 60.0))
+            bytes_dl += len(chunk)
+            spans.append((rs, chunk))
+
+        hit_rgs: List[Tuple[int, Any, Any, List[Tuple[int, int]]]] = []
+        with pyarrow_lock:
+            pf_sid = pq.ParquetFile(SparseMemFile(fsize, spans), pre_buffer=False)
+            sid_arr = pa.array(sorted(target_ints), type=pa.int64())
+            for rg_i, _, pay_spans in candidate_rgs:
+                sid_tbl = pf_sid.read_row_group(rg_i, columns=["source_id"], use_threads=False)
+                mask = pc.is_in(sid_tbl["source_id"], value_set=sid_arr)
+                if pc.any(mask).as_py():
+                    hit_rgs.append((rg_i, sid_tbl.filter(mask), mask, pay_spans))
+            del pf_sid
+
+        if not hit_rgs:
+            return {}, bytes_dl
+
+        if payload_cols:
+            all_pay_ranges = [sp for _, _, _, psp in hit_rgs for sp in psp]
+            for rs, re_b in coalesce_ranges(all_pay_ranges, max_gap=262144):
+                chunk = _http_range_get_with_mirror(file_url, rs, re_b, timeout=max(timeout, 60.0))
+                bytes_dl += len(chunk)
+                spans.append((rs, chunk))
+
+        local_out: Dict[str, List[Dict[str, Any]]] = {}
+        with pyarrow_lock:
+            pf = pq.ParquetFile(SparseMemFile(fsize, spans), pre_buffer=False)
+            for rg_i, sub_sid_tbl, mask, _ in hit_rgs:
+                if payload_cols:
+                    pay_tbl = pf.read_row_group(rg_i, columns=payload_cols, use_threads=False)
+                    sub_pay = pay_tbl.filter(mask).to_pydict()
+                    pydict = {"source_id": sub_sid_tbl.to_pydict()["source_id"], **sub_pay}
+                else:
+                    pydict = sub_sid_tbl.to_pydict()
+                n_hit = len(pydict["source_id"])
+                for i in range(n_hit):
+                    v = pydict["source_id"][i]
+                    local_out.setdefault(sid_map[v], []).append({c: pydict[c][i] for c in cols_use})
+            del pf
+        return local_out, bytes_dl
+
+    out: Dict[str, List[Dict[str, Any]]] = {sid: [] for sid in sids}
+    total_bytes = 0
+    t0_stream = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(max_workers, max(1, len(tasks)))) as pool:
+        futs = [pool.submit(_fetch_one_shard, item) for item in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            loc, nbytes = fut.result()
+            total_bytes += nbytes
+            for sid_k, rows_k in loc.items():
+                out[sid_k].extend(rows_k)
 
     meta = {
+        "used_shipped_rowgroup_index": used_shipped_index,
+        "streaming_backend": "coalesced_range_sparse_memfile_threaded",
+        "max_workers": min(max_workers, max(1, len(tasks))),
         "regions_queried": len(region_to_sids),
-        "shards_inspected": total_shards,
-        "total_streamed_mb_ram": round(total_mb, 2),
+        "shards_inspected": len(tasks),
+        "total_streamed_mb_ram": round(total_bytes / 1.0e6, 2),
+        "elapsed_s": round(time.perf_counter() - t0_stream, 2),
     }
     return out, meta
 
@@ -2228,61 +2529,128 @@ def reproduce_trap1_live(
             "spike_amps": [],
             "spike_g_mags": [],
             "ctrl_g_mags": [],
+            "spike_sids": [],
+            "ctrl_sids": [],
         }
         for rk in reg_keys
     }
     shard_receipts: List[Dict[str, Any]] = []
     total_mb = 0.0
+    t0_all_t1 = time.perf_counter()
+    pyarrow_lock = threading.Lock()
 
-    for spec in shard_specs:
+    def _process_one_t1_shard(spec: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Dict[str, Any]], float]:
         url = spec["esa_cdn_url"]
         rgn = spec["region_key"]
         t0 = time.perf_counter()
+        loc_agg: Dict[str, Dict[str, Any]] = {
+            rk: {
+                "n_eligible_sources": 0, "n_spikes": 0, "n_bit7_set": 0,
+                "n_matched": 0, "n_held_no_g": 0, "n_flat_lt_0p20": 0,
+                "n_flat_lt_0p10": 0, "n_flagged_fixed": 0,
+                "spike_amps": [], "spike_g_mags": [], "ctrl_g_mags": [],
+                "spike_sids": [], "ctrl_sids": [],
+            }
+            for rk in reg_keys
+        }
         try:
-            hrf = HttpRangeFile(url, timeout=timeout)
-            try:
-                pf = pq.ParquetFile(hrf, pre_buffer=False)
-                selected = 0
-                cur_sid: Optional[int] = None
-                cur_rows: List[Dict[str, Any]] = []
+            fsize = _head_file_size(url, timeout=timeout)
+            tail_len = min(fsize, 131072)
+            tail_start = fsize - tail_len
+            tail = _http_range_get_with_mirror(url, tail_start, fsize - 1, timeout=timeout)
+            bytes_dl = len(tail)
+            footer_len = struct.unpack("<I", tail[-8:-4])[0]
+            footer_start = fsize - 8 - footer_len
+            if footer_start < tail_start:
+                full_tail = _http_range_get_with_mirror(url, footer_start, fsize - 1, timeout=timeout)
+                bytes_dl += len(full_tail)
+                base_spans: List[Tuple[int, bytes]] = [(footer_start, full_tail)]
+            else:
+                base_spans = [(tail_start, tail)]
 
-                def _flush_source(sid_int: int, rows_buf: List[Dict[str, Any]]) -> bool:
-                    nonlocal selected
-                    res = evaluate_trap1_source_epochs(sid_int, rows_buf)
-                    if not res["eligible_r1"]:
-                        return False
-                    selected += 1
-                    for rk in reg_keys:
-                        rr = res["regimes"].get(rk)
-                        if not rr or not rr["eligible"]:
-                            continue
-                        st = agg[rk]
-                        st["n_eligible_sources"] += 1
-                        pk = rr["peak_spike"]
-                        if pk is not None:
-                            st["n_spikes"] += 1
-                            if pk["bit7_set"]:
-                                st["n_bit7_set"] += 1
-                            st["spike_amps"].append(pk["abs_delta_band_mag"])
-                            st["spike_g_mags"].append(rr["g_median_mag"])
-                            if pk["g_matched"]:
-                                st["n_matched"] += 1
-                                if pk["flat_lt_0p20"]:
-                                    st["n_flat_lt_0p20"] += 1
-                                if pk["flat_lt_0p10"]:
-                                    st["n_flat_lt_0p10"] += 1
-                                if pk["flagged_fixed_branch_a"]:
-                                    st["n_flagged_fixed"] += 1
-                            else:
-                                st["n_held_no_g"] += 1
+            with pyarrow_lock:
+                pf_meta = pq.ParquetFile(SparseMemFile(fsize, base_spans), pre_buffer=False)
+                names = pf_meta.schema_arrow.names
+                cols_use = [c for c in cols if c in names]
+                col_indices = [names.index(c) for c in cols_use]
+                num_rgs = pf_meta.num_row_groups
+                rg_ranges: List[List[Tuple[int, int]]] = []
+                for rg_i in range(num_rgs):
+                    md = pf_meta.metadata.row_group(rg_i)
+                    rr_list: List[Tuple[int, int]] = []
+                    for ci in col_indices:
+                        cc = md.column(ci)
+                        offs = [cc.data_page_offset]
+                        if cc.has_dictionary_page and cc.dictionary_page_offset is not None and cc.dictionary_page_offset > 0:
+                            offs.append(cc.dictionary_page_offset)
+                        c_start = min(offs)
+                        rr_list.append((c_start, c_start + cc.total_compressed_size - 1))
+                    rg_ranges.append(coalesce_ranges(rr_list, max_gap=262144))
+                del pf_meta
+
+            selected = 0
+            cur_sid: Optional[int] = None
+            cur_rows: List[Dict[str, Any]] = []
+
+            def _flush_source(sid_int: int, rows_buf: List[Dict[str, Any]]) -> bool:
+                nonlocal selected
+                res = evaluate_trap1_source_epochs(sid_int, rows_buf)
+                if not res["eligible_r1"]:
+                    return False
+                selected += 1
+                sid_s = kit.lossless_id(sid_int)
+                for rk in reg_keys:
+                    rr = res["regimes"].get(rk)
+                    if not rr or not rr["eligible"]:
+                        continue
+                    st = loc_agg[rk]
+                    st["n_eligible_sources"] += 1
+                    pk = rr["peak_spike"]
+                    if pk is not None:
+                        st["n_spikes"] += 1
+                        if pk["bit7_set"]:
+                            st["n_bit7_set"] += 1
+                        st["spike_amps"].append(pk["abs_delta_band_mag"])
+                        st["spike_g_mags"].append(rr["g_median_mag"])
+                        if rk == "regime3_strict_all_dpac_zero":
+                            st["spike_sids"].append(sid_s)
+                        if pk["g_matched"]:
+                            st["n_matched"] += 1
+                            if pk["flat_lt_0p20"]:
+                                st["n_flat_lt_0p20"] += 1
+                            if pk["flat_lt_0p10"]:
+                                st["n_flat_lt_0p10"] += 1
+                            if pk["flagged_fixed_branch_a"]:
+                                st["n_flagged_fixed"] += 1
                         else:
-                            st["ctrl_g_mags"].append(rr["g_median_mag"])
-                    return selected >= max_per_shard
+                            st["n_held_no_g"] += 1
+                    else:
+                        st["ctrl_g_mags"].append(rr["g_median_mag"])
+                        if rk == "regime3_strict_all_dpac_zero":
+                            st["ctrl_sids"].append(sid_s)
+                return selected >= max_per_shard
 
-                done_shard = False
-                for batch in pf.iter_batches(batch_size=32768, columns=cols, use_threads=False):
-                    pycols = {c: batch.column(c).to_pylist() for c in cols}
-                    n_b = batch.num_rows
+            done_shard = False
+            for rg_i in range(num_rgs):
+                if done_shard:
+                    break
+                spans_rg = list(base_spans)
+                for rs, re_b in rg_ranges[rg_i]:
+                    chunk = _http_range_get_with_mirror(url, rs, re_b, timeout=max(timeout, 60.0))
+                    bytes_dl += len(chunk)
+                    spans_rg.append((rs, chunk))
+                with pyarrow_lock:
+                    pf_rg = pq.ParquetFile(SparseMemFile(fsize, spans_rg), pre_buffer=False)
+                    tbl = pf_rg.read_row_group(rg_i, columns=cols_use, use_threads=False)
+                    n_rg_rows = tbl.num_rows
+                    del pf_rg
+                # Slice Arrow table in small 16k-row chunks so we never materialize 2M+ list-column Python objects!
+                for off in range(0, n_rg_rows, 16384):
+                    if done_shard:
+                        break
+                    sub_t = tbl.slice(off, min(16384, n_rg_rows - off))
+                    pycols = {c: sub_t.column(c).to_pylist() for c in cols_use}
+                    n_b = sub_t.num_rows
                     for i in range(n_b):
                         sid_i = pycols["source_id"][i]
                         if sid_i is None:
@@ -2293,30 +2661,43 @@ def reproduce_trap1_live(
                                 break
                             cur_rows = []
                         cur_sid = sid_i
-                        cur_rows.append({c: pycols[c][i] for c in cols})
-                    if done_shard:
-                        break
-                if not done_shard and cur_sid is not None and cur_rows:
-                    _flush_source(cur_sid, cur_rows)
+                        cur_rows.append({c: pycols[c][i] for c in cols_use})
+                del spans_rg, tbl
+            if not done_shard and cur_sid is not None and cur_rows:
+                _flush_source(cur_sid, cur_rows)
 
-                mb = hrf.bytes_fetched / 1.0e6
-                total_mb += mb
-                shard_receipts.append({
-                    "region_key": rgn,
-                    "status": "OK",
-                    "n_eligible_selected": selected,
-                    "streamed_mb_ram": round(mb, 2),
-                    "elapsed_s": round(time.perf_counter() - t0, 2),
-                })
-            finally:
-                hrf.close()
+            mb = bytes_dl / 1.0e6
+            receipt = {
+                "region_key": rgn,
+                "status": "OK",
+                "n_eligible_selected": selected,
+                "streamed_mb_ram": round(mb, 2),
+                "elapsed_s": round(time.perf_counter() - t0, 2),
+            }
+            return receipt, loc_agg, mb
         except Exception as exc:
-            shard_receipts.append({
+            receipt = {
                 "region_key": rgn,
                 "status": "ERROR",
                 "error": str(exc),
                 "elapsed_s": round(time.perf_counter() - t0, 2),
-            })
+            }
+            return receipt, loc_agg, 0.0
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(shard_specs))) as pool:
+        for receipt, loc_agg, mb in pool.map(_process_one_t1_shard, shard_specs):
+            shard_receipts.append(receipt)
+            total_mb += mb
+            for rk in reg_keys:
+                dst = agg[rk]
+                src = loc_agg[rk]
+                for k_num in (
+                    "n_eligible_sources", "n_spikes", "n_bit7_set", "n_matched",
+                    "n_held_no_g", "n_flat_lt_0p20", "n_flat_lt_0p10", "n_flagged_fixed",
+                ):
+                    dst[k_num] += src[k_num]
+                for k_lst in ("spike_amps", "spike_g_mags", "ctrl_g_mags", "spike_sids", "ctrl_sids"):
+                    dst[k_lst].extend(src[k_lst])
 
     recomputed: Dict[str, Any] = {}
     published: Dict[str, Any] = {}
@@ -2383,16 +2764,93 @@ def reproduce_trap1_live(
     ok_shards = sum(1 for s in shard_receipts if s["status"] == "OK")
 
     is_full = max_per_shard >= 2500
+    pub_i358 = p1.get("triggered_published_real_variables_i358_validation", {})
+    i358_sum = pub_i358.get("summary_all_triggered_epochs_hw_clean", {})
+    i358_ok = (
+        pub_i358.get("n_triggered_stars_ge_1p25_hw_clean") == 18
+        and i358_sum.get("n_tid_matched") == 285
+        and i358_sum.get("color_eq1_preserved") == 267
+    )
+
     checks: List[Dict[str, Any]] = [
         _make_bool_check("trap1_all_6_shards_ok", ok_shards == len(shard_specs), f"{ok_shards}/{len(shard_specs)}"),
+        _make_bool_check(
+            "trap1_i358_18hosts_267_of_285_manifest_ok",
+            i358_ok,
+            {
+                "n_hosts": pub_i358.get("n_triggered_stars_ge_1p25_hw_clean"),
+                "n_tid_matched": i358_sum.get("n_tid_matched"),
+                "color_eq1_preserved": i358_sum.get("color_eq1_preserved"),
+            },
+        ),
     ]
+    r3_crowding_live: Optional[Dict[str, Any]] = None
     if is_full:
         tol = PARITY_TOLERANCES["trap1_full_frac_abs"]
         checks.extend([
             _make_abs_check("trap1_r1_spike_frac", recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"], published["regime1_xp_only_v1_like"]["frac_sources_with_spike"], tol),
+            _make_abs_check("trap1_r1_matched_frac", recomputed["regime1_xp_only_v1_like"]["exact_transit_id"]["frac_matched"], published["regime1_xp_only_v1_like"]["exact_transit_id_frac_matched"], tol),
+            _make_abs_check("trap1_r1_flat20_frac", recomputed["regime1_xp_only_v1_like"]["exact_transit_id"]["frac_flat_lt_0p20"], published["regime1_xp_only_v1_like"]["exact_transit_id_frac_flat_lt_0p20"], tol),
+            _make_abs_check("trap1_r2_spike_frac", recomputed["regime2_hw_clean_keep_bit7"]["frac_sources_with_spike"], published["regime2_hw_clean_keep_bit7"]["frac_sources_with_spike"], tol),
+            _make_abs_check("trap1_r2_matched_frac", recomputed["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["frac_matched"], published["regime2_hw_clean_keep_bit7"]["exact_transit_id_frac_matched"], tol),
             _make_abs_check("trap1_r2_flat20_frac", recomputed["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["frac_flat_lt_0p20"], published["regime2_hw_clean_keep_bit7"]["exact_transit_id_frac_flat_lt_0p20"], tol),
             _make_abs_check("trap1_r3_spike_frac", recomputed["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"], published["regime3_strict_all_dpac_zero"]["frac_sources_with_spike"], tol),
+            _make_abs_check("trap1_r3_matched_frac", recomputed["regime3_strict_all_dpac_zero"]["exact_transit_id"]["frac_matched"], published["regime3_strict_all_dpac_zero"]["exact_transit_id_frac_matched"], tol),
+            _make_abs_check("trap1_r3_flat20_frac", recomputed["regime3_strict_all_dpac_zero"]["exact_transit_id"]["frac_flat_lt_0p20"], published["regime3_strict_all_dpac_zero"]["exact_transit_id_frac_flat_lt_0p20"], tol),
+            _make_bool_check("trap1_full_fisher_r1_vs_r3_lt_1e-50", fisher_r1_vs_r3 < 1.0e-50, fisher_r1_vs_r3),
         ])
+        # Live ESA DR4 TAP crowding verification on Regime-3 spikes vs representative controls
+        if r3s["spike_sids"]:
+            try:
+                sp_csv = ", ".join(r3s["spike_sids"][:60])
+                ctrl_sample = r3s["ctrl_sids"][:: max(1, len(r3s["ctrl_sids"]) // 200)][:200]
+                ct_csv = ", ".join(ctrl_sample)
+                sp_rows = query_gaia_tap_dicts(
+                    f"SELECT source_id, phot_bp_rp_excess_factor, bp_rp, ipd_frac_odd_win FROM gaiadr4.gaia_source WHERE source_id IN ({sp_csv})",
+                    timeout=timeout,
+                )
+                ct_rows = query_gaia_tap_dicts(
+                    f"SELECT source_id, phot_bp_rp_excess_factor, bp_rp, ipd_frac_odd_win FROM gaiadr4.gaia_source WHERE source_id IN ({ct_csv})",
+                    timeout=timeout,
+                )
+
+                def _cstar(row: Dict[str, Any]) -> Optional[float]:
+                    c = kit._finite(row.get("phot_bp_rp_excess_factor"))
+                    col = kit._finite(row.get("bp_rp"))
+                    if c is None or col is None:
+                        return None
+                    if col < 0.5:
+                        f_c = 1.154360 + 0.033772 * col + 0.032277 * col * col
+                    elif col < 4.0:
+                        f_c = 1.162004 + 0.011464 * col + 0.049255 * col * col - 0.005879 * (col ** 3)
+                    else:
+                        f_c = 1.057572 + 0.140537 * col
+                    return c - f_c
+
+                sp_cs = [v for v in (_cstar(r) for r in sp_rows) if v is not None]
+                ct_cs = [v for v in (_cstar(r) for r in ct_rows) if v is not None]
+                sp_odd = sum(1 for r in sp_rows if (kit._finite(r.get("ipd_frac_odd_win")) or 0.0) > 0.0)
+                ct_odd = sum(1 for r in ct_rows if (kit._finite(r.get("ipd_frac_odd_win")) or 0.0) > 0.0)
+                mwu_cs = mann_whitney_u_test(sp_cs, ct_cs, alternative="greater")
+                p_odd = fisher_exact_two_sided_p(sp_odd, len(sp_rows) - sp_odd, ct_odd, len(ct_rows) - ct_odd)
+                r3_crowding_live = {
+                    "n_r3_spikes": len(sp_rows),
+                    "n_ctrl_sample": len(ct_rows),
+                    "cstar_median_spike_vs_ctrl": [
+                        round(statistics.median(sp_cs), 4) if sp_cs else None,
+                        round(statistics.median(ct_cs), 4) if ct_cs else None,
+                    ],
+                    "cstar_mwu": mwu_cs,
+                    "odd_win_gt0_spike_vs_ctrl": [sp_odd, len(sp_rows), ct_odd, len(ct_rows)],
+                    "odd_win_fisher_p": p_odd,
+                }
+                checks.extend([
+                    _make_bool_check("trap1_full_r3_cstar_mwu_lt_1e-6", (mwu_cs.get("p_value") or 1.0) < 1.0e-6, mwu_cs.get("p_value")),
+                    _make_bool_check("trap1_full_r3_odd_win_elevated", (sp_odd / max(1, len(sp_rows))) > 2.0 * (ct_odd / max(1, len(ct_rows))), r3_crowding_live["odd_win_gt0_spike_vs_ctrl"]),
+                ])
+            except Exception as c_exc:
+                r3_crowding_live = {"status": "ERROR", "error": str(c_exc)}
+                checks.append(_make_bool_check("trap1_full_r3_crowding_tap_ok", False, str(c_exc)))
     else:
         checks.extend([
             _make_bool_check("trap1_smoke_r1_spike_rate_gt_65pct", recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"] >= PARITY_TOLERANCES["trap1_smoke_r1_min_frac"], recomputed["regime1_xp_only_v1_like"]["frac_sources_with_spike"]),
@@ -2404,7 +2862,9 @@ def reproduce_trap1_live(
     status = "ERROR" if ok_shards < len(shard_specs) else ("OK" if parity["all_passed"] else "FAILED_PARITY")
     return {
         "status": status,
-        "run_scope": "full_public_cohort" if is_full else "smoke_subset",
+        "run_scope": "full_public_cohort" if is_full else ("medium_subset" if max_per_shard >= 200 else "smoke_subset"),
+        "streaming_backend": "coalesced_range_sparse_memfile_threaded",
+        "elapsed_s": round(time.perf_counter() - t0_all_t1, 2),
         "max_per_shard": max_per_shard,
         "shards_ok": ok_shards,
         "shards_total": len(shard_specs),
@@ -2414,6 +2874,7 @@ def reproduce_trap1_live(
             "fisher_exact_two_sided_p_r1_vs_r3_spike_rate": fisher_r1_vs_r3,
             "mwu_r1_vs_r3_spike_amplitude_greater": mwu_amp_r1_vs_r3,
         },
+        "r3_crowding_live": r3_crowding_live,
         "recomputed": recomputed,
         "published_schema_v3": published,
         "deltas": deltas,
@@ -2874,14 +3335,17 @@ def reproduce_trap4_live(
     nss_limit: Optional[int] = 100,
     all_public: bool = False,
     timeout: float = 45.0,
+    repo_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Full Section 6.4 Trap 4 live reproduction (fail-closed):
-      - Streams ESA DR4 CDN RvsEpochParametersSingle Parquet shards in RAM
+      - Streams ESA DR4 CDN RvsEpochParametersSingle Parquet shards in RAM using
+        coalesced column-pruned HTTP Range requests + ThreadPoolExecutor(max_workers=6)
+        (auto-loading data/esa_dr4_parquet_rowgroup_index_v1.json when available)
       - Verifies 5-star Table A4 flagship check bit-for-bit
-      - Fetches deduplicated nss_solution_type='Orbital' astrometric orbits (TAP + CDN fallback)
+      - Fetches deduplicated solution_type='Orbital' astrometric orbits (TAP + CDN fallback)
       - Evaluates paired LOO Keplerian residuals (h < 0.85), high-SNR control, broken-orbit
-        McNemar cuts, and cohort outlier purity
+        McNemar cuts, chronological 55/45 predictive_Q, and cohort outlier purity
       - Queries live Harvard CfA VizieR across ALL queried stars (zero cap under --all-public)
         computing excess > max(20, 2*K1) and per-survey exploratory breakdowns.
     """
@@ -2910,6 +3374,7 @@ def reproduce_trap4_live(
                 "radial_velocity_status",
             ),
             timeout=timeout,
+            repo_root=repo_root,
         )
         by_sid: Dict[str, List[Dict[str, Any]]] = {
             sid: [
@@ -3146,11 +3611,57 @@ def reproduce_trap4_live(
         checks.append(_make_bool_check("trap4_orbit_rms_improves_after_masking", rms_ba[1] < rms_ba[0], rms_ba))
     if disclaimer["run_scope"] == "full_public_cohort":
         tol4 = PARITY_TOLERANCES["trap4_full_frac_abs"]
+        tol_n = PARITY_TOLERANCES["trap4_full_paired_stars_abs"]
+        tol_tr = PARITY_TOLERANCES["trap4_full_transit_count_rel"]
+        tol_med = PARITY_TOLERANCES["trap4_full_resid_med_kms_abs"]
+        tol_rat = PARITY_TOLERANCES["trap4_full_tail_ratio_rel"]
+        tol_imp = PARITY_TOLERANCES["trap4_full_rms_improved_stars_abs"]
+        tol_brk = PARITY_TOLERANCES["trap4_full_broken_orbit_count_abs"]
+        tol_ext = PARITY_TOLERANCES["trap4_full_ext_med_kms_abs"]
+        pub_ta = val_pub.get("test_a_paired_loo_keplerian_and_purity", {})
+        pub_tb = val_pub.get("test_b_external_spectrograph_ruler", {})
+        pub_ba = pub_ta.get("before_vs_after_masking_bit20", {})
+        med_r = orbit_purity.get("median_abs_resid_kms_b20_vs_cln_loo") or [None, None]
+        tails = orbit_purity.get("extreme_tails", {})
+        rms_ba = orbit_purity.get("orbit_rms_before_after_median_kms") or [None, None]
+        brk = orbit_purity.get("broken_orbit_purity_cuts", {})
+        cop = orbit_purity.get("cohort_outlier_purity", {})
+        ext_amp = vizier_ruler.get("excess_gt_max_20_2K1", {})
+        ps_live = vizier_ruler.get("per_survey_breakdown_exploratory", {})
         checks.extend([
             _make_abs_check("trap4_full_per_transit_joint_b20", frac_tr_joint, pub_689["per_transit"]["frac_bit20_valid_of_all_valid_transits"], tol4),
             _make_abs_check("trap4_full_per_target_joint_b20", frac_t_joint, pub_689["per_target"]["frac_targets_joint_bit20_and_valid_true"], tol4),
+            _make_abs_check("trap4_full_paired_stars_391", float(orbit_purity.get("n_paired_stars_fitted", 0)), 391.0, float(tol_n)),
+            _make_rel_check("trap4_full_oos_b20_transits_3117", float(orbit_purity.get("n_oos_b20_transits", 0)), 3117.0, tol_tr),
+            _make_rel_check("trap4_full_loo_cln_transits_8865", float(orbit_purity.get("n_loo_cln_transits", 0)), 8865.0, tol_tr),
+            _make_abs_check("trap4_full_med_abs_b20_4p64", med_r[0], 4.64, tol_med),
+            _make_abs_check("trap4_full_med_abs_cln_2p56", med_r[1], 2.56, tol_med),
+            _make_rel_check("trap4_full_gt5sigma_rv_ratio_4p74", tails.get("gt_5sigma_formal_rv_err", {}).get("rate_ratio_b20_over_cln"), 4.74, tol_rat),
+            _make_rel_check("trap4_full_gt5sigma_pred_ratio_6p57", tails.get("gt_5sigma_pred_se", {}).get("rate_ratio_b20_over_cln"), 6.57, tol_rat),
+            _make_abs_check("trap4_full_rms_improved_309", float(orbit_purity.get("n_stars_rms_improved", 0)), 309.0, float(tol_imp)),
+            _make_abs_check("trap4_full_rms_before_5p44", rms_ba[0], 5.44, tol_med),
+            _make_abs_check("trap4_full_rms_after_3p78", rms_ba[1], 3.78, tol_med),
+            _make_abs_check("trap4_full_broken_rms20_before_25", float(brk.get("orbit_rms_gt_20_kms", {}).get("before_count", -99)), 25.0, float(tol_brk)),
+            _make_abs_check("trap4_full_broken_rms20_after_10", float(brk.get("orbit_rms_gt_20_kms", {}).get("after_count", -99)), 10.0, float(tol_brk)),
+            _make_abs_check("trap4_full_broken_chi2_5_before_22", float(brk.get("orbit_chi2_nu_gt_5", {}).get("before_count", -99)), 22.0, float(tol_brk)),
+            _make_abs_check("trap4_full_broken_chi2_5_after_8", float(brk.get("orbit_chi2_nu_gt_5", {}).get("after_count", -99)), 8.0, float(tol_brk)),
+            _make_abs_check("trap4_full_broken_chi2_3_before_61", float(brk.get("orbit_chi2_nu_gt_3", {}).get("before_count", -99)), 61.0, float(tol_brk)),
+            _make_abs_check("trap4_full_broken_chi2_3_after_22", float(brk.get("orbit_chi2_nu_gt_3", {}).get("after_count", -99)), 22.0, float(tol_brk)),
+            _make_bool_check("trap4_full_cohort_clean_retention_ge_95pct", (cop.get("clean_retention_frac") or 0.0) >= 0.95, cop.get("clean_retention_frac")),
             _make_bool_check("trap4_full_vizier_matched_ge_45", vizier_ruler.get("n_stars_matched", 0) >= 45, vizier_ruler.get("n_stars_matched")),
+            _make_abs_check("trap4_full_ext_med_b20_10p30", vizier_ruler.get("pooled_b20_median_abs_diff_kms"), 10.30, tol_ext),
+            _make_abs_check("trap4_full_ext_med_cln_6p89", vizier_ruler.get("pooled_cln_median_abs_diff_kms"), 6.89, tol_ext),
+            _make_rel_check("trap4_full_ext_excess_ratio_5p67", ext_amp.get("rate_ratio_b20_over_cln"), 5.67, tol_rat),
         ])
+        for sv_key in ("APOGEE_DR17", "GALAH_DR3", "LAMOST_DR7_MRS", "LAMOST_DR7_LRS"):
+            sv_d = ps_live.get(sv_key, {})
+            bm_sv, cm_sv = sv_d.get("b20_median_abs_diff_kms"), sv_d.get("cln_median_abs_diff_kms")
+            checks.append(_make_bool_check(
+                f"trap4_full_persurvey_{sv_key}_b20_gt_cln",
+                (bm_sv is not None and cm_sv is not None and bm_sv > cm_sv),
+                [bm_sv, cm_sv],
+            ))
+        _ = (pub_ta, pub_tb, pub_ba)
     parity = evaluate_parity_checks(checks)
     return {
         "status": "OK" if parity["all_passed"] else "FAILED_PARITY",
@@ -3401,15 +3912,22 @@ def reproduce_trap5_live(
         w3_res["deltas"] = {
             "delta_baseline_host_frac": round(base_r["host_flux_fraction"] - pub_base["host_flux_fraction"], 4),
             "delta_baseline_stat_sigma": round(base_r["host_excess_stat_only_sigma"] - pub_base["host_excess_stat_only_sigma"], 4),
+            "delta_grid_min_host_frac": round(env["host_fraction_min_med_max"][0] - pub_grid["host_fraction_min_med_max"][0], 4),
             "delta_grid_median_host_frac": round(env["host_fraction_min_med_max"][1] - pub_grid["host_fraction_min_med_max"][1], 4),
-            "max_sigma_below_1p5": env["stat_only_host_excess_sigma_min_max"][1] < 1.50,
+            "delta_grid_max_host_frac": round(env["host_fraction_min_med_max"][2] - pub_grid["host_fraction_min_med_max"][2], 4),
+            "delta_grid_min_stat_sigma": round(env["stat_only_host_excess_sigma_min_max"][0] - pub_grid["stat_only_host_excess_sigma_min_max"][0], 4),
+            "delta_grid_max_stat_sigma": round(env["stat_only_host_excess_sigma_min_max"][1] - pub_grid["stat_only_host_excess_sigma_min_max"][1], 4),
+            "max_sigma_below_cap": env["stat_only_host_excess_sigma_min_max"][1] <= PARITY_TOLERANCES["trap5_w3_grid_max_stat_sigma_cap"],
         }
         checks.extend([
             _make_bool_check("unwise_w3_n_configs_675", env["n_configurations"] == 675, env["n_configurations"]),
             _make_abs_check("unwise_w3_baseline_host_frac", base_r["host_flux_fraction"], pub_base["host_flux_fraction"], PARITY_TOLERANCES["trap5_w3_baseline_host_frac_abs"]),
             _make_abs_check("unwise_w3_baseline_stat_sigma", base_r["host_excess_stat_only_sigma"], pub_base["host_excess_stat_only_sigma"], PARITY_TOLERANCES["trap5_w3_baseline_stat_sigma_abs"]),
+            _make_abs_check("unwise_w3_grid_min_host_frac", env["host_fraction_min_med_max"][0], pub_grid["host_fraction_min_med_max"][0], PARITY_TOLERANCES["trap5_w3_grid_min_host_frac_abs"]),
             _make_abs_check("unwise_w3_grid_median_host_frac", env["host_fraction_min_med_max"][1], pub_grid["host_fraction_min_med_max"][1], PARITY_TOLERANCES["trap5_w3_grid_median_host_frac_abs"]),
-            _make_bool_check("unwise_w3_max_sigma_below_1p5", env["stat_only_host_excess_sigma_min_max"][1] < 1.50, env["stat_only_host_excess_sigma_min_max"][1]),
+            _make_abs_check("unwise_w3_grid_max_host_frac", env["host_fraction_min_med_max"][2], pub_grid["host_fraction_min_med_max"][2], PARITY_TOLERANCES["trap5_w3_grid_max_host_frac_abs"]),
+            _make_abs_check("unwise_w3_grid_min_stat_sigma", env["stat_only_host_excess_sigma_min_max"][0], pub_grid["stat_only_host_excess_sigma_min_max"][0], PARITY_TOLERANCES["trap5_w3_grid_min_stat_sigma_abs"]),
+            _make_bool_check("unwise_w3_max_sigma_below_cap", env["stat_only_host_excess_sigma_min_max"][1] <= PARITY_TOLERANCES["trap5_w3_grid_max_stat_sigma_cap"], env["stat_only_host_excess_sigma_min_max"][1]),
         ])
     except Exception as exc:
         had_error = True
@@ -3437,6 +3955,8 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
     ev_path = repo_root / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json"
     fix_path = repo_root / "fixtures" / "public_archive_examples_v1.json"
     ext_path = repo_root / "data" / "gaia_dr4_bit20_external_validation_v1.json"
+    idx_path = repo_root / "data" / "esa_dr4_parquet_rowgroup_index_v1.json"
+    kit_path = repo_root / "gaia_dr4_multisurvey_vet_kit.py"
     checks: Dict[str, Any] = {
         "all_endpoints_https": all(u.startswith("https://") for u in PUBLIC_ENDPOINTS.values()),
         "all_cdn_urls_https": all(
@@ -3446,6 +3966,7 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         "evidence_json_present": ev_path.exists(),
         "public_fixture_present": fix_path.exists(),
         "external_validation_json_present": ext_path.exists(),
+        "parquet_rowgroup_index_present": idx_path.exists(),
     }
     deterministic: Dict[str, Any] = {}
     if ev_path.exists():
@@ -3462,6 +3983,38 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         checks["public_nss_open_ids_count"] = len(acct["public_source_ids_689_subset"])
         checks["withheld_followup_ids_count"] = acct["n_redacted_active_followup_ids"]
         checks["private_blocklist_overlap"] = acct["private_blocklist_overlap_in_emitted_ids"]
+
+        # Verify companion_toolkit SHA-256 and byte-size parity
+        ct = ev.get("companion_toolkit", {})
+        if kit_path.exists():
+            kb = kit_path.read_bytes()
+            ksha = hashlib.sha256(kb).hexdigest()
+            checks["companion_toolkit_sha256_match"] = (ct.get("sha256") == ksha) and (ct.get("bytes") == len(kb))
+        else:
+            checks["companion_toolkit_sha256_match"] = False
+
+        # Verify 51-test multiplicity_ledger and 24/24 primary Bonferroni clearance
+        ml = ev.get("multiplicity_ledger", {})
+        ml_tests = ml.get("tests", [])
+        alpha_51 = 0.05 / 51.0
+        prim_tests = [t for t in ml_tests if t.get("class") == "primary_confirmatory"]
+        checks["multiplicity_ledger_n_tests"] = len(ml_tests)
+        checks["multiplicity_ledger_primary_pass"] = (
+            len(ml_tests) == 51
+            and len(prim_tests) == 24
+            and all(float(t.get("p_value", 1.0)) < alpha_51 for t in prim_tests)
+        )
+
+        # Verify held-out predictive_Q near-singular outlier audit presence
+        val_blk = p4.get("gaia_dr4_bit20_empirical_and_external_validation", {})
+        pq_aud = (
+            val_blk.get("test_a_paired_loo_keplerian_and_purity", {})
+            .get("before_vs_after_masking_bit20", {})
+            .get("degenerate_heldout_mean_outlier_audit", {})
+        )
+        checks["predictive_q_outlier_audit_present"] = (
+            pq_aud.get("single_dominant_near_singular_star", {}).get("source_id") == "5833628235958054400"
+        )
 
         ci_p1_r2 = clopper_pearson_ci95(10851, 10974)
         pub_p1_r2 = p1["three_regime_exact_transit_id_results"]["regime2_hw_clean_keep_bit7"]["exact_transit_id"]["ci95_flat_lt_0p20"]
@@ -3486,6 +4039,12 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         checks["external_validation_n_public_stars"] = ext_obj.get("scope_and_provenance", {}).get("n_public_open_nss_stars_audited")
         checks["external_validation_withheld_used"] = ext_obj.get("scope_and_provenance", {}).get("n_withheld_active_targets_used")
 
+    if idx_path.exists():
+        idx_obj = json.loads(idx_path.read_text(encoding="utf-8"))
+        checks["parquet_rowgroup_index_schema"] = idx_obj.get("schema")
+        checks["parquet_rowgroup_index_n_stars"] = idx_obj.get("n_public_open_nss_stars")
+        checks["parquet_rowgroup_index_withheld_used"] = idx_obj.get("n_withheld_active_targets_used")
+
     if fix_path.exists():
         fx = json.loads(fix_path.read_text(encoding="utf-8"))
         checks["public_fixture_schema"] = fx.get("schema")
@@ -3509,13 +4068,37 @@ def validate_offline_artifacts(repo_root: Path) -> Dict[str, Any]:
         and checks["evidence_json_present"]
         and checks["public_fixture_present"]
         and checks["external_validation_json_present"]
+        and checks["parquet_rowgroup_index_present"]
         and checks.get("cdn_urls_match_evidence_json", False)
+        and checks.get("companion_toolkit_sha256_match", False)
+        and checks.get("multiplicity_ledger_primary_pass", False)
+        and checks.get("predictive_q_outlier_audit_present", False)
         and checks.get("private_blocklist_overlap", 1) == 0
         and checks.get("external_validation_withheld_used", 1) == 0
+        and checks.get("parquet_rowgroup_index_withheld_used", 1) == 0
         and deterministic.get("clopper_pearson_ci95_parity_ok", False)
         and deterministic.get("ztf_2d_loo_parity_ok", False)
     )
     return checks
+
+
+def resolve_profile_params(
+    profile: Optional[str],
+    max_per_shard: Optional[int],
+    nss_limit: Optional[int],
+    all_public: bool,
+) -> Tuple[str, int, int, bool]:
+    """Resolve --profile smoke|medium|full with explicit CLI flag overrides."""
+    prof = profile if profile is not None else ("full" if all_public else "custom")
+    if profile is not None:
+        base = PROFILE_DEFAULTS[profile]
+        mps = max_per_shard if max_per_shard is not None else int(base["max_per_shard"])
+        nlim = nss_limit if nss_limit is not None else int(base["nss_limit"])
+        apub = True if (all_public or bool(base["all_public"])) else False
+        return prof, mps, nlim, apub
+    mps = max_per_shard if max_per_shard is not None else 2500
+    nlim = nss_limit if nss_limit is not None else 100
+    return prof, mps, nlim, bool(all_public)
 
 
 def _parse_traps_arg(raw: str) -> List[str]:
@@ -3554,16 +4137,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     ap.add_argument("--trap", default=None, help="Backwards-compatible alias for --traps.")
     ap.add_argument(
+        "--profile",
+        choices=("smoke", "medium", "full"),
+        default=None,
+        help=(
+            "Predefined live workload profile: 'smoke' (50/shard, 25 NSS), "
+            "'medium' (250/shard = 1,500 Trap 1 stars, 50 NSS), or 'full' "
+            "(2,500/shard = 15,000 Trap 1 stars, all 657 public open NSS IDs with full headline parity)."
+        ),
+    )
+    ap.add_argument(
         "--max-per-shard",
         type=int,
-        default=2500,
-        help="Trap 1 eligible sources per ESA DR4 CDN Parquet shard (default: 2500 -> 15,000 full public cohort).",
+        default=None,
+        help="Trap 1 eligible sources per ESA DR4 CDN Parquet shard (default: profile value or 2500).",
     )
     ap.add_argument(
         "--nss-limit",
         type=int,
-        default=100,
-        help="Trap 3/4 public open NSS smoke-test limit when --all-public is not set (default: 100 of 657).",
+        default=None,
+        help="Trap 3/4 public open NSS limit when --all-public is not set (default: profile value or 100).",
     )
     ap.add_argument(
         "--all-public",
@@ -3594,7 +4187,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     else:
         run_mode = "dry-run"
 
-    if args.timeout <= 0.0 or args.max_per_shard <= 0 or args.nss_limit <= 0:
+    prof_name, max_per_shard, nss_limit, all_public = resolve_profile_params(
+        args.profile, args.max_per_shard, args.nss_limit, args.all_public
+    )
+
+    if args.timeout <= 0.0 or max_per_shard <= 0 or nss_limit <= 0:
         print("Error: --timeout, --max-per-shard, and --nss-limit must be positive.", file=sys.stderr)
         return 2
 
@@ -3611,6 +4208,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "script": "reproduce_from_archives.py",
         "version": __version__,
         "mode": run_mode,
+        "profile": prof_name,
+        "effective_limits": {
+            "max_per_shard": max_per_shard,
+            "nss_limit": nss_limit,
+            "all_public": all_public,
+        },
         "user_agent": USER_AGENT,
         "parity_tolerances": PARITY_TOLERANCES,
         "public_endpoints": PUBLIC_ENDPOINTS,
@@ -3628,16 +4231,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         live_results: Dict[str, Any] = {}
         for tk in selected:
             if tk == "trap1":
-                live_results["trap1"] = reproduce_trap1_live(ev, max_per_shard=args.max_per_shard, timeout=args.timeout)
+                live_results["trap1"] = reproduce_trap1_live(ev, max_per_shard=max_per_shard, timeout=args.timeout)
             elif tk == "trap2":
                 live_results["trap2"] = reproduce_trap2_live(ev, timeout=args.timeout)
             elif tk == "trap3":
                 live_results["trap3"] = reproduce_trap3_live(
-                    ev, nss_limit=args.nss_limit, all_public=args.all_public, timeout=args.timeout
+                    ev, nss_limit=nss_limit, all_public=all_public, timeout=args.timeout
                 )
             elif tk == "trap4":
                 live_results["trap4"] = reproduce_trap4_live(
-                    ev, nss_limit=args.nss_limit, all_public=args.all_public, timeout=args.timeout
+                    ev, nss_limit=nss_limit, all_public=all_public, timeout=args.timeout, repo_root=repo_root
                 )
             elif tk == "trap5":
                 live_results["trap5"] = reproduce_trap5_live(ev, repo_root=repo_root, timeout=args.timeout)

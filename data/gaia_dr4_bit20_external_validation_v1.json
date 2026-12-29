@@ -1,6 +1,6 @@
 {
   "schema": "gaia_dr4_bit20_external_validation.1",
-  "generated_utc": "2026-12-29T11:00:54Z",
+  "generated_utc": "2026-12-29T13:32:00Z",
   "source_paper_doi": "10.83295/un4w-rhm8",
   "source_valency_work_id": "W_kumw329s",
   "scope_and_provenance": {
@@ -611,6 +611,94 @@
           "wilcoxon_stat": 41514.0,
           "p_one_sided_greater": 0.0007216518212243506,
           "p_two_sided": 0.0014433036424487012
+        },
+        "degenerate_heldout_mean_outlier_audit": {
+          "n_stars": 373,
+          "raw_mean_before_after": [
+            0.4995,
+            -1392.2196
+          ],
+          "median_before_after": [
+            0.6537,
+            0.7128
+          ],
+          "trimmed_5pct_mean_before_after": [
+            0.5938,
+            0.6237
+          ],
+          "trimmed_1pct_mean_before_after": [
+            0.5517,
+            0.5241
+          ],
+          "mean_after_excluding_single_near_singular_star": 0.3974,
+          "single_dominant_near_singular_star": {
+            "source_id": "5833628235958054400",
+            "q_before": 0.3312,
+            "q_after": -519445.7296,
+            "n_clean": 8,
+            "n_bit20": 4,
+            "n_train": 4,
+            "n_test": 4,
+            "period_d": 321.621,
+            "eccentricity": 0.1602,
+            "train_wls_cond": 8284.24,
+            "train_orbital_phase_span_frac": 0.0391,
+            "physical_cause": "Removing 4 Bit-20 transits leaves 8 clean transits; the chronological 55/45 split places all 4 training epochs inside a 3.9% orbital phase arc (P=321.62 d), making the 3-parameter WLS training matrix near-singular (cond=8284.24) and exploding held-out extrapolation (Q_after=-519445.73). Excluding this single star shifts after.mean from -1392.22 to +0.3974; robust median (+0.6537 -> +0.7128) and 5% trimmed mean (+0.5938 -> +0.6237) are therefore the primary location summaries."
+          },
+          "additional_tail_stars_q_after_lt_minus5": [
+            {
+              "source_id": "4085827647413138176",
+              "q_before": -9.2697,
+              "q_after": -19.1239,
+              "n_clean": 12,
+              "n_bit20": 5,
+              "n_train": 7,
+              "n_test": 5,
+              "period_d": 1145.425,
+              "eccentricity": 0.392,
+              "train_wls_cond": 31.86,
+              "train_orbital_phase_span_frac": 0.3335
+            },
+            {
+              "source_id": "4145724780301915008",
+              "q_before": 0.0063,
+              "q_after": -17.0097,
+              "n_clean": 10,
+              "n_bit20": 6,
+              "n_train": 6,
+              "n_test": 4,
+              "period_d": 600.514,
+              "eccentricity": 0.3088,
+              "train_wls_cond": 9.96,
+              "train_orbital_phase_span_frac": 0.2169
+            },
+            {
+              "source_id": "3352027399629687552",
+              "q_before": -0.9289,
+              "q_after": -11.2796,
+              "n_clean": 11,
+              "n_bit20": 4,
+              "n_train": 6,
+              "n_test": 5,
+              "period_d": 1515.231,
+              "eccentricity": 0.4726,
+              "train_wls_cond": 36.05,
+              "train_orbital_phase_span_frac": 0.3908
+            },
+            {
+              "source_id": "3357855601530129152",
+              "q_before": -0.2512,
+              "q_after": -7.5811,
+              "n_clean": 10,
+              "n_bit20": 12,
+              "n_train": 6,
+              "n_test": 4,
+              "period_d": 1562.935,
+              "eccentricity": 0.5827,
+              "train_wls_cond": 11.04,
+              "train_orbital_phase_span_frac": 0.6123
+            }
+          ]
         }
       },
       "unphysical_high_fm_spec_purity_cuts": {

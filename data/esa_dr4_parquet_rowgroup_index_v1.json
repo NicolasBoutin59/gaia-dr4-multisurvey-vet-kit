@@ -1,0 +1,4008 @@
+{
+  "schema": "esa_dr4_parquet_rowgroup_index.1",
+  "generated_utc": "2026-12-29T13:32:00Z",
+  "source_paper_doi": "10.83295/un4w-rhm8",
+  "table_name": "RvsEpochParametersSingle",
+  "primary_host": "https://cdn.gea.esac.esa.int",
+  "fallback_host": "https://gaia-dr4.eu-1.cdn77-storage.com",
+  "n_public_open_nss_stars": 657,
+  "n_withheld_active_targets_used": 0,
+  "n_regions": 467,
+  "n_parquet_files": 600,
+  "note": "Public 657-star ESA Gaia DR4 RvsEpochParametersSingle HEALPix region and file-size manifest enabling direct zero-HEAD coalesced HTTP Range Parquet streaming (strictly zero withheld follow-up targets).",
+  "region_files": {
+    "0031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0031/sector_001/RvsEpochParametersSingle_0031_001_001.parquet",
+        "file_size_bytes": 153776782
+      }
+    ],
+    "0103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0103/sector_001/RvsEpochParametersSingle_0103_001_001.parquet",
+        "file_size_bytes": 264970189
+      }
+    ],
+    "0110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0110/sector_001/RvsEpochParametersSingle_0110_001_001.parquet",
+        "file_size_bytes": 283372801
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0110/sector_001/RvsEpochParametersSingle_0110_001_002.parquet",
+        "file_size_bytes": 205234798
+      }
+    ],
+    "0113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0113/sector_001/RvsEpochParametersSingle_0113_001_001.parquet",
+        "file_size_bytes": 282166541
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0113/sector_001/RvsEpochParametersSingle_0113_001_002.parquet",
+        "file_size_bytes": 197797832
+      }
+    ],
+    "0121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0121/sector_001/RvsEpochParametersSingle_0121_001_001.parquet",
+        "file_size_bytes": 281323625
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0121/sector_001/RvsEpochParametersSingle_0121_001_002.parquet",
+        "file_size_bytes": 123684941
+      }
+    ],
+    "0122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0122/sector_001/RvsEpochParametersSingle_0122_001_001.parquet",
+        "file_size_bytes": 283574901
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0122/sector_001/RvsEpochParametersSingle_0122_001_002.parquet",
+        "file_size_bytes": 113534448
+      }
+    ],
+    "0130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0130/sector_001/RvsEpochParametersSingle_0130_001_001.parquet",
+        "file_size_bytes": 282726159
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0130/sector_001/RvsEpochParametersSingle_0130_001_002.parquet",
+        "file_size_bytes": 225226371
+      }
+    ],
+    "0131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0131/sector_001/RvsEpochParametersSingle_0131_001_001.parquet",
+        "file_size_bytes": 282374528
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0131/sector_001/RvsEpochParametersSingle_0131_001_002.parquet",
+        "file_size_bytes": 141056735
+      }
+    ],
+    "0132": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0132/sector_001/RvsEpochParametersSingle_0132_001_001.parquet",
+        "file_size_bytes": 281617872
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0132/sector_001/RvsEpochParametersSingle_0132_001_002.parquet",
+        "file_size_bytes": 254104237
+      }
+    ],
+    "0211": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0211/sector_001/RvsEpochParametersSingle_0211_001_001.parquet",
+        "file_size_bytes": 289328548
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0211/sector_001/RvsEpochParametersSingle_0211_001_002.parquet",
+        "file_size_bytes": 70815425
+      }
+    ],
+    "0213": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0213/sector_001/RvsEpochParametersSingle_0213_001_001.parquet",
+        "file_size_bytes": 286661064
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0213/sector_001/RvsEpochParametersSingle_0213_001_002.parquet",
+        "file_size_bytes": 262246842
+      }
+    ],
+    "0222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0222/sector_001/RvsEpochParametersSingle_0222_001_001.parquet",
+        "file_size_bytes": 291505058
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0222/sector_001/RvsEpochParametersSingle_0222_001_002.parquet",
+        "file_size_bytes": 25614900
+      }
+    ],
+    "02312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02312/sector_001/RvsEpochParametersSingle_02312_001_001.parquet",
+        "file_size_bytes": 244777483
+      }
+    ],
+    "02320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02320/sector_001/RvsEpochParametersSingle_02320_001_001.parquet",
+        "file_size_bytes": 215739897
+      }
+    ],
+    "02331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02331/sector_001/RvsEpochParametersSingle_02331_001_001.parquet",
+        "file_size_bytes": 280296305
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02331/sector_001/RvsEpochParametersSingle_02331_001_002.parquet",
+        "file_size_bytes": 44932853
+      }
+    ],
+    "02333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02333/sector_001/RvsEpochParametersSingle_02333_001_001.parquet",
+        "file_size_bytes": 277386810
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=02333/sector_001/RvsEpochParametersSingle_02333_001_002.parquet",
+        "file_size_bytes": 31630627
+      }
+    ],
+    "0300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0300/sector_001/RvsEpochParametersSingle_0300_001_001.parquet",
+        "file_size_bytes": 281869810
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0300/sector_001/RvsEpochParametersSingle_0300_001_002.parquet",
+        "file_size_bytes": 281242446
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0300/sector_001/RvsEpochParametersSingle_0300_001_003.parquet",
+        "file_size_bytes": 44968499
+      }
+    ],
+    "03032": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03032/sector_001/RvsEpochParametersSingle_03032_001_001.parquet",
+        "file_size_bytes": 278927664
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03032/sector_001/RvsEpochParametersSingle_03032_001_002.parquet",
+        "file_size_bytes": 24555053
+      }
+    ],
+    "0312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0312/sector_001/RvsEpochParametersSingle_0312_001_001.parquet",
+        "file_size_bytes": 281812975
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0312/sector_001/RvsEpochParametersSingle_0312_001_002.parquet",
+        "file_size_bytes": 284619013
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0312/sector_001/RvsEpochParametersSingle_0312_001_003.parquet",
+        "file_size_bytes": 246724975
+      }
+    ],
+    "03201": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03201/sector_001/RvsEpochParametersSingle_03201_001_001.parquet",
+        "file_size_bytes": 280378451
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03201/sector_001/RvsEpochParametersSingle_03201_001_002.parquet",
+        "file_size_bytes": 97084138
+      }
+    ],
+    "03202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03202/sector_001/RvsEpochParametersSingle_03202_001_001.parquet",
+        "file_size_bytes": 279148726
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03202/sector_001/RvsEpochParametersSingle_03202_001_002.parquet",
+        "file_size_bytes": 133367765
+      }
+    ],
+    "03210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03210/sector_001/RvsEpochParametersSingle_03210_001_001.parquet",
+        "file_size_bytes": 278825122
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03210/sector_001/RvsEpochParametersSingle_03210_001_002.parquet",
+        "file_size_bytes": 84208395
+      }
+    ],
+    "03212": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03212/sector_001/RvsEpochParametersSingle_03212_001_001.parquet",
+        "file_size_bytes": 232688549
+      }
+    ],
+    "03220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03220/sector_001/RvsEpochParametersSingle_03220_001_001.parquet",
+        "file_size_bytes": 277883180
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=03220/sector_001/RvsEpochParametersSingle_03220_001_002.parquet",
+        "file_size_bytes": 10537279
+      }
+    ],
+    "0323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0323/sector_001/RvsEpochParametersSingle_0323_001_001.parquet",
+        "file_size_bytes": 283940969
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0323/sector_001/RvsEpochParametersSingle_0323_001_002.parquet",
+        "file_size_bytes": 285148132
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0323/sector_001/RvsEpochParametersSingle_0323_001_003.parquet",
+        "file_size_bytes": 41601131
+      }
+    ],
+    "0332": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0332/sector_001/RvsEpochParametersSingle_0332_001_001.parquet",
+        "file_size_bytes": 287940918
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=0332/sector_001/RvsEpochParametersSingle_0332_001_002.parquet",
+        "file_size_bytes": 71611488
+      }
+    ],
+    "100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=100/sector_001/RvsEpochParametersSingle_100_001_001.parquet",
+        "file_size_bytes": 301800193
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=100/sector_001/RvsEpochParametersSingle_100_001_002.parquet",
+        "file_size_bytes": 116675681
+      }
+    ],
+    "1020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=1020/sector_001/RvsEpochParametersSingle_1020_001_001.parquet",
+        "file_size_bytes": 143276518
+      }
+    ],
+    "1202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=1202/sector_001/RvsEpochParametersSingle_1202_001_001.parquet",
+        "file_size_bytes": 254715909
+      }
+    ],
+    "1222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=1222/sector_001/RvsEpochParametersSingle_1222_001_001.parquet",
+        "file_size_bytes": 283162773
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=1222/sector_001/RvsEpochParametersSingle_1222_001_002.parquet",
+        "file_size_bytes": 60585990
+      }
+    ],
+    "2210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=2210/sector_001/RvsEpochParametersSingle_2210_001_001.parquet",
+        "file_size_bytes": 116757668
+      }
+    ],
+    "3002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3002/sector_001/RvsEpochParametersSingle_3002_001_001.parquet",
+        "file_size_bytes": 282557543
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3002/sector_001/RvsEpochParametersSingle_3002_001_002.parquet",
+        "file_size_bytes": 145703069
+      }
+    ],
+    "3012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3012/sector_001/RvsEpochParametersSingle_3012_001_001.parquet",
+        "file_size_bytes": 285972983
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3012/sector_001/RvsEpochParametersSingle_3012_001_002.parquet",
+        "file_size_bytes": 89812967
+      }
+    ],
+    "30202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30202/sector_001/RvsEpochParametersSingle_30202_001_001.parquet",
+        "file_size_bytes": 271932740
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30202/sector_001/RvsEpochParametersSingle_30202_001_002.parquet",
+        "file_size_bytes": 87661623
+      }
+    ],
+    "30203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30203/sector_001/RvsEpochParametersSingle_30203_001_001.parquet",
+        "file_size_bytes": 255965611
+      }
+    ],
+    "30212": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30212/sector_001/RvsEpochParametersSingle_30212_001_001.parquet",
+        "file_size_bytes": 271114347
+      }
+    ],
+    "302203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302203/sector_001/RvsEpochParametersSingle_302203_001_001.parquet",
+        "file_size_bytes": 120716044
+      }
+    ],
+    "302220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302220/sector_001/RvsEpochParametersSingle_302220_001_001.parquet",
+        "file_size_bytes": 216236605
+      }
+    ],
+    "302221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302221/sector_001/RvsEpochParametersSingle_302221_001_001.parquet",
+        "file_size_bytes": 170481416
+      }
+    ],
+    "302222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302222/sector_001/RvsEpochParametersSingle_302222_001_001.parquet",
+        "file_size_bytes": 171268727
+      }
+    ],
+    "302223": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302223/sector_001/RvsEpochParametersSingle_302223_001_001.parquet",
+        "file_size_bytes": 156552055
+      }
+    ],
+    "302230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302230/sector_001/RvsEpochParametersSingle_302230_001_001.parquet",
+        "file_size_bytes": 177658922
+      }
+    ],
+    "302231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=302231/sector_001/RvsEpochParametersSingle_302231_001_001.parquet",
+        "file_size_bytes": 165931735
+      }
+    ],
+    "30230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30230/sector_001/RvsEpochParametersSingle_30230_001_001.parquet",
+        "file_size_bytes": 272964621
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30230/sector_001/RvsEpochParametersSingle_30230_001_002.parquet",
+        "file_size_bytes": 151817430
+      }
+    ],
+    "30323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30323/sector_001/RvsEpochParametersSingle_30323_001_001.parquet",
+        "file_size_bytes": 277227028
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30323/sector_001/RvsEpochParametersSingle_30323_001_002.parquet",
+        "file_size_bytes": 153303819
+      }
+    ],
+    "30331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30331/sector_001/RvsEpochParametersSingle_30331_001_001.parquet",
+        "file_size_bytes": 277339179
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30331/sector_001/RvsEpochParametersSingle_30331_001_002.parquet",
+        "file_size_bytes": 99930556
+      }
+    ],
+    "30333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30333/sector_001/RvsEpochParametersSingle_30333_001_001.parquet",
+        "file_size_bytes": 277779118
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=30333/sector_001/RvsEpochParametersSingle_30333_001_002.parquet",
+        "file_size_bytes": 104991315
+      }
+    ],
+    "3103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3103/sector_001/RvsEpochParametersSingle_3103_001_001.parquet",
+        "file_size_bytes": 285887738
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3103/sector_001/RvsEpochParametersSingle_3103_001_002.parquet",
+        "file_size_bytes": 283866156
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3103/sector_001/RvsEpochParametersSingle_3103_001_003.parquet",
+        "file_size_bytes": 43531397
+      }
+    ],
+    "3120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3120/sector_001/RvsEpochParametersSingle_3120_001_001.parquet",
+        "file_size_bytes": 280358392
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3120/sector_001/RvsEpochParametersSingle_3120_001_002.parquet",
+        "file_size_bytes": 280829277
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3120/sector_001/RvsEpochParametersSingle_3120_001_003.parquet",
+        "file_size_bytes": 280080271
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3120/sector_001/RvsEpochParametersSingle_3120_001_004.parquet",
+        "file_size_bytes": 173757800
+      }
+    ],
+    "31220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31220/sector_001/RvsEpochParametersSingle_31220_001_001.parquet",
+        "file_size_bytes": 277887840
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31220/sector_001/RvsEpochParametersSingle_31220_001_002.parquet",
+        "file_size_bytes": 51792361
+      }
+    ],
+    "31222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31222/sector_001/RvsEpochParametersSingle_31222_001_001.parquet",
+        "file_size_bytes": 278582612
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31222/sector_001/RvsEpochParametersSingle_31222_001_002.parquet",
+        "file_size_bytes": 71520462
+      }
+    ],
+    "31223": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31223/sector_001/RvsEpochParametersSingle_31223_001_001.parquet",
+        "file_size_bytes": 276902964
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31223/sector_001/RvsEpochParametersSingle_31223_001_002.parquet",
+        "file_size_bytes": 122553087
+      }
+    ],
+    "31321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31321/sector_001/RvsEpochParametersSingle_31321_001_001.parquet",
+        "file_size_bytes": 279997487
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31321/sector_001/RvsEpochParametersSingle_31321_001_002.parquet",
+        "file_size_bytes": 64338648
+      }
+    ],
+    "31322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31322/sector_001/RvsEpochParametersSingle_31322_001_001.parquet",
+        "file_size_bytes": 278207481
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31322/sector_001/RvsEpochParametersSingle_31322_001_002.parquet",
+        "file_size_bytes": 178721926
+      }
+    ],
+    "31323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31323/sector_001/RvsEpochParametersSingle_31323_001_001.parquet",
+        "file_size_bytes": 279627857
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31323/sector_001/RvsEpochParametersSingle_31323_001_002.parquet",
+        "file_size_bytes": 60919504
+      }
+    ],
+    "31330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31330/sector_001/RvsEpochParametersSingle_31330_001_001.parquet",
+        "file_size_bytes": 275027397
+      }
+    ],
+    "31331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31331/sector_001/RvsEpochParametersSingle_31331_001_001.parquet",
+        "file_size_bytes": 258598224
+      }
+    ],
+    "31332": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31332/sector_001/RvsEpochParametersSingle_31332_001_001.parquet",
+        "file_size_bytes": 238832809
+      }
+    ],
+    "31333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=31333/sector_001/RvsEpochParametersSingle_31333_001_001.parquet",
+        "file_size_bytes": 228585782
+      }
+    ],
+    "320033": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320033/sector_001/RvsEpochParametersSingle_320033_001_001.parquet",
+        "file_size_bytes": 164656533
+      }
+    ],
+    "320102": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320102/sector_001/RvsEpochParametersSingle_320102_001_001.parquet",
+        "file_size_bytes": 196667820
+      }
+    ],
+    "320103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320103/sector_001/RvsEpochParametersSingle_320103_001_001.parquet",
+        "file_size_bytes": 196627690
+      }
+    ],
+    "320112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320112/sector_001/RvsEpochParametersSingle_320112_001_001.parquet",
+        "file_size_bytes": 180372748
+      }
+    ],
+    "320113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320113/sector_001/RvsEpochParametersSingle_320113_001_001.parquet",
+        "file_size_bytes": 150385473
+      }
+    ],
+    "320120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320120/sector_001/RvsEpochParametersSingle_320120_001_001.parquet",
+        "file_size_bytes": 198663047
+      }
+    ],
+    "320121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320121/sector_001/RvsEpochParametersSingle_320121_001_001.parquet",
+        "file_size_bytes": 183783670
+      }
+    ],
+    "320123": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320123/sector_001/RvsEpochParametersSingle_320123_001_001.parquet",
+        "file_size_bytes": 170925668
+      }
+    ],
+    "320132": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320132/sector_001/RvsEpochParametersSingle_320132_001_001.parquet",
+        "file_size_bytes": 159357931
+      }
+    ],
+    "320133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=320133/sector_001/RvsEpochParametersSingle_320133_001_001.parquet",
+        "file_size_bytes": 142261312
+      }
+    ],
+    "32021": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32021/sector_001/RvsEpochParametersSingle_32021_001_001.parquet",
+        "file_size_bytes": 273852510
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32021/sector_001/RvsEpochParametersSingle_32021_001_002.parquet",
+        "file_size_bytes": 147705514
+      }
+    ],
+    "32100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32100/sector_001/RvsEpochParametersSingle_32100_001_001.parquet",
+        "file_size_bytes": 276450412
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32100/sector_001/RvsEpochParametersSingle_32100_001_002.parquet",
+        "file_size_bytes": 147391033
+      }
+    ],
+    "321021": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=321021/sector_001/RvsEpochParametersSingle_321021_001_001.parquet",
+        "file_size_bytes": 138896394
+      }
+    ],
+    "321022": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=321022/sector_001/RvsEpochParametersSingle_321022_001_001.parquet",
+        "file_size_bytes": 130642413
+      }
+    ],
+    "321023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=321023/sector_001/RvsEpochParametersSingle_321023_001_001.parquet",
+        "file_size_bytes": 138806191
+      }
+    ],
+    "32103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32103/sector_001/RvsEpochParametersSingle_32103_001_001.parquet",
+        "file_size_bytes": 277452632
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32103/sector_001/RvsEpochParametersSingle_32103_001_002.parquet",
+        "file_size_bytes": 160515785
+      }
+    ],
+    "32120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32120/sector_001/RvsEpochParametersSingle_32120_001_001.parquet",
+        "file_size_bytes": 275366193
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32120/sector_001/RvsEpochParametersSingle_32120_001_002.parquet",
+        "file_size_bytes": 181027986
+      }
+    ],
+    "32121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32121/sector_001/RvsEpochParametersSingle_32121_001_001.parquet",
+        "file_size_bytes": 276391415
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32121/sector_001/RvsEpochParametersSingle_32121_001_002.parquet",
+        "file_size_bytes": 101017755
+      }
+    ],
+    "32130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32130/sector_001/RvsEpochParametersSingle_32130_001_001.parquet",
+        "file_size_bytes": 251715015
+      }
+    ],
+    "32131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32131/sector_001/RvsEpochParametersSingle_32131_001_001.parquet",
+        "file_size_bytes": 270386364
+      }
+    ],
+    "32133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=32133/sector_001/RvsEpochParametersSingle_32133_001_001.parquet",
+        "file_size_bytes": 207547936
+      }
+    ],
+    "3220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3220/sector_001/RvsEpochParametersSingle_3220_001_001.parquet",
+        "file_size_bytes": 282055441
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3220/sector_001/RvsEpochParametersSingle_3220_001_002.parquet",
+        "file_size_bytes": 284366727
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3220/sector_001/RvsEpochParametersSingle_3220_001_003.parquet",
+        "file_size_bytes": 30248276
+      }
+    ],
+    "3221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3221/sector_001/RvsEpochParametersSingle_3221_001_001.parquet",
+        "file_size_bytes": 280992117
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3221/sector_001/RvsEpochParametersSingle_3221_001_002.parquet",
+        "file_size_bytes": 284191982
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3221/sector_001/RvsEpochParametersSingle_3221_001_003.parquet",
+        "file_size_bytes": 29295181
+      }
+    ],
+    "3223": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3223/sector_001/RvsEpochParametersSingle_3223_001_001.parquet",
+        "file_size_bytes": 282030669
+      }
+    ],
+    "3230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3230/sector_001/RvsEpochParametersSingle_3230_001_001.parquet",
+        "file_size_bytes": 282583644
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3230/sector_001/RvsEpochParametersSingle_3230_001_002.parquet",
+        "file_size_bytes": 245309613
+      }
+    ],
+    "33010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33010/sector_001/RvsEpochParametersSingle_33010_001_001.parquet",
+        "file_size_bytes": 276611562
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33010/sector_001/RvsEpochParametersSingle_33010_001_002.parquet",
+        "file_size_bytes": 84565543
+      }
+    ],
+    "33011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33011/sector_001/RvsEpochParametersSingle_33011_001_001.parquet",
+        "file_size_bytes": 278420310
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33011/sector_001/RvsEpochParametersSingle_33011_001_002.parquet",
+        "file_size_bytes": 66889229
+      }
+    ],
+    "33013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33013/sector_001/RvsEpochParametersSingle_33013_001_001.parquet",
+        "file_size_bytes": 272978246
+      }
+    ],
+    "33023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33023/sector_001/RvsEpochParametersSingle_33023_001_001.parquet",
+        "file_size_bytes": 176413671
+      }
+    ],
+    "33100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33100/sector_001/RvsEpochParametersSingle_33100_001_001.parquet",
+        "file_size_bytes": 276989908
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33100/sector_001/RvsEpochParametersSingle_33100_001_002.parquet",
+        "file_size_bytes": 48384218
+      }
+    ],
+    "33102": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33102/sector_001/RvsEpochParametersSingle_33102_001_001.parquet",
+        "file_size_bytes": 265122298
+      }
+    ],
+    "33103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33103/sector_001/RvsEpochParametersSingle_33103_001_001.parquet",
+        "file_size_bytes": 181181677
+      }
+    ],
+    "33112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=33112/sector_001/RvsEpochParametersSingle_33112_001_001.parquet",
+        "file_size_bytes": 146533915
+      }
+    ],
+    "3313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3313/sector_001/RvsEpochParametersSingle_3313_001_001.parquet",
+        "file_size_bytes": 286639914
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=3313/sector_001/RvsEpochParametersSingle_3313_001_002.parquet",
+        "file_size_bytes": 192667090
+      }
+    ],
+    "5010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5010/sector_001/RvsEpochParametersSingle_5010_001_001.parquet",
+        "file_size_bytes": 284338227
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5010/sector_001/RvsEpochParametersSingle_5010_001_002.parquet",
+        "file_size_bytes": 283011901
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5010/sector_001/RvsEpochParametersSingle_5010_001_003.parquet",
+        "file_size_bytes": 283951188
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5010/sector_001/RvsEpochParametersSingle_5010_001_004.parquet",
+        "file_size_bytes": 148475436
+      }
+    ],
+    "50110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=50110/sector_001/RvsEpochParametersSingle_50110_001_001.parquet",
+        "file_size_bytes": 278596850
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=50110/sector_001/RvsEpochParametersSingle_50110_001_002.parquet",
+        "file_size_bytes": 176783126
+      }
+    ],
+    "50131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=50131/sector_001/RvsEpochParametersSingle_50131_001_001.parquet",
+        "file_size_bytes": 245843191
+      }
+    ],
+    "50132": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=50132/sector_001/RvsEpochParametersSingle_50132_001_001.parquet",
+        "file_size_bytes": 157869541
+      }
+    ],
+    "50133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=50133/sector_001/RvsEpochParametersSingle_50133_001_001.parquet",
+        "file_size_bytes": 207327741
+      }
+    ],
+    "5031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5031/sector_001/RvsEpochParametersSingle_5031_001_001.parquet",
+        "file_size_bytes": 283183684
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5031/sector_001/RvsEpochParametersSingle_5031_001_002.parquet",
+        "file_size_bytes": 222101061
+      }
+    ],
+    "51000": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51000/sector_001/RvsEpochParametersSingle_51000_001_001.parquet",
+        "file_size_bytes": 278701196
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51000/sector_001/RvsEpochParametersSingle_51000_001_002.parquet",
+        "file_size_bytes": 48488445
+      }
+    ],
+    "51002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51002/sector_001/RvsEpochParametersSingle_51002_001_001.parquet",
+        "file_size_bytes": 277473767
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51002/sector_001/RvsEpochParametersSingle_51002_001_002.parquet",
+        "file_size_bytes": 33928055
+      }
+    ],
+    "51003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51003/sector_001/RvsEpochParametersSingle_51003_001_001.parquet",
+        "file_size_bytes": 279134695
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51003/sector_001/RvsEpochParametersSingle_51003_001_002.parquet",
+        "file_size_bytes": 15495751
+      }
+    ],
+    "5101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5101/sector_001/RvsEpochParametersSingle_5101_001_001.parquet",
+        "file_size_bytes": 281942221
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5101/sector_001/RvsEpochParametersSingle_5101_001_002.parquet",
+        "file_size_bytes": 257643500
+      }
+    ],
+    "51022": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51022/sector_001/RvsEpochParametersSingle_51022_001_001.parquet",
+        "file_size_bytes": 183919405
+      }
+    ],
+    "51030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51030/sector_001/RvsEpochParametersSingle_51030_001_001.parquet",
+        "file_size_bytes": 213199190
+      }
+    ],
+    "51031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51031/sector_001/RvsEpochParametersSingle_51031_001_001.parquet",
+        "file_size_bytes": 124800140
+      }
+    ],
+    "51032": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51032/sector_001/RvsEpochParametersSingle_51032_001_001.parquet",
+        "file_size_bytes": 229082217
+      }
+    ],
+    "5113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5113/sector_001/RvsEpochParametersSingle_5113_001_001.parquet",
+        "file_size_bytes": 183685584
+      }
+    ],
+    "51200": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51200/sector_001/RvsEpochParametersSingle_51200_001_001.parquet",
+        "file_size_bytes": 231098097
+      }
+    ],
+    "51201": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51201/sector_001/RvsEpochParametersSingle_51201_001_001.parquet",
+        "file_size_bytes": 211736238
+      }
+    ],
+    "51202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51202/sector_001/RvsEpochParametersSingle_51202_001_001.parquet",
+        "file_size_bytes": 180707649
+      }
+    ],
+    "51203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51203/sector_001/RvsEpochParametersSingle_51203_001_001.parquet",
+        "file_size_bytes": 203183421
+      }
+    ],
+    "51210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51210/sector_001/RvsEpochParametersSingle_51210_001_001.parquet",
+        "file_size_bytes": 212185797
+      }
+    ],
+    "51211": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51211/sector_001/RvsEpochParametersSingle_51211_001_001.parquet",
+        "file_size_bytes": 191219792
+      }
+    ],
+    "51212": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51212/sector_001/RvsEpochParametersSingle_51212_001_001.parquet",
+        "file_size_bytes": 226920239
+      }
+    ],
+    "51213": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51213/sector_001/RvsEpochParametersSingle_51213_001_001.parquet",
+        "file_size_bytes": 175204447
+      }
+    ],
+    "5122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5122/sector_001/RvsEpochParametersSingle_5122_001_001.parquet",
+        "file_size_bytes": 282907628
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5122/sector_001/RvsEpochParametersSingle_5122_001_002.parquet",
+        "file_size_bytes": 266457413
+      }
+    ],
+    "51231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51231/sector_001/RvsEpochParametersSingle_51231_001_001.parquet",
+        "file_size_bytes": 197448553
+      }
+    ],
+    "51232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51232/sector_001/RvsEpochParametersSingle_51232_001_001.parquet",
+        "file_size_bytes": 135487465
+      }
+    ],
+    "51233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=51233/sector_001/RvsEpochParametersSingle_51233_001_001.parquet",
+        "file_size_bytes": 126638054
+      }
+    ],
+    "5130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5130/sector_001/RvsEpochParametersSingle_5130_001_001.parquet",
+        "file_size_bytes": 284188643
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5130/sector_001/RvsEpochParametersSingle_5130_001_002.parquet",
+        "file_size_bytes": 130555372
+      }
+    ],
+    "5132": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5132/sector_001/RvsEpochParametersSingle_5132_001_001.parquet",
+        "file_size_bytes": 280740990
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5132/sector_001/RvsEpochParametersSingle_5132_001_002.parquet",
+        "file_size_bytes": 281744466
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5132/sector_001/RvsEpochParametersSingle_5132_001_003.parquet",
+        "file_size_bytes": 49013457
+      }
+    ],
+    "5133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5133/sector_001/RvsEpochParametersSingle_5133_001_001.parquet",
+        "file_size_bytes": 286617584
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5133/sector_001/RvsEpochParametersSingle_5133_001_002.parquet",
+        "file_size_bytes": 42721507
+      }
+    ],
+    "5210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5210/sector_001/RvsEpochParametersSingle_5210_001_001.parquet",
+        "file_size_bytes": 195692799
+      }
+    ],
+    "5213": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5213/sector_001/RvsEpochParametersSingle_5213_001_001.parquet",
+        "file_size_bytes": 223659571
+      }
+    ],
+    "522": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=522/sector_001/RvsEpochParametersSingle_522_001_001.parquet",
+        "file_size_bytes": 306503703
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=522/sector_001/RvsEpochParametersSingle_522_001_002.parquet",
+        "file_size_bytes": 27647288
+      }
+    ],
+    "5300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5300/sector_001/RvsEpochParametersSingle_5300_001_001.parquet",
+        "file_size_bytes": 285221681
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5300/sector_001/RvsEpochParametersSingle_5300_001_002.parquet",
+        "file_size_bytes": 86610595
+      }
+    ],
+    "53012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=53012/sector_001/RvsEpochParametersSingle_53012_001_001.parquet",
+        "file_size_bytes": 159666754
+      }
+    ],
+    "53013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=53013/sector_001/RvsEpochParametersSingle_53013_001_001.parquet",
+        "file_size_bytes": 164765220
+      }
+    ],
+    "5303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5303/sector_001/RvsEpochParametersSingle_5303_001_001.parquet",
+        "file_size_bytes": 283822984
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5303/sector_001/RvsEpochParametersSingle_5303_001_002.parquet",
+        "file_size_bytes": 144248328
+      }
+    ],
+    "5310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5310/sector_001/RvsEpochParametersSingle_5310_001_001.parquet",
+        "file_size_bytes": 281318251
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5310/sector_001/RvsEpochParametersSingle_5310_001_002.parquet",
+        "file_size_bytes": 197348069
+      }
+    ],
+    "5312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5312/sector_001/RvsEpochParametersSingle_5312_001_001.parquet",
+        "file_size_bytes": 282591508
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5312/sector_001/RvsEpochParametersSingle_5312_001_002.parquet",
+        "file_size_bytes": 221372879
+      }
+    ],
+    "5320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5320/sector_001/RvsEpochParametersSingle_5320_001_001.parquet",
+        "file_size_bytes": 240511667
+      }
+    ],
+    "5321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5321/sector_001/RvsEpochParametersSingle_5321_001_001.parquet",
+        "file_size_bytes": 282513526
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5321/sector_001/RvsEpochParametersSingle_5321_001_002.parquet",
+        "file_size_bytes": 159339053
+      }
+    ],
+    "5323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5323/sector_001/RvsEpochParametersSingle_5323_001_001.parquet",
+        "file_size_bytes": 284762158
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5323/sector_001/RvsEpochParametersSingle_5323_001_002.parquet",
+        "file_size_bytes": 23538883
+      }
+    ],
+    "5330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5330/sector_001/RvsEpochParametersSingle_5330_001_001.parquet",
+        "file_size_bytes": 283974594
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5330/sector_001/RvsEpochParametersSingle_5330_001_002.parquet",
+        "file_size_bytes": 244933444
+      }
+    ],
+    "5331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5331/sector_001/RvsEpochParametersSingle_5331_001_001.parquet",
+        "file_size_bytes": 283511048
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5331/sector_001/RvsEpochParametersSingle_5331_001_002.parquet",
+        "file_size_bytes": 74427705
+      }
+    ],
+    "5333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5333/sector_001/RvsEpochParametersSingle_5333_001_001.parquet",
+        "file_size_bytes": 282131536
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=5333/sector_001/RvsEpochParametersSingle_5333_001_002.parquet",
+        "file_size_bytes": 225468802
+      }
+    ],
+    "603": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=603/sector_001/RvsEpochParametersSingle_603_001_001.parquet",
+        "file_size_bytes": 300707002
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=603/sector_001/RvsEpochParametersSingle_603_001_002.parquet",
+        "file_size_bytes": 9233868
+      }
+    ],
+    "611": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=611/sector_001/RvsEpochParametersSingle_611_001_001.parquet",
+        "file_size_bytes": 297170736
+      }
+    ],
+    "622": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=622/sector_001/RvsEpochParametersSingle_622_001_001.parquet",
+        "file_size_bytes": 303670044
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=622/sector_001/RvsEpochParametersSingle_622_001_002.parquet",
+        "file_size_bytes": 65572269
+      }
+    ],
+    "700000": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700000/sector_001/RvsEpochParametersSingle_700000_001_001.parquet",
+        "file_size_bytes": 96030780
+      }
+    ],
+    "7000020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7000020/sector_001/RvsEpochParametersSingle_7000020_001_001.parquet",
+        "file_size_bytes": 25274197
+      }
+    ],
+    "700010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700010/sector_001/RvsEpochParametersSingle_700010_001_001.parquet",
+        "file_size_bytes": 125774913
+      }
+    ],
+    "700011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700011/sector_001/RvsEpochParametersSingle_700011_001_001.parquet",
+        "file_size_bytes": 76412409
+      }
+    ],
+    "7000133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7000133/sector_001/RvsEpochParametersSingle_7000133_001_001.parquet",
+        "file_size_bytes": 29696166
+      }
+    ],
+    "7000220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7000220/sector_001/RvsEpochParametersSingle_7000220_001_001.parquet",
+        "file_size_bytes": 34622221
+      }
+    ],
+    "7000310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7000310/sector_001/RvsEpochParametersSingle_7000310_001_001.parquet",
+        "file_size_bytes": 34784601
+      }
+    ],
+    "7000320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7000320/sector_001/RvsEpochParametersSingle_7000320_001_001.parquet",
+        "file_size_bytes": 38442421
+      }
+    ],
+    "700100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700100/sector_001/RvsEpochParametersSingle_700100_001_001.parquet",
+        "file_size_bytes": 66308694
+      }
+    ],
+    "700101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700101/sector_001/RvsEpochParametersSingle_700101_001_001.parquet",
+        "file_size_bytes": 65278312
+      }
+    ],
+    "7001023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7001023/sector_001/RvsEpochParametersSingle_7001023_001_001.parquet",
+        "file_size_bytes": 20287734
+      }
+    ],
+    "7001030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7001030/sector_001/RvsEpochParametersSingle_7001030_001_001.parquet",
+        "file_size_bytes": 17250181
+      }
+    ],
+    "7001033": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7001033/sector_001/RvsEpochParametersSingle_7001033_001_001.parquet",
+        "file_size_bytes": 18946470
+      }
+    ],
+    "700110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700110/sector_001/RvsEpochParametersSingle_700110_001_001.parquet",
+        "file_size_bytes": 66286194
+      }
+    ],
+    "700111": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700111/sector_001/RvsEpochParametersSingle_700111_001_001.parquet",
+        "file_size_bytes": 91095621
+      }
+    ],
+    "700112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700112/sector_001/RvsEpochParametersSingle_700112_001_001.parquet",
+        "file_size_bytes": 70545314
+      }
+    ],
+    "7001311": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7001311/sector_001/RvsEpochParametersSingle_7001311_001_001.parquet",
+        "file_size_bytes": 18390999
+      }
+    ],
+    "7001313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7001313/sector_001/RvsEpochParametersSingle_7001313_001_001.parquet",
+        "file_size_bytes": 20443382
+      }
+    ],
+    "7003002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7003002/sector_001/RvsEpochParametersSingle_7003002_001_001.parquet",
+        "file_size_bytes": 50354481
+      }
+    ],
+    "7003013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7003013/sector_001/RvsEpochParametersSingle_7003013_001_001.parquet",
+        "file_size_bytes": 36119729
+      }
+    ],
+    "700303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700303/sector_001/RvsEpochParametersSingle_700303_001_001.parquet",
+        "file_size_bytes": 87817059
+      }
+    ],
+    "7003100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7003100/sector_001/RvsEpochParametersSingle_7003100_001_001.parquet",
+        "file_size_bytes": 34252707
+      }
+    ],
+    "7003112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7003112/sector_001/RvsEpochParametersSingle_7003112_001_001.parquet",
+        "file_size_bytes": 27562965
+      }
+    ],
+    "700313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700313/sector_001/RvsEpochParametersSingle_700313_001_001.parquet",
+        "file_size_bytes": 90250753
+      }
+    ],
+    "700321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700321/sector_001/RvsEpochParametersSingle_700321_001_001.parquet",
+        "file_size_bytes": 79105159
+      }
+    ],
+    "700330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700330/sector_001/RvsEpochParametersSingle_700330_001_001.parquet",
+        "file_size_bytes": 60919394
+      }
+    ],
+    "700331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700331/sector_001/RvsEpochParametersSingle_700331_001_001.parquet",
+        "file_size_bytes": 68429573
+      }
+    ],
+    "700333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=700333/sector_001/RvsEpochParametersSingle_700333_001_001.parquet",
+        "file_size_bytes": 68183867
+      }
+    ],
+    "701003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701003/sector_001/RvsEpochParametersSingle_701003_001_001.parquet",
+        "file_size_bytes": 68083235
+      }
+    ],
+    "701012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701012/sector_001/RvsEpochParametersSingle_701012_001_001.parquet",
+        "file_size_bytes": 49436059
+      }
+    ],
+    "701020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701020/sector_001/RvsEpochParametersSingle_701020_001_001.parquet",
+        "file_size_bytes": 97017890
+      }
+    ],
+    "7010223": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7010223/sector_001/RvsEpochParametersSingle_7010223_001_001.parquet",
+        "file_size_bytes": 20300203
+      }
+    ],
+    "7010233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7010233/sector_001/RvsEpochParametersSingle_7010233_001_001.parquet",
+        "file_size_bytes": 23844357
+      }
+    ],
+    "701030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701030/sector_001/RvsEpochParametersSingle_701030_001_001.parquet",
+        "file_size_bytes": 64404563
+      }
+    ],
+    "701032": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701032/sector_001/RvsEpochParametersSingle_701032_001_001.parquet",
+        "file_size_bytes": 76698397
+      }
+    ],
+    "70110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70110/sector_001/RvsEpochParametersSingle_70110_001_001.parquet",
+        "file_size_bytes": 219509276
+      }
+    ],
+    "701121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701121/sector_001/RvsEpochParametersSingle_701121_001_001.parquet",
+        "file_size_bytes": 67626524
+      }
+    ],
+    "701123": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701123/sector_001/RvsEpochParametersSingle_701123_001_001.parquet",
+        "file_size_bytes": 60563368
+      }
+    ],
+    "70113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70113/sector_001/RvsEpochParametersSingle_70113_001_001.parquet",
+        "file_size_bytes": 271372444
+      }
+    ],
+    "7012002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012002/sector_001/RvsEpochParametersSingle_7012002_001_001.parquet",
+        "file_size_bytes": 30555856
+      }
+    ],
+    "7012010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012010/sector_001/RvsEpochParametersSingle_7012010_001_001.parquet",
+        "file_size_bytes": 25363542
+      }
+    ],
+    "7012011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012011/sector_001/RvsEpochParametersSingle_7012011_001_001.parquet",
+        "file_size_bytes": 30329919
+      }
+    ],
+    "7012023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012023/sector_001/RvsEpochParametersSingle_7012023_001_001.parquet",
+        "file_size_bytes": 24608862
+      }
+    ],
+    "701203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701203/sector_001/RvsEpochParametersSingle_701203_001_001.parquet",
+        "file_size_bytes": 87148952
+      }
+    ],
+    "7012101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012101/sector_001/RvsEpochParametersSingle_7012101_001_001.parquet",
+        "file_size_bytes": 20545974
+      }
+    ],
+    "701211": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701211/sector_001/RvsEpochParametersSingle_701211_001_001.parquet",
+        "file_size_bytes": 87663655
+      }
+    ],
+    "7012122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7012122/sector_001/RvsEpochParametersSingle_7012122_001_001.parquet",
+        "file_size_bytes": 28240558
+      }
+    ],
+    "701220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701220/sector_001/RvsEpochParametersSingle_701220_001_001.parquet",
+        "file_size_bytes": 79574998
+      }
+    ],
+    "701230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701230/sector_001/RvsEpochParametersSingle_701230_001_001.parquet",
+        "file_size_bytes": 120203619
+      }
+    ],
+    "701231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701231/sector_001/RvsEpochParametersSingle_701231_001_001.parquet",
+        "file_size_bytes": 104611391
+      }
+    ],
+    "701232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701232/sector_001/RvsEpochParametersSingle_701232_001_001.parquet",
+        "file_size_bytes": 67856060
+      }
+    ],
+    "701233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701233/sector_001/RvsEpochParametersSingle_701233_001_001.parquet",
+        "file_size_bytes": 96437043
+      }
+    ],
+    "701300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701300/sector_001/RvsEpochParametersSingle_701300_001_001.parquet",
+        "file_size_bytes": 68868798
+      }
+    ],
+    "701302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701302/sector_001/RvsEpochParametersSingle_701302_001_001.parquet",
+        "file_size_bytes": 89720182
+      }
+    ],
+    "701303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701303/sector_001/RvsEpochParametersSingle_701303_001_001.parquet",
+        "file_size_bytes": 70708902
+      }
+    ],
+    "701312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701312/sector_001/RvsEpochParametersSingle_701312_001_001.parquet",
+        "file_size_bytes": 67047854
+      }
+    ],
+    "701313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701313/sector_001/RvsEpochParametersSingle_701313_001_001.parquet",
+        "file_size_bytes": 66083794
+      }
+    ],
+    "701320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701320/sector_001/RvsEpochParametersSingle_701320_001_001.parquet",
+        "file_size_bytes": 98397890
+      }
+    ],
+    "701322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701322/sector_001/RvsEpochParametersSingle_701322_001_001.parquet",
+        "file_size_bytes": 114611339
+      }
+    ],
+    "7013231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7013231/sector_001/RvsEpochParametersSingle_7013231_001_001.parquet",
+        "file_size_bytes": 27230350
+      }
+    ],
+    "701330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701330/sector_001/RvsEpochParametersSingle_701330_001_001.parquet",
+        "file_size_bytes": 69104579
+      }
+    ],
+    "701331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701331/sector_001/RvsEpochParametersSingle_701331_001_001.parquet",
+        "file_size_bytes": 69786807
+      }
+    ],
+    "701332": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=701332/sector_001/RvsEpochParametersSingle_701332_001_001.parquet",
+        "file_size_bytes": 81441544
+      }
+    ],
+    "7021010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7021010/sector_001/RvsEpochParametersSingle_7021010_001_001.parquet",
+        "file_size_bytes": 27499105
+      }
+    ],
+    "7021013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7021013/sector_001/RvsEpochParametersSingle_7021013_001_001.parquet",
+        "file_size_bytes": 28694536
+      }
+    ],
+    "7021131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7021131/sector_001/RvsEpochParametersSingle_7021131_001_001.parquet",
+        "file_size_bytes": 20986420
+      }
+    ],
+    "702123": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=702123/sector_001/RvsEpochParametersSingle_702123_001_001.parquet",
+        "file_size_bytes": 82676621
+      }
+    ],
+    "702131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=702131/sector_001/RvsEpochParametersSingle_702131_001_001.parquet",
+        "file_size_bytes": 109654961
+      }
+    ],
+    "70220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70220/sector_001/RvsEpochParametersSingle_70220_001_001.parquet",
+        "file_size_bytes": 155771242
+      }
+    ],
+    "702302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=702302/sector_001/RvsEpochParametersSingle_702302_001_001.parquet",
+        "file_size_bytes": 36270282
+      }
+    ],
+    "702303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=702303/sector_001/RvsEpochParametersSingle_702303_001_001.parquet",
+        "file_size_bytes": 39765522
+      }
+    ],
+    "702312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=702312/sector_001/RvsEpochParametersSingle_702312_001_001.parquet",
+        "file_size_bytes": 48069457
+      }
+    ],
+    "70232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70232/sector_001/RvsEpochParametersSingle_70232_001_001.parquet",
+        "file_size_bytes": 86381971
+      }
+    ],
+    "703001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703001/sector_001/RvsEpochParametersSingle_703001_001_001.parquet",
+        "file_size_bytes": 71884283
+      }
+    ],
+    "703003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703003/sector_001/RvsEpochParametersSingle_703003_001_001.parquet",
+        "file_size_bytes": 77973255
+      }
+    ],
+    "703010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703010/sector_001/RvsEpochParametersSingle_703010_001_001.parquet",
+        "file_size_bytes": 93945836
+      }
+    ],
+    "703011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703011/sector_001/RvsEpochParametersSingle_703011_001_001.parquet",
+        "file_size_bytes": 72238991
+      }
+    ],
+    "703012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703012/sector_001/RvsEpochParametersSingle_703012_001_001.parquet",
+        "file_size_bytes": 62768705
+      }
+    ],
+    "703031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703031/sector_001/RvsEpochParametersSingle_703031_001_001.parquet",
+        "file_size_bytes": 55807318
+      }
+    ],
+    "703100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703100/sector_001/RvsEpochParametersSingle_703100_001_001.parquet",
+        "file_size_bytes": 75505796
+      }
+    ],
+    "703101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703101/sector_001/RvsEpochParametersSingle_703101_001_001.parquet",
+        "file_size_bytes": 88375617
+      }
+    ],
+    "703111": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703111/sector_001/RvsEpochParametersSingle_703111_001_001.parquet",
+        "file_size_bytes": 77494683
+      }
+    ],
+    "703113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703113/sector_001/RvsEpochParametersSingle_703113_001_001.parquet",
+        "file_size_bytes": 89461087
+      }
+    ],
+    "703121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703121/sector_001/RvsEpochParametersSingle_703121_001_001.parquet",
+        "file_size_bytes": 83783710
+      }
+    ],
+    "703122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703122/sector_001/RvsEpochParametersSingle_703122_001_001.parquet",
+        "file_size_bytes": 53897033
+      }
+    ],
+    "703130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=703130/sector_001/RvsEpochParametersSingle_703130_001_001.parquet",
+        "file_size_bytes": 69428264
+      }
+    ],
+    "70320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70320/sector_001/RvsEpochParametersSingle_70320_001_001.parquet",
+        "file_size_bytes": 239706073
+      }
+    ],
+    "70330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=70330/sector_001/RvsEpochParametersSingle_70330_001_001.parquet",
+        "file_size_bytes": 156923614
+      }
+    ],
+    "71001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71001/sector_001/RvsEpochParametersSingle_71001_001_001.parquet",
+        "file_size_bytes": 105724802
+      }
+    ],
+    "71011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71011/sector_001/RvsEpochParametersSingle_71011_001_001.parquet",
+        "file_size_bytes": 99723637
+      }
+    ],
+    "710220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=710220/sector_001/RvsEpochParametersSingle_710220_001_001.parquet",
+        "file_size_bytes": 73746233
+      }
+    ],
+    "710221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=710221/sector_001/RvsEpochParametersSingle_710221_001_001.parquet",
+        "file_size_bytes": 123917012
+      }
+    ],
+    "710222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=710222/sector_001/RvsEpochParametersSingle_710222_001_001.parquet",
+        "file_size_bytes": 78043739
+      }
+    ],
+    "710223": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=710223/sector_001/RvsEpochParametersSingle_710223_001_001.parquet",
+        "file_size_bytes": 107359248
+      }
+    ],
+    "7120002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120002/sector_001/RvsEpochParametersSingle_7120002_001_001.parquet",
+        "file_size_bytes": 21316977
+      }
+    ],
+    "7120003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120003/sector_001/RvsEpochParametersSingle_7120003_001_001.parquet",
+        "file_size_bytes": 22871044
+      }
+    ],
+    "7120010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120010/sector_001/RvsEpochParametersSingle_7120010_001_001.parquet",
+        "file_size_bytes": 20880444
+      }
+    ],
+    "7120012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120012/sector_001/RvsEpochParametersSingle_7120012_001_001.parquet",
+        "file_size_bytes": 23119731
+      }
+    ],
+    "7120013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120013/sector_001/RvsEpochParametersSingle_7120013_001_001.parquet",
+        "file_size_bytes": 26970709
+      }
+    ],
+    "7120030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120030/sector_001/RvsEpochParametersSingle_7120030_001_001.parquet",
+        "file_size_bytes": 24439754
+      }
+    ],
+    "7120031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120031/sector_001/RvsEpochParametersSingle_7120031_001_001.parquet",
+        "file_size_bytes": 24058068
+      }
+    ],
+    "7120032": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7120032/sector_001/RvsEpochParametersSingle_7120032_001_001.parquet",
+        "file_size_bytes": 26280219
+      }
+    ],
+    "712010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712010/sector_001/RvsEpochParametersSingle_712010_001_001.parquet",
+        "file_size_bytes": 139687719
+      }
+    ],
+    "712012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712012/sector_001/RvsEpochParametersSingle_712012_001_001.parquet",
+        "file_size_bytes": 118724094
+      }
+    ],
+    "712013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712013/sector_001/RvsEpochParametersSingle_712013_001_001.parquet",
+        "file_size_bytes": 125353145
+      }
+    ],
+    "712021": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712021/sector_001/RvsEpochParametersSingle_712021_001_001.parquet",
+        "file_size_bytes": 91522185
+      }
+    ],
+    "712023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712023/sector_001/RvsEpochParametersSingle_712023_001_001.parquet",
+        "file_size_bytes": 68290897
+      }
+    ],
+    "712030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712030/sector_001/RvsEpochParametersSingle_712030_001_001.parquet",
+        "file_size_bytes": 94654913
+      }
+    ],
+    "712031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712031/sector_001/RvsEpochParametersSingle_712031_001_001.parquet",
+        "file_size_bytes": 69283289
+      }
+    ],
+    "712033": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712033/sector_001/RvsEpochParametersSingle_712033_001_001.parquet",
+        "file_size_bytes": 97826252
+      }
+    ],
+    "712120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712120/sector_001/RvsEpochParametersSingle_712120_001_001.parquet",
+        "file_size_bytes": 138271522
+      }
+    ],
+    "712121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712121/sector_001/RvsEpochParametersSingle_712121_001_001.parquet",
+        "file_size_bytes": 100904942
+      }
+    ],
+    "712122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712122/sector_001/RvsEpochParametersSingle_712122_001_001.parquet",
+        "file_size_bytes": 99990750
+      }
+    ],
+    "712130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712130/sector_001/RvsEpochParametersSingle_712130_001_001.parquet",
+        "file_size_bytes": 97177550
+      }
+    ],
+    "71230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71230/sector_001/RvsEpochParametersSingle_71230_001_001.parquet",
+        "file_size_bytes": 235413476
+      }
+    ],
+    "712323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712323/sector_001/RvsEpochParametersSingle_712323_001_001.parquet",
+        "file_size_bytes": 82371353
+      }
+    ],
+    "712330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=712330/sector_001/RvsEpochParametersSingle_712330_001_001.parquet",
+        "file_size_bytes": 91641290
+      }
+    ],
+    "713022": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713022/sector_001/RvsEpochParametersSingle_713022_001_001.parquet",
+        "file_size_bytes": 97921654
+      }
+    ],
+    "713023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713023/sector_001/RvsEpochParametersSingle_713023_001_001.parquet",
+        "file_size_bytes": 103743275
+      }
+    ],
+    "713031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713031/sector_001/RvsEpochParametersSingle_713031_001_001.parquet",
+        "file_size_bytes": 87355344
+      }
+    ],
+    "713033": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713033/sector_001/RvsEpochParametersSingle_713033_001_001.parquet",
+        "file_size_bytes": 120257703
+      }
+    ],
+    "71310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71310/sector_001/RvsEpochParametersSingle_71310_001_001.parquet",
+        "file_size_bytes": 240228285
+      }
+    ],
+    "71311": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71311/sector_001/RvsEpochParametersSingle_71311_001_001.parquet",
+        "file_size_bytes": 217008979
+      }
+    ],
+    "71313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71313/sector_001/RvsEpochParametersSingle_71313_001_001.parquet",
+        "file_size_bytes": 272033697
+      }
+    ],
+    "71320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=71320/sector_001/RvsEpochParametersSingle_71320_001_001.parquet",
+        "file_size_bytes": 234000194
+      }
+    ],
+    "713222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713222/sector_001/RvsEpochParametersSingle_713222_001_001.parquet",
+        "file_size_bytes": 103430409
+      }
+    ],
+    "713231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713231/sector_001/RvsEpochParametersSingle_713231_001_001.parquet",
+        "file_size_bytes": 117640571
+      }
+    ],
+    "713232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713232/sector_001/RvsEpochParametersSingle_713232_001_001.parquet",
+        "file_size_bytes": 104775032
+      }
+    ],
+    "713233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=713233/sector_001/RvsEpochParametersSingle_713233_001_001.parquet",
+        "file_size_bytes": 148825432
+      }
+    ],
+    "7201": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7201/sector_001/RvsEpochParametersSingle_7201_001_001.parquet",
+        "file_size_bytes": 280056821
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7201/sector_001/RvsEpochParametersSingle_7201_001_002.parquet",
+        "file_size_bytes": 3758451
+      }
+    ],
+    "7210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7210/sector_001/RvsEpochParametersSingle_7210_001_001.parquet",
+        "file_size_bytes": 279860985
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7210/sector_001/RvsEpochParametersSingle_7210_001_002.parquet",
+        "file_size_bytes": 25468619
+      }
+    ],
+    "72110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=72110/sector_001/RvsEpochParametersSingle_72110_001_001.parquet",
+        "file_size_bytes": 118890883
+      }
+    ],
+    "72111": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=72111/sector_001/RvsEpochParametersSingle_72111_001_001.parquet",
+        "file_size_bytes": 161243100
+      }
+    ],
+    "72112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=72112/sector_001/RvsEpochParametersSingle_72112_001_001.parquet",
+        "file_size_bytes": 99659986
+      }
+    ],
+    "72113": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=72113/sector_001/RvsEpochParametersSingle_72113_001_001.parquet",
+        "file_size_bytes": 123283972
+      }
+    ],
+    "7213": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7213/sector_001/RvsEpochParametersSingle_7213_001_001.parquet",
+        "file_size_bytes": 281868204
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7213/sector_001/RvsEpochParametersSingle_7213_001_002.parquet",
+        "file_size_bytes": 58885464
+      }
+    ],
+    "7221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7221/sector_001/RvsEpochParametersSingle_7221_001_001.parquet",
+        "file_size_bytes": 175450926
+      }
+    ],
+    "7231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7231/sector_001/RvsEpochParametersSingle_7231_001_001.parquet",
+        "file_size_bytes": 257940409
+      }
+    ],
+    "73001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73001/sector_001/RvsEpochParametersSingle_73001_001_001.parquet",
+        "file_size_bytes": 243170044
+      }
+    ],
+    "73011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73011/sector_001/RvsEpochParametersSingle_73011_001_001.parquet",
+        "file_size_bytes": 273809693
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73011/sector_001/RvsEpochParametersSingle_73011_001_002.parquet",
+        "file_size_bytes": 142326658
+      }
+    ],
+    "7302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7302/sector_001/RvsEpochParametersSingle_7302_001_001.parquet",
+        "file_size_bytes": 279639988
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=7302/sector_001/RvsEpochParametersSingle_7302_001_002.parquet",
+        "file_size_bytes": 174728320
+      }
+    ],
+    "73030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73030/sector_001/RvsEpochParametersSingle_73030_001_001.parquet",
+        "file_size_bytes": 198012915
+      }
+    ],
+    "73103": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73103/sector_001/RvsEpochParametersSingle_73103_001_001.parquet",
+        "file_size_bytes": 272613693
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=73103/sector_001/RvsEpochParametersSingle_73103_001_002.parquet",
+        "file_size_bytes": 76191511
+      }
+    ],
+    "731100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=731100/sector_001/RvsEpochParametersSingle_731100_001_001.parquet",
+        "file_size_bytes": 140174052
+      }
+    ],
+    "731101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=731101/sector_001/RvsEpochParametersSingle_731101_001_001.parquet",
+        "file_size_bytes": 119100391
+      }
+    ],
+    "731111": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=731111/sector_001/RvsEpochParametersSingle_731111_001_001.parquet",
+        "file_size_bytes": 145041468
+      }
+    ],
+    "731112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=731112/sector_001/RvsEpochParametersSingle_731112_001_001.parquet",
+        "file_size_bytes": 134581321
+      }
+    ],
+    "8003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=8003/sector_001/RvsEpochParametersSingle_8003_001_001.parquet",
+        "file_size_bytes": 134140307
+      }
+    ],
+    "9001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9001/sector_001/RvsEpochParametersSingle_9001_001_001.parquet",
+        "file_size_bytes": 285313067
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9001/sector_001/RvsEpochParametersSingle_9001_001_002.parquet",
+        "file_size_bytes": 133893538
+      }
+    ],
+    "90100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90100/sector_001/RvsEpochParametersSingle_90100_001_001.parquet",
+        "file_size_bytes": 154339747
+      }
+    ],
+    "90110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90110/sector_001/RvsEpochParametersSingle_90110_001_001.parquet",
+        "file_size_bytes": 276719250
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90110/sector_001/RvsEpochParametersSingle_90110_001_002.parquet",
+        "file_size_bytes": 49313035
+      }
+    ],
+    "901111": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901111/sector_001/RvsEpochParametersSingle_901111_001_001.parquet",
+        "file_size_bytes": 114327849
+      }
+    ],
+    "901112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901112/sector_001/RvsEpochParametersSingle_901112_001_001.parquet",
+        "file_size_bytes": 103828491
+      }
+    ],
+    "901130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901130/sector_001/RvsEpochParametersSingle_901130_001_001.parquet",
+        "file_size_bytes": 101225526
+      }
+    ],
+    "901133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901133/sector_001/RvsEpochParametersSingle_901133_001_001.parquet",
+        "file_size_bytes": 136964435
+      }
+    ],
+    "90121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90121/sector_001/RvsEpochParametersSingle_90121_001_001.parquet",
+        "file_size_bytes": 276713789
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90121/sector_001/RvsEpochParametersSingle_90121_001_002.parquet",
+        "file_size_bytes": 83319
+      }
+    ],
+    "90122": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90122/sector_001/RvsEpochParametersSingle_90122_001_001.parquet",
+        "file_size_bytes": 184066576
+      }
+    ],
+    "901300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901300/sector_001/RvsEpochParametersSingle_901300_001_001.parquet",
+        "file_size_bytes": 87356956
+      }
+    ],
+    "901301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901301/sector_001/RvsEpochParametersSingle_901301_001_001.parquet",
+        "file_size_bytes": 107413747
+      }
+    ],
+    "901303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901303/sector_001/RvsEpochParametersSingle_901303_001_001.parquet",
+        "file_size_bytes": 117091136
+      }
+    ],
+    "901310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901310/sector_001/RvsEpochParametersSingle_901310_001_001.parquet",
+        "file_size_bytes": 126699260
+      }
+    ],
+    "901312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901312/sector_001/RvsEpochParametersSingle_901312_001_001.parquet",
+        "file_size_bytes": 122169593
+      }
+    ],
+    "901313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901313/sector_001/RvsEpochParametersSingle_901313_001_001.parquet",
+        "file_size_bytes": 119847126
+      }
+    ],
+    "901320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901320/sector_001/RvsEpochParametersSingle_901320_001_001.parquet",
+        "file_size_bytes": 95232865
+      }
+    ],
+    "901323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=901323/sector_001/RvsEpochParametersSingle_901323_001_001.parquet",
+        "file_size_bytes": 116583905
+      }
+    ],
+    "9020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9020/sector_001/RvsEpochParametersSingle_9020_001_001.parquet",
+        "file_size_bytes": 265956406
+      }
+    ],
+    "9023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9023/sector_001/RvsEpochParametersSingle_9023_001_001.parquet",
+        "file_size_bytes": 285060022
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9023/sector_001/RvsEpochParametersSingle_9023_001_002.parquet",
+        "file_size_bytes": 159430896
+      }
+    ],
+    "90301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90301/sector_001/RvsEpochParametersSingle_90301_001_001.parquet",
+        "file_size_bytes": 275833551
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90301/sector_001/RvsEpochParametersSingle_90301_001_002.parquet",
+        "file_size_bytes": 55362376
+      }
+    ],
+    "90310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90310/sector_001/RvsEpochParametersSingle_90310_001_001.parquet",
+        "file_size_bytes": 274869666
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90310/sector_001/RvsEpochParametersSingle_90310_001_002.parquet",
+        "file_size_bytes": 134303344
+      }
+    ],
+    "90312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90312/sector_001/RvsEpochParametersSingle_90312_001_001.parquet",
+        "file_size_bytes": 274916149
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90312/sector_001/RvsEpochParametersSingle_90312_001_002.parquet",
+        "file_size_bytes": 195390886
+      }
+    ],
+    "90313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90313/sector_001/RvsEpochParametersSingle_90313_001_001.parquet",
+        "file_size_bytes": 275863924
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=90313/sector_001/RvsEpochParametersSingle_90313_001_002.parquet",
+        "file_size_bytes": 106751242
+      }
+    ],
+    "910001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910001/sector_001/RvsEpochParametersSingle_910001_001_001.parquet",
+        "file_size_bytes": 139373182
+      }
+    ],
+    "910002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910002/sector_001/RvsEpochParametersSingle_910002_001_001.parquet",
+        "file_size_bytes": 97129582
+      }
+    ],
+    "910003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910003/sector_001/RvsEpochParametersSingle_910003_001_001.parquet",
+        "file_size_bytes": 126393639
+      }
+    ],
+    "910010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910010/sector_001/RvsEpochParametersSingle_910010_001_001.parquet",
+        "file_size_bytes": 149080224
+      }
+    ],
+    "910011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910011/sector_001/RvsEpochParametersSingle_910011_001_001.parquet",
+        "file_size_bytes": 145859243
+      }
+    ],
+    "910012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910012/sector_001/RvsEpochParametersSingle_910012_001_001.parquet",
+        "file_size_bytes": 146295492
+      }
+    ],
+    "910021": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910021/sector_001/RvsEpochParametersSingle_910021_001_001.parquet",
+        "file_size_bytes": 137856572
+      }
+    ],
+    "910022": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910022/sector_001/RvsEpochParametersSingle_910022_001_001.parquet",
+        "file_size_bytes": 140443754
+      }
+    ],
+    "910023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910023/sector_001/RvsEpochParametersSingle_910023_001_001.parquet",
+        "file_size_bytes": 128129508
+      }
+    ],
+    "910030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910030/sector_001/RvsEpochParametersSingle_910030_001_001.parquet",
+        "file_size_bytes": 136736789
+      }
+    ],
+    "910032": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=910032/sector_001/RvsEpochParametersSingle_910032_001_001.parquet",
+        "file_size_bytes": 121304061
+      }
+    ],
+    "91011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91011/sector_001/RvsEpochParametersSingle_91011_001_001.parquet",
+        "file_size_bytes": 276987521
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91011/sector_001/RvsEpochParametersSingle_91011_001_002.parquet",
+        "file_size_bytes": 104069452
+      }
+    ],
+    "91012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91012/sector_001/RvsEpochParametersSingle_91012_001_001.parquet",
+        "file_size_bytes": 276833997
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91012/sector_001/RvsEpochParametersSingle_91012_001_002.parquet",
+        "file_size_bytes": 103779576
+      }
+    ],
+    "91013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91013/sector_001/RvsEpochParametersSingle_91013_001_001.parquet",
+        "file_size_bytes": 279244058
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91013/sector_001/RvsEpochParametersSingle_91013_001_002.parquet",
+        "file_size_bytes": 13847322
+      }
+    ],
+    "91101": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91101/sector_001/RvsEpochParametersSingle_91101_001_001.parquet",
+        "file_size_bytes": 279509564
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91101/sector_001/RvsEpochParametersSingle_91101_001_002.parquet",
+        "file_size_bytes": 267038
+      }
+    ],
+    "91222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=91222/sector_001/RvsEpochParametersSingle_91222_001_001.parquet",
+        "file_size_bytes": 269868336
+      }
+    ],
+    "9123": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9123/sector_001/RvsEpochParametersSingle_9123_001_001.parquet",
+        "file_size_bytes": 282126872
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9123/sector_001/RvsEpochParametersSingle_9123_001_002.parquet",
+        "file_size_bytes": 283955288
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9123/sector_001/RvsEpochParametersSingle_9123_001_003.parquet",
+        "file_size_bytes": 254905691
+      }
+    ],
+    "9203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9203/sector_001/RvsEpochParametersSingle_9203_001_001.parquet",
+        "file_size_bytes": 287859765
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9203/sector_001/RvsEpochParametersSingle_9203_001_002.parquet",
+        "file_size_bytes": 157955811
+      }
+    ],
+    "92110": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92110/sector_001/RvsEpochParametersSingle_92110_001_001.parquet",
+        "file_size_bytes": 279512512
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92110/sector_001/RvsEpochParametersSingle_92110_001_002.parquet",
+        "file_size_bytes": 10402340
+      }
+    ],
+    "92112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92112/sector_001/RvsEpochParametersSingle_92112_001_001.parquet",
+        "file_size_bytes": 229749609
+      }
+    ],
+    "92121": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92121/sector_001/RvsEpochParametersSingle_92121_001_001.parquet",
+        "file_size_bytes": 266776570
+      }
+    ],
+    "92130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92130/sector_001/RvsEpochParametersSingle_92130_001_001.parquet",
+        "file_size_bytes": 279266131
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92130/sector_001/RvsEpochParametersSingle_92130_001_002.parquet",
+        "file_size_bytes": 5846879
+      }
+    ],
+    "9221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9221/sector_001/RvsEpochParametersSingle_9221_001_001.parquet",
+        "file_size_bytes": 287410077
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9221/sector_001/RvsEpochParametersSingle_9221_001_002.parquet",
+        "file_size_bytes": 178775070
+      }
+    ],
+    "9222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=9222/sector_001/RvsEpochParametersSingle_9222_001_001.parquet",
+        "file_size_bytes": 263697161
+      }
+    ],
+    "92311": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92311/sector_001/RvsEpochParametersSingle_92311_001_001.parquet",
+        "file_size_bytes": 276553178
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92311/sector_001/RvsEpochParametersSingle_92311_001_002.parquet",
+        "file_size_bytes": 217787275
+      }
+    ],
+    "92312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92312/sector_001/RvsEpochParametersSingle_92312_001_001.parquet",
+        "file_size_bytes": 276117887
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92312/sector_001/RvsEpochParametersSingle_92312_001_002.parquet",
+        "file_size_bytes": 139522447
+      }
+    ],
+    "92330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92330/sector_001/RvsEpochParametersSingle_92330_001_001.parquet",
+        "file_size_bytes": 277391318
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92330/sector_001/RvsEpochParametersSingle_92330_001_002.parquet",
+        "file_size_bytes": 160344738
+      }
+    ],
+    "92331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92331/sector_001/RvsEpochParametersSingle_92331_001_001.parquet",
+        "file_size_bytes": 275626867
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92331/sector_001/RvsEpochParametersSingle_92331_001_002.parquet",
+        "file_size_bytes": 276246535
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=92331/sector_001/RvsEpochParametersSingle_92331_001_003.parquet",
+        "file_size_bytes": 89233301
+      }
+    ],
+    "93001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93001/sector_001/RvsEpochParametersSingle_93001_001_001.parquet",
+        "file_size_bytes": 247234378
+      }
+    ],
+    "93020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93020/sector_001/RvsEpochParametersSingle_93020_001_001.parquet",
+        "file_size_bytes": 277073334
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93020/sector_001/RvsEpochParametersSingle_93020_001_002.parquet",
+        "file_size_bytes": 100201267
+      }
+    ],
+    "93023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93023/sector_001/RvsEpochParametersSingle_93023_001_001.parquet",
+        "file_size_bytes": 276478762
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93023/sector_001/RvsEpochParametersSingle_93023_001_002.parquet",
+        "file_size_bytes": 76292583
+      }
+    ],
+    "93202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93202/sector_001/RvsEpochParametersSingle_93202_001_001.parquet",
+        "file_size_bytes": 274482804
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93202/sector_001/RvsEpochParametersSingle_93202_001_002.parquet",
+        "file_size_bytes": 275639121
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=93202/sector_001/RvsEpochParametersSingle_93202_001_003.parquet",
+        "file_size_bytes": 25418711
+      }
+    ],
+    "A0023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0023/sector_001/RvsEpochParametersSingle_A0023_001_001.parquet",
+        "file_size_bytes": 228979143
+      }
+    ],
+    "A0120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0120/sector_001/RvsEpochParametersSingle_A0120_001_001.parquet",
+        "file_size_bytes": 274123939
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0120/sector_001/RvsEpochParametersSingle_A0120_001_002.parquet",
+        "file_size_bytes": 199488747
+      }
+    ],
+    "A01301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01301/sector_001/RvsEpochParametersSingle_A01301_001_001.parquet",
+        "file_size_bytes": 109182836
+      }
+    ],
+    "A01302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01302/sector_001/RvsEpochParametersSingle_A01302_001_001.parquet",
+        "file_size_bytes": 139122611
+      }
+    ],
+    "A01303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01303/sector_001/RvsEpochParametersSingle_A01303_001_001.parquet",
+        "file_size_bytes": 136612083
+      }
+    ],
+    "A01313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01313/sector_001/RvsEpochParametersSingle_A01313_001_001.parquet",
+        "file_size_bytes": 151377372
+      }
+    ],
+    "A01322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01322/sector_001/RvsEpochParametersSingle_A01322_001_001.parquet",
+        "file_size_bytes": 129216400
+      }
+    ],
+    "A01330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A01330/sector_001/RvsEpochParametersSingle_A01330_001_001.parquet",
+        "file_size_bytes": 126876145
+      }
+    ],
+    "A02211": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02211/sector_001/RvsEpochParametersSingle_A02211_001_001.parquet",
+        "file_size_bytes": 154480682
+      }
+    ],
+    "A02212": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02212/sector_001/RvsEpochParametersSingle_A02212_001_001.parquet",
+        "file_size_bytes": 143462066
+      }
+    ],
+    "A02221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02221/sector_001/RvsEpochParametersSingle_A02221_001_001.parquet",
+        "file_size_bytes": 136709211
+      }
+    ],
+    "A02222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02222/sector_001/RvsEpochParametersSingle_A02222_001_001.parquet",
+        "file_size_bytes": 132079114
+      }
+    ],
+    "A02231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02231/sector_001/RvsEpochParametersSingle_A02231_001_001.parquet",
+        "file_size_bytes": 157385114
+      }
+    ],
+    "A02233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02233/sector_001/RvsEpochParametersSingle_A02233_001_001.parquet",
+        "file_size_bytes": 132119603
+      }
+    ],
+    "A02302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02302/sector_001/RvsEpochParametersSingle_A02302_001_001.parquet",
+        "file_size_bytes": 191156082
+      }
+    ],
+    "A02303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02303/sector_001/RvsEpochParametersSingle_A02303_001_001.parquet",
+        "file_size_bytes": 183418423
+      }
+    ],
+    "A02310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02310/sector_001/RvsEpochParametersSingle_A02310_001_001.parquet",
+        "file_size_bytes": 226776707
+      }
+    ],
+    "A02313": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02313/sector_001/RvsEpochParametersSingle_A02313_001_001.parquet",
+        "file_size_bytes": 161847630
+      }
+    ],
+    "A02321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02321/sector_001/RvsEpochParametersSingle_A02321_001_001.parquet",
+        "file_size_bytes": 233089526
+      }
+    ],
+    "A02322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02322/sector_001/RvsEpochParametersSingle_A02322_001_001.parquet",
+        "file_size_bytes": 187651853
+      }
+    ],
+    "A02323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A02323/sector_001/RvsEpochParametersSingle_A02323_001_001.parquet",
+        "file_size_bytes": 246959014
+      }
+    ],
+    "A03001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03001/sector_001/RvsEpochParametersSingle_A03001_001_001.parquet",
+        "file_size_bytes": 162447080
+      }
+    ],
+    "A03002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03002/sector_001/RvsEpochParametersSingle_A03002_001_001.parquet",
+        "file_size_bytes": 267144265
+      }
+    ],
+    "A03010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03010/sector_001/RvsEpochParametersSingle_A03010_001_001.parquet",
+        "file_size_bytes": 163086485
+      }
+    ],
+    "A03012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03012/sector_001/RvsEpochParametersSingle_A03012_001_001.parquet",
+        "file_size_bytes": 161790778
+      }
+    ],
+    "A03022": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03022/sector_001/RvsEpochParametersSingle_A03022_001_001.parquet",
+        "file_size_bytes": 186927292
+      }
+    ],
+    "A03222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03222/sector_001/RvsEpochParametersSingle_A03222_001_001.parquet",
+        "file_size_bytes": 109715348
+      }
+    ],
+    "A03300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03300/sector_001/RvsEpochParametersSingle_A03300_001_001.parquet",
+        "file_size_bytes": 129041513
+      }
+    ],
+    "A03301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03301/sector_001/RvsEpochParametersSingle_A03301_001_001.parquet",
+        "file_size_bytes": 130085978
+      }
+    ],
+    "A03302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A03302/sector_001/RvsEpochParametersSingle_A03302_001_001.parquet",
+        "file_size_bytes": 98884390
+      }
+    ],
+    "A0331": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0331/sector_001/RvsEpochParametersSingle_A0331_001_001.parquet",
+        "file_size_bytes": 272087657
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0331/sector_001/RvsEpochParametersSingle_A0331_001_002.parquet",
+        "file_size_bytes": 72319318
+      }
+    ],
+    "A0332": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0332/sector_001/RvsEpochParametersSingle_A0332_001_001.parquet",
+        "file_size_bytes": 273127838
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0332/sector_001/RvsEpochParametersSingle_A0332_001_002.parquet",
+        "file_size_bytes": 12850403
+      }
+    ],
+    "A0333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A0333/sector_001/RvsEpochParametersSingle_A0333_001_001.parquet",
+        "file_size_bytes": 268000923
+      }
+    ],
+    "A1010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1010/sector_001/RvsEpochParametersSingle_A1010_001_001.parquet",
+        "file_size_bytes": 232431179
+      }
+    ],
+    "A10123": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10123/sector_001/RvsEpochParametersSingle_A10123_001_001.parquet",
+        "file_size_bytes": 86639442
+      }
+    ],
+    "A10130": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10130/sector_001/RvsEpochParametersSingle_A10130_001_001.parquet",
+        "file_size_bytes": 97448741
+      }
+    ],
+    "A10132": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10132/sector_001/RvsEpochParametersSingle_A10132_001_001.parquet",
+        "file_size_bytes": 99076421
+      }
+    ],
+    "A10133": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10133/sector_001/RvsEpochParametersSingle_A10133_001_001.parquet",
+        "file_size_bytes": 111461047
+      }
+    ],
+    "A10202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10202/sector_001/RvsEpochParametersSingle_A10202_001_001.parquet",
+        "file_size_bytes": 94621030
+      }
+    ],
+    "A10203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10203/sector_001/RvsEpochParametersSingle_A10203_001_001.parquet",
+        "file_size_bytes": 95165674
+      }
+    ],
+    "A10213": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10213/sector_001/RvsEpochParametersSingle_A10213_001_001.parquet",
+        "file_size_bytes": 111155442
+      }
+    ],
+    "A10220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10220/sector_001/RvsEpochParametersSingle_A10220_001_001.parquet",
+        "file_size_bytes": 154894841
+      }
+    ],
+    "A10221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10221/sector_001/RvsEpochParametersSingle_A10221_001_001.parquet",
+        "file_size_bytes": 121456792
+      }
+    ],
+    "A10222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10222/sector_001/RvsEpochParametersSingle_A10222_001_001.parquet",
+        "file_size_bytes": 145372260
+      }
+    ],
+    "A10230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10230/sector_001/RvsEpochParametersSingle_A10230_001_001.parquet",
+        "file_size_bytes": 116708814
+      }
+    ],
+    "A10233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10233/sector_001/RvsEpochParametersSingle_A10233_001_001.parquet",
+        "file_size_bytes": 85849615
+      }
+    ],
+    "A10301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10301/sector_001/RvsEpochParametersSingle_A10301_001_001.parquet",
+        "file_size_bytes": 95874341
+      }
+    ],
+    "A10302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10302/sector_001/RvsEpochParametersSingle_A10302_001_001.parquet",
+        "file_size_bytes": 108542964
+      }
+    ],
+    "A10310": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10310/sector_001/RvsEpochParametersSingle_A10310_001_001.parquet",
+        "file_size_bytes": 96881677
+      }
+    ],
+    "A10312": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10312/sector_001/RvsEpochParametersSingle_A10312_001_001.parquet",
+        "file_size_bytes": 82452451
+      }
+    ],
+    "A10320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10320/sector_001/RvsEpochParametersSingle_A10320_001_001.parquet",
+        "file_size_bytes": 96317762
+      }
+    ],
+    "A10321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10321/sector_001/RvsEpochParametersSingle_A10321_001_001.parquet",
+        "file_size_bytes": 99066157
+      }
+    ],
+    "A10322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10322/sector_001/RvsEpochParametersSingle_A10322_001_001.parquet",
+        "file_size_bytes": 94207582
+      }
+    ],
+    "A10323": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10323/sector_001/RvsEpochParametersSingle_A10323_001_001.parquet",
+        "file_size_bytes": 100075301
+      }
+    ],
+    "A10333": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A10333/sector_001/RvsEpochParametersSingle_A10333_001_001.parquet",
+        "file_size_bytes": 78195261
+      }
+    ],
+    "A1100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1100/sector_001/RvsEpochParametersSingle_A1100_001_001.parquet",
+        "file_size_bytes": 272177627
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1100/sector_001/RvsEpochParametersSingle_A1100_001_002.parquet",
+        "file_size_bytes": 11216549
+      }
+    ],
+    "A11013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11013/sector_001/RvsEpochParametersSingle_A11013_001_001.parquet",
+        "file_size_bytes": 93921662
+      }
+    ],
+    "A11020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11020/sector_001/RvsEpochParametersSingle_A11020_001_001.parquet",
+        "file_size_bytes": 91465537
+      }
+    ],
+    "A11023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11023/sector_001/RvsEpochParametersSingle_A11023_001_001.parquet",
+        "file_size_bytes": 98332331
+      }
+    ],
+    "A11200": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11200/sector_001/RvsEpochParametersSingle_A11200_001_001.parquet",
+        "file_size_bytes": 63083309
+      }
+    ],
+    "A11201": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11201/sector_001/RvsEpochParametersSingle_A11201_001_001.parquet",
+        "file_size_bytes": 89257813
+      }
+    ],
+    "A11202": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11202/sector_001/RvsEpochParametersSingle_A11202_001_001.parquet",
+        "file_size_bytes": 78437847
+      }
+    ],
+    "A11203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11203/sector_001/RvsEpochParametersSingle_A11203_001_001.parquet",
+        "file_size_bytes": 68253855
+      }
+    ],
+    "A11220": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11220/sector_001/RvsEpochParametersSingle_A11220_001_001.parquet",
+        "file_size_bytes": 76032515
+      }
+    ],
+    "A11221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11221/sector_001/RvsEpochParametersSingle_A11221_001_001.parquet",
+        "file_size_bytes": 81356250
+      }
+    ],
+    "A11230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11230/sector_001/RvsEpochParametersSingle_A11230_001_001.parquet",
+        "file_size_bytes": 87318657
+      }
+    ],
+    "A11232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11232/sector_001/RvsEpochParametersSingle_A11232_001_001.parquet",
+        "file_size_bytes": 89617739
+      }
+    ],
+    "A11233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11233/sector_001/RvsEpochParametersSingle_A11233_001_001.parquet",
+        "file_size_bytes": 89033204
+      }
+    ],
+    "A11300": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11300/sector_001/RvsEpochParametersSingle_A11300_001_001.parquet",
+        "file_size_bytes": 99326813
+      }
+    ],
+    "A11301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11301/sector_001/RvsEpochParametersSingle_A11301_001_001.parquet",
+        "file_size_bytes": 70374043
+      }
+    ],
+    "A11302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11302/sector_001/RvsEpochParametersSingle_A11302_001_001.parquet",
+        "file_size_bytes": 91746614
+      }
+    ],
+    "A11320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11320/sector_001/RvsEpochParametersSingle_A11320_001_001.parquet",
+        "file_size_bytes": 93938529
+      }
+    ],
+    "A11321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A11321/sector_001/RvsEpochParametersSingle_A11321_001_001.parquet",
+        "file_size_bytes": 107548081
+      }
+    ],
+    "A12001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A12001/sector_001/RvsEpochParametersSingle_A12001_001_001.parquet",
+        "file_size_bytes": 82589119
+      }
+    ],
+    "A12003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A12003/sector_001/RvsEpochParametersSingle_A12003_001_001.parquet",
+        "file_size_bytes": 82459749
+      }
+    ],
+    "A1201": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1201/sector_001/RvsEpochParametersSingle_A1201_001_001.parquet",
+        "file_size_bytes": 269923212
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1201/sector_001/RvsEpochParametersSingle_A1201_001_002.parquet",
+        "file_size_bytes": 39206279
+      }
+    ],
+    "A12023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A12023/sector_001/RvsEpochParametersSingle_A12023_001_001.parquet",
+        "file_size_bytes": 84268318
+      }
+    ],
+    "A12030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A12030/sector_001/RvsEpochParametersSingle_A12030_001_001.parquet",
+        "file_size_bytes": 77578073
+      }
+    ],
+    "A1221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1221/sector_001/RvsEpochParametersSingle_A1221_001_001.parquet",
+        "file_size_bytes": 218537519
+      }
+    ],
+    "A1231": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1231/sector_001/RvsEpochParametersSingle_A1231_001_001.parquet",
+        "file_size_bytes": 155549804
+      }
+    ],
+    "A1232": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1232/sector_001/RvsEpochParametersSingle_A1232_001_001.parquet",
+        "file_size_bytes": 99785662
+      }
+    ],
+    "A1233": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A1233/sector_001/RvsEpochParametersSingle_A1233_001_001.parquet",
+        "file_size_bytes": 120109071
+      }
+    ],
+    "A13002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13002/sector_001/RvsEpochParametersSingle_A13002_001_001.parquet",
+        "file_size_bytes": 37588633
+      }
+    ],
+    "A13010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13010/sector_001/RvsEpochParametersSingle_A13010_001_001.parquet",
+        "file_size_bytes": 87036380
+      }
+    ],
+    "A13013": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13013/sector_001/RvsEpochParametersSingle_A13013_001_001.parquet",
+        "file_size_bytes": 69225720
+      }
+    ],
+    "A13100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13100/sector_001/RvsEpochParametersSingle_A13100_001_001.parquet",
+        "file_size_bytes": 92290868
+      }
+    ],
+    "A131112": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A131112/sector_001/RvsEpochParametersSingle_A131112_001_001.parquet",
+        "file_size_bytes": 25156364
+      }
+    ],
+    "A13120": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13120/sector_001/RvsEpochParametersSingle_A13120_001_001.parquet",
+        "file_size_bytes": 60439195
+      }
+    ],
+    "A13131": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A13131/sector_001/RvsEpochParametersSingle_A13131_001_001.parquet",
+        "file_size_bytes": 93666298
+      }
+    ],
+    "A20000": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20000/sector_001/RvsEpochParametersSingle_A20000_001_001.parquet",
+        "file_size_bytes": 135564697
+      }
+    ],
+    "A20001": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20001/sector_001/RvsEpochParametersSingle_A20001_001_001.parquet",
+        "file_size_bytes": 128812971
+      }
+    ],
+    "A20002": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20002/sector_001/RvsEpochParametersSingle_A20002_001_001.parquet",
+        "file_size_bytes": 143615624
+      }
+    ],
+    "A20003": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20003/sector_001/RvsEpochParametersSingle_A20003_001_001.parquet",
+        "file_size_bytes": 147983440
+      }
+    ],
+    "A20010": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20010/sector_001/RvsEpochParametersSingle_A20010_001_001.parquet",
+        "file_size_bytes": 114744080
+      }
+    ],
+    "A20020": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20020/sector_001/RvsEpochParametersSingle_A20020_001_001.parquet",
+        "file_size_bytes": 144197589
+      }
+    ],
+    "A20023": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20023/sector_001/RvsEpochParametersSingle_A20023_001_001.parquet",
+        "file_size_bytes": 135168998
+      }
+    ],
+    "A20100": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20100/sector_001/RvsEpochParametersSingle_A20100_001_001.parquet",
+        "file_size_bytes": 207412715
+      }
+    ],
+    "A20102": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A20102/sector_001/RvsEpochParametersSingle_A20102_001_001.parquet",
+        "file_size_bytes": 194634258
+      }
+    ],
+    "A2011": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2011/sector_001/RvsEpochParametersSingle_A2011_001_001.parquet",
+        "file_size_bytes": 276284820
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2011/sector_001/RvsEpochParametersSingle_A2011_001_002.parquet",
+        "file_size_bytes": 67517498
+      }
+    ],
+    "A2012": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2012/sector_001/RvsEpochParametersSingle_A2012_001_001.parquet",
+        "file_size_bytes": 274124150
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2012/sector_001/RvsEpochParametersSingle_A2012_001_002.parquet",
+        "file_size_bytes": 154052854
+      }
+    ],
+    "A2021": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2021/sector_001/RvsEpochParametersSingle_A2021_001_001.parquet",
+        "file_size_bytes": 277718137
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2021/sector_001/RvsEpochParametersSingle_A2021_001_002.parquet",
+        "file_size_bytes": 182771609
+      }
+    ],
+    "A2030": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2030/sector_001/RvsEpochParametersSingle_A2030_001_001.parquet",
+        "file_size_bytes": 274681135
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2030/sector_001/RvsEpochParametersSingle_A2030_001_002.parquet",
+        "file_size_bytes": 32578178
+      }
+    ],
+    "A2031": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A2031/sector_001/RvsEpochParametersSingle_A2031_001_001.parquet",
+        "file_size_bytes": 172473850
+      }
+    ],
+    "A212": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A212/sector_001/RvsEpochParametersSingle_A212_001_001.parquet",
+        "file_size_bytes": 279053453
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A212/sector_001/RvsEpochParametersSingle_A212_001_002.parquet",
+        "file_size_bytes": 102928092
+      }
+    ],
+    "A221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A221/sector_001/RvsEpochParametersSingle_A221_001_001.parquet",
+        "file_size_bytes": 279719928
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A221/sector_001/RvsEpochParametersSingle_A221_001_002.parquet",
+        "file_size_bytes": 116792878
+      }
+    ],
+    "A222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A222/sector_001/RvsEpochParametersSingle_A222_001_001.parquet",
+        "file_size_bytes": 281454181
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A222/sector_001/RvsEpochParametersSingle_A222_001_002.parquet",
+        "file_size_bytes": 125237489
+      }
+    ],
+    "A230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A230/sector_001/RvsEpochParametersSingle_A230_001_001.parquet",
+        "file_size_bytes": 266375776
+      }
+    ],
+    "A301": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A301/sector_001/RvsEpochParametersSingle_A301_001_001.parquet",
+        "file_size_bytes": 278985926
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A301/sector_001/RvsEpochParametersSingle_A301_001_002.parquet",
+        "file_size_bytes": 40438248
+      }
+    ],
+    "A302": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A302/sector_001/RvsEpochParametersSingle_A302_001_001.parquet",
+        "file_size_bytes": 224212856
+      }
+    ],
+    "A303": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A303/sector_001/RvsEpochParametersSingle_A303_001_001.parquet",
+        "file_size_bytes": 235477981
+      }
+    ],
+    "A321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A321/sector_001/RvsEpochParametersSingle_A321_001_001.parquet",
+        "file_size_bytes": 134277661
+      }
+    ],
+    "A332": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=A332/sector_001/RvsEpochParametersSingle_A332_001_001.parquet",
+        "file_size_bytes": 93366356
+      }
+    ],
+    "B203": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B203/sector_001/RvsEpochParametersSingle_B203_001_001.parquet",
+        "file_size_bytes": 279871740
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B203/sector_001/RvsEpochParametersSingle_B203_001_002.parquet",
+        "file_size_bytes": 130297665
+      }
+    ],
+    "B210": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B210/sector_001/RvsEpochParametersSingle_B210_001_001.parquet",
+        "file_size_bytes": 252596565
+      }
+    ],
+    "B2230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B2230/sector_001/RvsEpochParametersSingle_B2230_001_001.parquet",
+        "file_size_bytes": 229172373
+      }
+    ],
+    "B22321": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B22321/sector_001/RvsEpochParametersSingle_B22321_001_001.parquet",
+        "file_size_bytes": 59796692
+      }
+    ],
+    "B22322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B22322/sector_001/RvsEpochParametersSingle_B22322_001_001.parquet",
+        "file_size_bytes": 58098967
+      }
+    ],
+    "B230": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B230/sector_001/RvsEpochParametersSingle_B230_001_001.parquet",
+        "file_size_bytes": 278232922
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B230/sector_001/RvsEpochParametersSingle_B230_001_002.parquet",
+        "file_size_bytes": 67334907
+      }
+    ],
+    "B23221": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B23221/sector_001/RvsEpochParametersSingle_B23221_001_001.parquet",
+        "file_size_bytes": 54409314
+      }
+    ],
+    "B23222": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B23222/sector_001/RvsEpochParametersSingle_B23222_001_001.parquet",
+        "file_size_bytes": 69219087
+      }
+    ],
+    "B320": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B320/sector_001/RvsEpochParametersSingle_B320_001_001.parquet",
+        "file_size_bytes": 233952564
+      }
+    ],
+    "B322": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B322/sector_001/RvsEpochParametersSingle_B322_001_001.parquet",
+        "file_size_bytes": 277561716
+      },
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B322/sector_001/RvsEpochParametersSingle_B322_001_002.parquet",
+        "file_size_bytes": 108513092
+      }
+    ],
+    "B330": [
+      {
+        "rel_key": "Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/data/region=B330/sector_001/RvsEpochParametersSingle_B330_001_001.parquet",
+        "file_size_bytes": 183250061
+      }
+    ]
+  },
+  "star_regions": {
+    "122351837169004928": "0031",
+    "1486138540745714048": "2210",
+    "1754262521420844928": "3002",
+    "176636714801064704": "0103",
+    "1786526762423889920": "3012",
+    "179067498788387584": "0103",
+    "1792220141008823680": "3012",
+    "180106640357339136": "0103",
+    "1805943901562131200": "30202",
+    "1808549361859771648": "30203",
+    "1809775665226943872": "30203",
+    "1816665686113622656": "30212",
+    "182080671748985728": "0110",
+    "1821568958253496064": "302203",
+    "1824206068197235456": "302220",
+    "1824313270575650944": "302220",
+    "1824785888771590784": "302221",
+    "1825140889236816640": "302222",
+    "1825535034126581120": "302222",
+    "1825805475299221376": "302223",
+    "1825965046240905216": "302223",
+    "1826333176506934656": "302230",
+    "1826397360489013376": "302230",
+    "1826577749127190272": "302230",
+    "1827064008130860288": "302231",
+    "1830287982361444480": "30230",
+    "183329304641321216": "0110",
+    "183831613953684480": "0110",
+    "1863673038025532800": "30323",
+    "1867106503596888064": "30331",
+    "1871388551637434752": "30333",
+    "187599949540477440": "0110",
+    "1902811219554306432": "3103",
+    "1951380084131769088": "3120",
+    "1964004539204679680": "31220",
+    "1968567924780834816": "31222",
+    "1968884240534023552": "31222",
+    "1970806152498492160": "31223",
+    "2003911348099868544": "31321",
+    "2004574731574215808": "31322",
+    "2005426853088760192": "31322",
+    "2005798659814260736": "31322",
+    "2007303925592329728": "31323",
+    "2007603027114901504": "31323",
+    "2008450200816971008": "31323",
+    "2008733874817080448": "31330",
+    "2010113791963919104": "31330",
+    "2011715922144707328": "31331",
+    "2012775370325858560": "31331",
+    "2013677725766711424": "31332",
+    "2015383996019904384": "31333",
+    "2016098300620091904": "31333",
+    "2017355489080577024": "31333",
+    "2026275586442170240": "320033",
+    "2027921314820860288": "320102",
+    "2028226669836214400": "320102",
+    "2028871018008572800": "320103",
+    "2030444934537776896": "320112",
+    "2031116083292619648": "320113",
+    "2031523383665854080": "320120",
+    "2031894704999612672": "320121",
+    "2032137701408065024": "320121",
+    "2032169930844974464": "320121",
+    "2033081322908928128": "320123",
+    "2034537557326750848": "320132",
+    "2035512240017190400": "320133",
+    "2038072968226576768": "32021",
+    "2040109882226134528": "32021",
+    "2055711402480021760": "32100",
+    "2059108378023483136": "321021",
+    "2059388203722099456": "321022",
+    "2060221972818275840": "321023",
+    "2062003662686823808": "32103",
+    "2073226927630750080": "32120",
+    "2073982571322077312": "32121",
+    "2081630602384760192": "32130",
+    "2084119140797048320": "32131",
+    "2088692421967858176": "32133",
+    "2092559232564148480": "3220",
+    "2102237924184755072": "3221",
+    "2104504052007206656": "3221",
+    "210520025333713152": "0113",
+    "211198424008773248": "0113",
+    "2119197959759569408": "3223",
+    "2125954252558759680": "3230",
+    "213013202310791040": "0113",
+    "213973075961316096": "0113",
+    "214042031658379392": "0113",
+    "2171183591080607744": "33010",
+    "2172649789842079232": "33010",
+    "2174316408954209920": "33011",
+    "2178695969924207616": "33013",
+    "2187788518759153664": "33023",
+    "2198367298097820032": "33100",
+    "2202541353473762304": "33102",
+    "2203529299026189312": "33102",
+    "2204254564383572864": "33102",
+    "2204325826482429952": "33102",
+    "2205070917407893120": "33103",
+    "2212640058526420096": "33112",
+    "2226049083864469376": "3313",
+    "233836887391526656": "0121",
+    "236023090165132672": "0122",
+    "253069304263828736": "0130",
+    "257545794061649920": "0130",
+    "257876128584066944": "0130",
+    "261260013055898240": "0131",
+    "270670011526045824": "0132",
+    "271373011773115264": "0132",
+    "2924428117860986496": "5010",
+    "2927951571601438720": "50110",
+    "2927985725183001088": "50110",
+    "2948658571001299584": "50131",
+    "2950888758538192128": "50132",
+    "2953238071290069248": "50133",
+    "2953636197578936704": "50133",
+    "3008362533423151872": "5031",
+    "3028639589432600576": "51000",
+    "3032775608573424128": "51002",
+    "3033376388600782336": "51003",
+    "3038059376119812096": "5101",
+    "3042404959607296896": "5101",
+    "3044182320153516288": "5101",
+    "3050362915536812544": "51022",
+    "3055420905241948416": "51030",
+    "3055800447208911360": "51031",
+    "3059386332588461184": "51032",
+    "3059617642346277888": "51032",
+    "3095528379298462976": "5113",
+    "3099705320894242432": "51200",
+    "3100960035464508928": "51201",
+    "3103006222301056384": "51202",
+    "3106905262331173632": "51203",
+    "3108998148354247424": "51210",
+    "3109645176587440128": "51210",
+    "3110687689710856320": "51211",
+    "3110771939788930176": "51211",
+    "3111876433577200256": "51211",
+    "3112783908627554944": "51212",
+    "3115393943075742976": "51213",
+    "3119200589766640384": "5122",
+    "3124713128752699264": "5122",
+    "3125096652151820160": "5122",
+    "3128734180213250944": "51231",
+    "3130605342846955520": "51232",
+    "3132250555841153536": "51232",
+    "3133915109065886336": "51233",
+    "3142480893058457728": "5130",
+    "3158463325361870976": "5132",
+    "3161559064771002496": "5133",
+    "3170339803285862016": "5133",
+    "3210136111257467520": "5210",
+    "3234071689120386304": "5213",
+    "3276531770168204160": "522",
+    "3322414356036514816": "5300",
+    "3328994211576101248": "53012",
+    "3330578161155900800": "53013",
+    "3344633321371571712": "5303",
+    "3352027399629687552": "5310",
+    "335740071726624896": "0211",
+    "3357855601530129152": "5310",
+    "3372375030533164416": "5312",
+    "3393877453584057344": "5320",
+    "3394731396162238720": "5320",
+    "3395943985687036288": "5321",
+    "3396398157006649600": "5321",
+    "3398681357324156800": "5321",
+    "341803942776166784": "0211",
+    "3420296866868085888": "5323",
+    "3422704728615768576": "5323",
+    "3423834579891467776": "5330",
+    "3430239814943332096": "5330",
+    "3438039857806251392": "5331",
+    "3452714386666166784": "5333",
+    "3455299888260894464": "5333",
+    "352495151465298432": "0213",
+    "355694043108943360": "0213",
+    "3588361892099177728": "603",
+    "360098308733986432": "0213",
+    "3656512302847120640": "611",
+    "382498723546034944": "0222",
+    "3852798321228435200": "622",
+    "4035276363363538816": "700000",
+    "4036421534777577216": "7000020",
+    "4037731779038743424": "700010",
+    "4038120250237307904": "700011",
+    "4039591358078782592": "7000133",
+    "4039666571550603264": "7000133",
+    "4040897410500381440": "7000220",
+    "4042666696484527872": "7000310",
+    "4043194668215874176": "7000320",
+    "4044719652113018624": "700100",
+    "4044898803788634624": "700101",
+    "4044936088450908416": "700101",
+    "4045831503293103232": "7001023",
+    "4045939186689166336": "7001030",
+    "4046447500276889856": "7001033",
+    "4046631050002894336": "700110",
+    "4047177236737656960": "700111",
+    "4047836733214364800": "700112",
+    "4051736774073600768": "7001311",
+    "4052014911761736064": "7001313",
+    "4062666052702392576": "7003002",
+    "4063319579311165824": "7003013",
+    "4064349718557561600": "700303",
+    "4064589888812232704": "7003100",
+    "4065357966402093184": "7003112",
+    "4066539980104119808": "700313",
+    "4066582581834216832": "700313",
+    "4067396637074166656": "700321",
+    "4067494837197921024": "700321",
+    "4067565167272006400": "700321",
+    "4069008658551857920": "700330",
+    "4069869159530262912": "700331",
+    "4071149167209542784": "700333",
+    "4073025655590443392": "701003",
+    "4073445114939892096": "701003",
+    "4075125413549613440": "701012",
+    "4076315841118728832": "701020",
+    "4077409305392907648": "7010223",
+    "4077952219261805056": "7010233",
+    "4078268195744129792": "701030",
+    "4079223533952636544": "701032",
+    "4079240709452023040": "701032",
+    "4079471091499407616": "701032",
+    "4080652448020654208": "70110",
+    "4085827647413138176": "701121",
+    "4086569783410764416": "701123",
+    "4086593899619849472": "701123",
+    "4088362120482821376": "70113",
+    "4089657349548011008": "7012002",
+    "4089952220454283648": "7012010",
+    "4090055849422675584": "7012011",
+    "4090850006053704704": "7012023",
+    "4090894536274229760": "7012023",
+    "4091341075434258432": "701203",
+    "4091668115804520960": "7012101",
+    "4092543498838984320": "701211",
+    "4092957774236236800": "7012122",
+    "4093806150476220928": "701220",
+    "4094238602114215936": "701220",
+    "4096405803946206592": "701230",
+    "4096765069374958976": "701231",
+    "4096822591990787200": "701231",
+    "4096948623437305216": "701231",
+    "4097012154611147776": "701231",
+    "4097544451317248768": "701232",
+    "4097897364525996800": "701233",
+    "4098081429619890304": "701233",
+    "4098435025717100672": "701300",
+    "4098647678158951296": "701300",
+    "4098770853464679936": "701300",
+    "4099754748962050560": "701302",
+    "4100081647481639808": "701303",
+    "4101953119336150272": "701312",
+    "4102590350694175104": "701313",
+    "4103076717152563328": "701320",
+    "4103099944338280576": "701320",
+    "4103298784180840448": "701320",
+    "4103927288116217984": "701322",
+    "4104409943708496384": "701322",
+    "4104644204053962752": "7013231",
+    "4105352122109438464": "701330",
+    "4105599885818764928": "701331",
+    "4106462315250043520": "701332",
+    "411320432304132736": "02312",
+    "4116909363739977216": "7021010",
+    "4117360433991446528": "7021013",
+    "4120451303020575232": "7021131",
+    "4122495741748625536": "702123",
+    "4123712896776265088": "702131",
+    "4123968056563767808": "702131",
+    "4125566467227451776": "70220",
+    "4135623773113415808": "702302",
+    "4136392945916344064": "702303",
+    "4137906801623229184": "702312",
+    "4139338816733589248": "70232",
+    "4144079120616445056": "703001",
+    "4144309262172513024": "703001",
+    "4145038925612814080": "703003",
+    "4145219623468706560": "703003",
+    "4145339985646667264": "703003",
+    "4145623144180076416": "703010",
+    "4145724780301915008": "703010",
+    "4146288516194663552": "703011",
+    "4147082642805283968": "703012",
+    "4150942375283454208": "703031",
+    "4152355586995977856": "703100",
+    "4152517112126036992": "703100",
+    "4153020074298533376": "703101",
+    "4153310929477371648": "703101",
+    "4155324959958735104": "703111",
+    "4155531423255239808": "703111",
+    "4155582348727108224": "703111",
+    "4156341595834562176": "703113",
+    "4157543877465729664": "703121",
+    "4157653038361500672": "703121",
+    "4158017109814419712": "703122",
+    "415806233585156736": "02320",
+    "4159377755451570816": "703130",
+    "4161802320342369280": "70320",
+    "4163259241961032576": "70320",
+    "4171457887847990784": "70330",
+    "4183610996024047872": "71001",
+    "4191738001858940800": "71011",
+    "4202053684375303296": "710220",
+    "4202861275661853440": "710221",
+    "4203522223957197184": "710222",
+    "4203995181387925376": "710223",
+    "4251758859852301568": "7120002",
+    "4251892553624309248": "7120003",
+    "4251947499235199872": "7120003",
+    "4252027145085812480": "7120010",
+    "4252246669466411904": "7120012",
+    "4252503749033737344": "7120013",
+    "4253145412739628160": "7120030",
+    "4253182766195303168": "7120030",
+    "4253282370650578944": "7120031",
+    "4253428369557701376": "7120032",
+    "4253468845332784000": "7120032",
+    "4253830515917109632": "712010",
+    "4254872440643372928": "712012",
+    "4255432538720436224": "712013",
+    "4255563311863906048": "712013",
+    "4256584444589970304": "712021",
+    "4256932856672749568": "712021",
+    "4257796454337262080": "712023",
+    "4258160216550682496": "712030",
+    "4258226569534518144": "712030",
+    "4258237839528875392": "712030",
+    "4258386372345883520": "712030",
+    "4259274197938062720": "712031",
+    "4260234071605172608": "712033",
+    "4260349584719779328": "712033",
+    "4265051959807912192": "712120",
+    "4265371196152134016": "712120",
+    "4265553096573499648": "712121",
+    "4265972560217270144": "712121",
+    "4266238264116165632": "712122",
+    "4266264407517956864": "712122",
+    "4267619559944487296": "712130",
+    "427008813969977216": "02331",
+    "4278827118143538560": "71230",
+    "4279818744497204736": "71230",
+    "4285059532320211200": "712323",
+    "4285506621247285376": "712330",
+    "4293231373301906944": "713022",
+    "4293852636059131648": "713023",
+    "4294945688051812352": "713031",
+    "4296011698962212864": "713033",
+    "4296608871167469568": "71310",
+    "4298227936406400640": "71310",
+    "4298809062656591616": "71311",
+    "4304473025019247616": "71313",
+    "4304962823090711296": "71313",
+    "4306035568489007872": "71320",
+    "4311087996220689152": "713222",
+    "4312858106850875776": "713231",
+    "4313141265494696576": "713231",
+    "4313751872374814976": "713232",
+    "4313975863529989504": "713233",
+    "4314223047468274688": "713233",
+    "431794919364883840": "02333",
+    "4335747980415614592": "7201",
+    "4339902966136021376": "7201",
+    "4360155592363919104": "7210",
+    "4370538796059903104": "72110",
+    "4372425141400672512": "72111",
+    "4372657589328214400": "72111",
+    "4373199339321683200": "72112",
+    "4377022405672156416": "72113",
+    "4390777747110659200": "7213",
+    "4406613154092051712": "7221",
+    "440680450784318336": "0300",
+    "4443942742084889600": "7231",
+    "4445282462643209600": "7231",
+    "4470174680045705088": "73001",
+    "4471705101458848256": "73001",
+    "4480217039451728512": "73011",
+    "4485928276491179520": "7302",
+    "4488673520807148800": "7302",
+    "4496564612678879872": "73030",
+    "4510767279258480512": "73103",
+    "4511175782205066880": "73103",
+    "4512716301112048384": "731100",
+    "4512875695940529536": "731100",
+    "4513697958815502720": "731101",
+    "4515967488251145472": "731111",
+    "4516171997409951872": "731112",
+    "4638993356072188160": "8003",
+    "4647055181485349120": "8003",
+    "465946746956755200": "03032",
+    "486467001181094912": "0312",
+    "507124453848428032": "03201",
+    "507263542069532160": "03201",
+    "511142687811262336": "03202",
+    "513505641375366784": "03210",
+    "518093697243617536": "03212",
+    "519234509272439296": "03212",
+    "5205195454434550272": "9001",
+    "5226085900486567296": "90100",
+    "523075962385557504": "03220",
+    "5233834472477656960": "90110",
+    "5236180830320736256": "901111",
+    "5236559165393650944": "901111",
+    "5236575245738141696": "901112",
+    "523984365149721344": "03220",
+    "5240304033272134144": "901130",
+    "5241966593601813248": "901133",
+    "5242007898360341760": "901133",
+    "5245556159782753024": "90121",
+    "5248146295626895488": "90122",
+    "5251287192344844544": "901300",
+    "5251643983874326528": "901300",
+    "5251664183079716992": "901300",
+    "5252153779324328320": "901301",
+    "5252238922755696384": "901301",
+    "5252907391460944128": "901303",
+    "5253168525473865856": "901303",
+    "5253381139207878016": "901303",
+    "5253706457213431296": "901310",
+    "5254687668257490432": "901312",
+    "5254720176916022144": "901312",
+    "5255429082693611392": "901313",
+    "5255799137076972416": "901320",
+    "5257454490517127296": "901323",
+    "5257812278462183168": "901323",
+    "5266856036457171968": "9020",
+    "5294711785591731328": "9023",
+    "5295872594993608192": "9023",
+    "5300211267891493760": "90301",
+    "5305942025585997696": "90310",
+    "5306795590200734464": "90310",
+    "5311080112139115264": "90312",
+    "5311524383562057984": "90312",
+    "5312024523901467008": "90313",
+    "5312348982915864704": "90313",
+    "5313448150932273280": "90313",
+    "5332879235854322560": "910001",
+    "5332886176521364864": "910001",
+    "5333078591057829760": "910001",
+    "5333608624353721728": "910002",
+    "5334155837553873024": "910003",
+    "5334283067340228608": "910003",
+    "5334782868458196480": "910010",
+    "5335021118869296000": "910010",
+    "5335591078202852736": "910011",
+    "5335774112557705984": "910012",
+    "5335914472081213440": "910012",
+    "5337599542367084032": "910021",
+    "5337770958739418368": "910021",
+    "5338161079214808704": "910022",
+    "5338175926959180672": "910022",
+    "5338992864087888896": "910023",
+    "5339011315268617728": "910023",
+    "5339124564994008320": "910030",
+    "5339407689228145920": "910030",
+    "5340618148430558464": "910032",
+    "5343804120793758464": "91011",
+    "5344735063546736384": "91011",
+    "5346758061857679744": "91012",
+    "5349832021485681152": "91013",
+    "535953717445875456": "0323",
+    "5371638910474964096": "91101",
+    "5427525231089199360": "91222",
+    "5431918123636572928": "9123",
+    "5506353789524735232": "9203",
+    "5521570068394296064": "92110",
+    "5527837696978949376": "92112",
+    "5527854327092039424": "92112",
+    "5527930262113555200": "92112",
+    "5533175825937840896": "92121",
+    "5534088798542248320": "92121",
+    "5534644739109336064": "92121",
+    "5539993004182969088": "92130",
+    "5540702292262107776": "92130",
+    "5559595269277386112": "9221",
+    "5574813128680646144": "9222",
+    "559576724765656960": "0332",
+    "5597709118310697472": "92311",
+    "5598317629278099840": "92312",
+    "5611621926132774912": "92330",
+    "5615592400055852800": "92331",
+    "5624032251305643264": "93001",
+    "5638717775286061824": "93020",
+    "5646853817735873536": "93023",
+    "5697283708830951296": "93202",
+    "5790577339150891264": "A0023",
+    "5819279574802601984": "A0120",
+    "5828409129096832512": "A01301",
+    "5829083743884018560": "A01302",
+    "5829711534998140416": "A01303",
+    "5831714742119469312": "A01313",
+    "5831763567296654720": "A01313",
+    "5831973677112531968": "A01313",
+    "5833567316146342528": "A01322",
+    "5833628235958054400": "A01322",
+    "5833787493356771200": "A01322",
+    "5834575190342586880": "A01330",
+    "5857598620219024128": "A02211",
+    "5857739392081258496": "A02211",
+    "5858117452269604224": "A02212",
+    "5858366216789349120": "A02212",
+    "5859865675762851200": "A02221",
+    "5860407769345355136": "A02222",
+    "5860709310422855040": "A02222",
+    "5862496669629887872": "A02231",
+    "5863412562796899072": "A02233",
+    "5865244246122846848": "A02302",
+    "5865247853895577728": "A02302",
+    "5865467756197405696": "A02303",
+    "5865601587377612672": "A02303",
+    "5866020398241410432": "A02310",
+    "5866294382782972544": "A02310",
+    "5867829335392653824": "A02313",
+    "5867844213160233472": "A02313",
+    "5867951724787921024": "A02313",
+    "5868986949339367680": "A02321",
+    "5869565567367597184": "A02322",
+    "5869979464779454080": "A02323",
+    "5870202665627829632": "A02323",
+    "5873401213636990208": "A03001",
+    "5874058584169809920": "A03002",
+    "5874240278493172096": "A03002",
+    "5875131123412896896": "A03010",
+    "5876214417241258752": "A03012",
+    "5876257229480048640": "A03012",
+    "5878338914197603584": "A03022",
+    "5878514458092801664": "A03022",
+    "589068444117751168": "100",
+    "5896392826407564416": "A03222",
+    "5899892503204910080": "A03300",
+    "5900713597864707328": "A03301",
+    "5901298606762918528": "A03302",
+    "5902080222103227520": "A0331",
+    "5903146336062409472": "A0331",
+    "5904989323693066368": "A0332",
+    "5908169386189259136": "A0333",
+    "5918205861465500416": "A1010",
+    "5918313308663884928": "A1010",
+    "5924390270772535936": "A10123",
+    "5924737995642678400": "A10130",
+    "5925751500528975744": "A10132",
+    "5926192267249086208": "A10133",
+    "5926454466422287872": "A10133",
+    "5928113805594846336": "A10202",
+    "5928161771801205504": "A10202",
+    "5928940943239552896": "A10203",
+    "5928947029272389248": "A10203",
+    "5931155707640562560": "A10213",
+    "5931447662331040384": "A10220",
+    "5931941239982103040": "A10221",
+    "5932229616882579200": "A10221",
+    "5932401660498307072": "A10222",
+    "5932925955708851840": "A10222",
+    "5933834633369773056": "A10230",
+    "5935456962707625984": "A10233",
+    "5936436726322767872": "A10301",
+    "5936929822965142784": "A10302",
+    "5937181168788496128": "A10302",
+    "5938147295882976128": "A10310",
+    "5938448905667937664": "A10310",
+    "5938504912053019136": "A10310",
+    "5939176159545586048": "A10312",
+    "5940368103208203648": "A10320",
+    "5941169337931702784": "A10321",
+    "5941474521131025280": "A10322",
+    "5942187932407030016": "A10323",
+    "5944362865130167552": "A10333",
+    "5946525643177993216": "A1100",
+    "5948737826222192384": "A11013",
+    "5949505216626223744": "A11020",
+    "5949537063776939264": "A11020",
+    "5951113939595190144": "A11023",
+    "5962839475165290496": "A11200",
+    "5963599680050605312": "A11201",
+    "5963965753014560640": "A11202",
+    "5964737812025466496": "A11203",
+    "5967685778818739328": "A11220",
+    "5967853969738179712": "A11221",
+    "5969989766756380032": "A11230",
+    "5971043240681256960": "A11232",
+    "5971156279873310976": "A11232",
+    "5971311104856091648": "A11233",
+    "5971512182379771648": "A11233",
+    "5972270467464109952": "A11300",
+    "5972624437134620416": "A11301",
+    "5973281605798956160": "A11302",
+    "5976811072509770112": "A11320",
+    "5977016436327987968": "A11321",
+    "5981479461423383808": "A12001",
+    "5981815499664736384": "A12001",
+    "5982797844611436416": "A12003",
+    "5984121209923383296": "A1201",
+    "5985081186642732416": "A1201",
+    "5985124548633854080": "A1201",
+    "5987124251050772736": "A12023",
+    "5987897615713324800": "A12030",
+    "6001497788591166976": "A1221",
+    "6010403351733744768": "A1231",
+    "6012338526551071616": "A1232",
+    "6015359056795789184": "A1233",
+    "6016438674132177920": "A1233",
+    "6018243007083107072": "A13002",
+    "6019402957506006656": "A13010",
+    "6021246769784240896": "A13013",
+    "6025949174878129024": "A13100",
+    "6028994302346681600": "A131112",
+    "6030610824957444608": "A13120",
+    "6033303911240361984": "A13131",
+    "6033544081458912640": "A13131",
+    "6052837937894733312": "A20000",
+    "6052953661503413760": "A20000",
+    "6053579524099564800": "A20001",
+    "6054208891464839680": "A20002",
+    "6054239505994572288": "A20002",
+    "6054434841086093056": "A20002",
+    "6054893234348979968": "A20003",
+    "6055487314208780288": "A20010",
+    "6055508685966304896": "A20010",
+    "6055652137882623360": "A20010",
+    "6057630296752492928": "A20020",
+    "6059150921330462208": "A20023",
+    "6061867848937261056": "A20100",
+    "6061871765948034816": "A20100",
+    "6063411116565680000": "A20102",
+    "6064385318223346304": "A2011",
+    "6067035033845363456": "A2012",
+    "6073261813022944256": "A2021",
+    "6073496657523301376": "A2021",
+    "6074740656157842944": "A2021",
+    "6081954959954291072": "A2030",
+    "6082895184136672384": "A2031",
+    "6115380495693286528": "A212",
+    "6134461248688568960": "A221",
+    "6143550224116197120": "A222",
+    "6166036542572497280": "A230",
+    "6208580495745814144": "A301",
+    "6219236721921128960": "A302",
+    "6232166665128798592": "A303",
+    "6280877405357176832": "A321",
+    "6328150495475965696": "A332",
+    "656723387441072896": "1020",
+    "6662152750421020928": "B203",
+    "6666435932324866304": "B210",
+    "6728942068858632576": "B2230",
+    "6733575548310403584": "B22321",
+    "6734557446576468736": "B22322",
+    "6738082755693546624": "B230",
+    "6743843784306865024": "B230",
+    "6760786777471164032": "B23221",
+    "6761380341963595776": "B23222",
+    "6854256535807511552": "B320",
+    "6872135591310580096": "B322",
+    "6881946189962314880": "B330",
+    "890176712772321408": "1202",
+    "960731583653627904": "1222"
+  }
+}

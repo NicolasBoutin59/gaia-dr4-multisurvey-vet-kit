@@ -363,12 +363,19 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mode"], "dry-run")
-        self.assertEqual(rep["version"], "1.2.3")
+        self.assertEqual(rep["version"], "1.2.4")
         self.assertEqual(rep["overall_status"], "OK")
         self.assertTrue(rep["offline_validation"]["offline_checks_pass"])
         self.assertTrue(rep["offline_validation"]["external_validation_json_present"])
+        self.assertTrue(rep["offline_validation"]["parquet_rowgroup_index_present"])
+        self.assertTrue(rep["offline_validation"]["companion_toolkit_sha256_match"])
+        self.assertTrue(rep["offline_validation"]["multiplicity_ledger_primary_pass"])
+        self.assertEqual(rep["offline_validation"]["multiplicity_ledger_n_tests"], 51)
+        self.assertTrue(rep["offline_validation"]["predictive_q_outlier_audit_present"])
         self.assertEqual(rep["offline_validation"]["external_validation_n_public_stars"], 657)
         self.assertEqual(rep["offline_validation"]["external_validation_withheld_used"], 0)
+        self.assertEqual(rep["offline_validation"]["parquet_rowgroup_index_n_stars"], 657)
+        self.assertEqual(rep["offline_validation"]["parquet_rowgroup_index_withheld_used"], 0)
         self.assertEqual(rep["offline_validation"]["public_nss_open_ids_count"], 657)
         self.assertEqual(rep["offline_validation"]["withheld_followup_ids_count"], 32)
         self.assertEqual(rep["offline_validation"]["private_blocklist_overlap"], 0)
@@ -680,6 +687,111 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertAlmostEqual(fit["model_shift_and_amplitude"]["recovered_amplitude_scale"], 0.93, delta=0.025)
         self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][0], 2.14, delta=0.04)
         self.assertAlmostEqual(fit["model_shift_and_amplitude"]["fitted_shift_dx_dy_px"][1], -0.65, delta=0.04)
+
+    def test_companion_toolkit_sha256_and_bytes_parity(self) -> None:
+        import hashlib
+
+        ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
+        ct = ev["companion_toolkit"]
+        kit_bytes = KIT_SCRIPT.read_bytes()
+        self.assertEqual(ct["version"], kit.__version__)
+        self.assertEqual(ct["bytes"], len(kit_bytes))
+        self.assertEqual(ct["sha256"], hashlib.sha256(kit_bytes).hexdigest())
+        self.assertEqual(ct["self_test_status"], "28/28 PASS")
+        self.assertEqual(ct["total_tests_status"], "50/50 PASS")
+
+    def test_multiplicity_ledger_51_tests_and_bonferroni_24_primary(self) -> None:
+        ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
+        ml = ev["multiplicity_ledger"]
+        self.assertEqual(ml["n_total_formal_tests"], 51)
+        tests = ml["tests"]
+        self.assertEqual(len(tests), 51)
+        alpha = 0.05 / 51.0
+        self.assertAlmostEqual(ml["global_bonferroni_alpha"], alpha, places=8)
+        counts: dict[str, int] = {}
+        for row in tests:
+            cls = row["class"]
+            counts[cls] = counts.get(cls, 0) + 1
+            self.assertEqual(row["passes_bonferroni"], float(row["p_value"]) < alpha)
+        self.assertEqual(counts["primary_confirmatory"], 24)
+        self.assertEqual(counts["sensitivity_subgroup"], 18)
+        self.assertEqual(counts["bulk_core_qualification"], 5)
+        self.assertEqual(counts["exploratory_per_survey"], 4)
+        prim = [r for r in tests if r["class"] == "primary_confirmatory"]
+        self.assertTrue(all(float(r["p_value"]) < alpha for r in prim))
+        weakest_p = max(float(r["p_value"]) for r in prim)
+        self.assertAlmostEqual(weakest_p, 3.05e-5, places=7)
+        self.assertGreater(alpha / weakest_p, 32.0)
+
+    def test_degenerate_heldout_predictive_q_outlier_audit(self) -> None:
+        ext = json.loads((REPO_ROOT / "data" / "gaia_dr4_bit20_external_validation_v1.json").read_text(encoding="utf-8"))
+        ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
+        aud_ext = ext["test_a_paired_within_star_gaia_dr4"]["A3_before_vs_after_masking_bit20_purity_and_orbits"][
+            "predictive_Q_55_45_n_cln_ge_8"
+        ]["degenerate_heldout_mean_outlier_audit"]
+        aud_ev = ev["pillars"]["pillar_4_gaia_dr4_rvs_joint_bit20_valid_and_bit54_scaling"][
+            "gaia_dr4_bit20_empirical_and_external_validation"
+        ]["test_a_paired_loo_keplerian_and_purity"]["before_vs_after_masking_bit20"][
+            "degenerate_heldout_mean_outlier_audit"
+        ]
+        self.assertEqual(aud_ext, aud_ev)
+        self.assertEqual(aud_ext["n_stars"], 373)
+        star = aud_ext["single_dominant_near_singular_star"]
+        self.assertEqual(star["source_id"], "5833628235958054400")
+        self.assertEqual(star["n_train"], 4)
+        self.assertLess(star["q_after"], -500000.0)
+        self.assertGreater(aud_ext["mean_after_excluding_single_near_singular_star"], 0.35)
+        self.assertGreater(aud_ext["trimmed_5pct_mean_before_after"][1], aud_ext["trimmed_5pct_mean_before_after"][0])
+
+        # Exercise repro.chrono_predictive_q on a well-sampled clean synthetic binary (Q > 0.90)
+        per, ecc, tp_tcb = 200.0, 0.25, 2800.0
+        ts = [2000.0 + 31.0 * i for i in range(12)]
+        ys = []
+        for i, t in enumerate(ts):
+            phi = repro._kepler_design_row(t, per, ecc, tp_tcb)
+            ys.append(-10.0 * phi[0] + 22.0 * phi[1] - 11.0 * phi[2] + (0.3 if i % 2 == 0 else -0.3))
+        q_ok = repro.chrono_predictive_q(ts, ys, [1.0] * 12, per, ecc, tp_tcb)
+        self.assertIsNotNone(q_ok)
+        self.assertGreater(q_ok["q"], 0.95)
+
+        # Exercise phase-aliased 4-epoch training split -> ill-conditioned high cond_proxy & negative Q explosion
+        ts_bad = [2000.0, 2001.5, 2003.0, 2004.5, 2050.0, 2090.0, 2130.0, 2170.0]
+        noise_bad = [0.0, 5.0, -6.0, 2.0, 0.0, 0.0, 0.0, 0.0]
+        ys_bad = []
+        for i, t in enumerate(ts_bad):
+            phi = repro._kepler_design_row(t, per, ecc, tp_tcb)
+            ys_bad.append(-10.0 * phi[0] + 22.0 * phi[1] - 11.0 * phi[2] + noise_bad[i])
+        q_bad = repro.chrono_predictive_q(ts_bad, ys_bad, [1.0] * 8, per, ecc, tp_tcb)
+        self.assertIsNotNone(q_bad)
+        self.assertGreater(q_bad["cond_proxy"], 500.0)
+        self.assertLess(q_bad["q"], -100.0)
+
+    def test_parquet_rowgroup_index_sparse_memfile_and_profiles(self) -> None:
+        idx_path = REPO_ROOT / "data" / "esa_dr4_parquet_rowgroup_index_v1.json"
+        self.assertTrue(idx_path.exists())
+        idx = json.loads(idx_path.read_text(encoding="utf-8"))
+        self.assertEqual(idx["schema"], "esa_dr4_parquet_rowgroup_index.1")
+        self.assertEqual(idx["n_public_open_nss_stars"], 657)
+        self.assertEqual(idx["n_withheld_active_targets_used"], 0)
+        self.assertEqual(len(idx["star_regions"]), 657)
+        self.assertEqual(repro._check_unsafe_ints(idx), [])
+
+        # SparseMemFile exact slicing + coalesce_ranges + unfetched gap guard
+        self.assertEqual(repro.coalesce_ranges([(0, 100), (150, 300), (1000000, 1000500)], max_gap=100), [(0, 300), (1000000, 1000500)])
+        smf = repro.SparseMemFile(100, [(10, b"ABCDEFGHIJ"), (80, b"0123456789")])
+        smf.seek(12)
+        buf = bytearray(5)
+        self.assertEqual(smf.readinto(buf), 5)
+        self.assertEqual(bytes(buf), b"CDEFG")
+        smf.seek(50)
+        with self.assertRaises(IOError):
+            smf.readinto(bytearray(4))
+
+        # Profile resolution contract
+        self.assertEqual(repro.resolve_profile_params("smoke", None, None, False), ("smoke", 50, 25, False))
+        self.assertEqual(repro.resolve_profile_params("medium", None, None, False), ("medium", 250, 50, False))
+        self.assertEqual(repro.resolve_profile_params("full", None, None, False), ("full", 2500, 657, True))
+        self.assertEqual(repro.resolve_profile_params("medium", 120, None, False), ("medium", 120, 50, False))
 
 
 if __name__ == "__main__":
