@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this verification toolkit or public evidence tables in your research, please cite the companion paper below."
 title: "gaia-dr4-multisurvey-vet-kit: Zero-Dependency Verification Toolkit for Gaia DR4 and Multi-Survey Time-Domain Artifact Screening"
 type: software
-version: "1.2.5"
-date-released: "2026-12-29"
+version: "1.2.9"
+date-released: "2026-12-31"
 license: MIT
 repository-code: "https://github.com/NicolasBoutin59/gaia-dr4-multisurvey-vet-kit"
 url: "https://hub.valency.io/works/W_kumw329s"
@@ -23,7 +23,7 @@ keywords:
   - "artifact screening"
 preferred-citation:
   type: article
-  title: "Five Operational Artifact Traps in Gaia DR4 and Multi-Survey Time-Domain Photometry: Same-Transit Focal-Plane Consistency, TESS Sector 110 Pointing Controls, and Cross-Survey Hygiene"
+  title: "Vetting Gaia DR4 Time Series with Same-Transit Photometry, Astrometric Diagnostics, and Radial-Velocity Residuals"
   authors:
     - family-names: "Boutin"
       given-names: "Nicolas"

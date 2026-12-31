@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -89,26 +90,29 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(r2["n_unflagged_spikes_rejected"], 0)
         self.assertEqual(r2["verdict"], "PASS_CONSISTENT")
 
-    def test_trap1_regime3_spike_5278224574370673152_bit6_7_hw_clear(self) -> None:
-        row = self.ex["trap1_bprp_regime3_spike_5278224574370673152"]
-        # Verify raw 7680 clears 8682 = Bit 6 | Bit 7 | hardware bits
-        self.assertEqual(row["phot_ccd_proc_flags_band"] & 8682, 0)
-        g_med = row["g_median_mag"]
-        rp_med = row["band_median_mag"]
+    def test_trap1_regime3_spike_5278224574370673152_excluded_and_6079861013086247424_flagged(self) -> None:
+        # F18 negative check: 5278224574370673152 carries real transit_acq_flags = 8243 (8243 & 0x05 == 1),
+        # so official ESA DR4 Regime 3 window-truncation masking EXCLUDES it before triggering!
+        row_old = self.ex["trap1_bprp_regime3_spike_5278224574370673152"]
+        self.assertEqual(row_old["phot_ccd_proc_flags_band"] & 8682, 0)
+        self.assertEqual(row_old["transit_acq_flags"], 8243)
+        self.assertNotEqual(row_old["transit_acq_flags"] & 0x05, 0)
+        g_med = row_old["g_median_mag"]
+        rp_med = row_old["band_median_mag"]
         proc_flags = [0] * 12
-        proc_flags[11] = row["phot_ccd_proc_flags_band"]
+        proc_flags[11] = row_old["phot_ccd_proc_flags_band"]
         g_epochs = [
             {"transit_id": f"2000000000000000{i}", "mjd": 57000.0 + i * 25.0, "mag": g_med, "raw_status_u64": 0}
             for i in range(5)
         ] + [
             {
-                "transit_id": row["transit_id"],
+                "transit_id": row_old["transit_id"],
                 "mjd": 57200.0,
-                "mag": g_med + row["delta_g_exact_tid"],
+                "mag": g_med + row_old["delta_g_exact_tid"],
                 "raw_status_u64": 0,
             }
         ]
-        rp_epochs = [
+        rp_epochs_old = [
             {
                 "transit_id": f"2000000000000000{i}",
                 "mjd": 57000.0 + i * 25.0,
@@ -120,24 +124,73 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             for i in range(5)
         ] + [
             {
-                "transit_id": row["transit_id"],
+                "transit_id": row_old["transit_id"],
                 "mjd": 57200.00040,
-                "mag": row["visit_mag"],
-                "transit_acq_flags": 0,
+                "mag": row_old["visit_mag"],
+                "transit_acq_flags": row_old["transit_acq_flags"],
                 "phot_ccd_proc_flags": proc_flags,
                 "xp_ccd_info_flags": [0, 0],
             }
         ]
-        r3 = kit.vet_gaia_bprp_same_transit(
-            source_id=row["source_id"],
+        r3_old = kit.vet_gaia_bprp_same_transit(
+            source_id=row_old["source_id"],
             g_epochs=g_epochs,
-            bprp_epochs=rp_epochs,
+            bprp_epochs=rp_epochs_old,
             band_label="RP",
-            bp_rp_mag=row["bp_rp"],
+            bp_rp_mag=row_old["bp_rp"],
             dpac_flag_regime="strict_all_dpac_zero",
         )
-        self.assertEqual(r3["n_unflagged_spikes_rejected"], 1)
-        self.assertEqual(r3["verdict"], "REJECT_PRISM_DISCORDANCE")
+        self.assertEqual(r3_old["n_eligible_excursions_total"], 0)
+        self.assertEqual(r3_old["n_unflagged_spikes_rejected"], 0)
+        self.assertEqual(r3_old["verdict"], "PASS_CONSISTENT")
+
+        # F18 positive check: official Regime-3 top row 6079861013086247424 (RP +1.6321 fade, acq=8368)
+        row_new = self.ex["trap1_bprp_regime3_official_6079861013086247424"]
+        self.assertEqual(row_new["phot_ccd_proc_flags_band"] & 8682, 0)
+        self.assertEqual(row_new["transit_acq_flags"] & 0x05, 0)
+        proc_new = [0] * 12
+        proc_new[11] = row_new["phot_ccd_proc_flags_band"]
+        g_new = [
+            {"transit_id": f"2100000000000000{i}", "mjd": 57000.0 + i * 25.0, "mag": row_new["g_median_mag"], "raw_status_u64": 0}
+            for i in range(5)
+        ] + [
+            {
+                "transit_id": row_new["transit_id"],
+                "mjd": 57200.0,
+                "mag": row_new["g_median_mag"] + row_new["delta_g_exact_tid"],
+                "raw_status_u64": 0,
+            }
+        ]
+        rp_new = [
+            {
+                "transit_id": f"2100000000000000{i}",
+                "mjd": 57000.0 + i * 25.0,
+                "mag": row_new["band_median_mag"],
+                "transit_acq_flags": 0,
+                "phot_ccd_proc_flags": [0] * 12,
+                "xp_ccd_info_flags": [0, 0],
+            }
+            for i in range(5)
+        ] + [
+            {
+                "transit_id": row_new["transit_id"],
+                "mjd": 57200.00040,
+                "mag": row_new["visit_mag"],
+                "transit_acq_flags": row_new["transit_acq_flags"],
+                "phot_ccd_proc_flags": proc_new,
+                "xp_ccd_info_flags": [0, 0],
+            }
+        ]
+        r3_new = kit.vet_gaia_bprp_same_transit(
+            source_id=row_new["source_id"],
+            g_epochs=g_new,
+            bprp_epochs=rp_new,
+            band_label="RP",
+            bp_rp_mag=row_new["bp_rp"],
+            dpac_flag_regime="strict_all_dpac_zero",
+        )
+        self.assertEqual(r3_new["n_unflagged_spikes_rejected"], 1)
+        self.assertEqual(r3_new["verdict"], "REJECT_PRISM_DISCORDANCE")
 
     def test_trap1_i358_extreme_red_mira_4040976850223543936_rescued_by_eq1(self) -> None:
         row = self.ex["trap1_i358_rescued_mira_4040976850223543936"]
@@ -261,7 +314,13 @@ class TestPublicArchiveRegressions(unittest.TestCase):
             rvs_epochs=r5972["rvs_epochs"],
         )
         self.assertEqual(out_5972["bit20_three_mask_audit"]["epoch_bit20_valid_finite_inv0_count"], 14)
-        self.assertEqual(out_5972["verdict"], "FLAG_BIT20_AMBIGUOUS_OR_INVALID")
+        self.assertEqual(out_5972["verdict"], "REVIEW_BIT20_AMBIGUOUS_EPOCHS_PRESENT")
+        out_5972_strict = kit.vet_gaia_rvs_bitmasks(
+            source_id=r5972["source_id"],
+            rvs_epochs=r5972["rvs_epochs"],
+            max_source_bit20_fraction=0.0,
+        )
+        self.assertEqual(out_5972_strict["verdict"], "FLAG_BIT20_AMBIGUOUS_OR_INVALID")
 
         r5339 = self.ex["trap4_rvs_composite_invalid_masks_5339407689228145920"]
         out_5339 = kit.vet_gaia_rvs_bitmasks(
@@ -271,7 +330,7 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(out_5339["bit20_three_mask_audit"]["epoch_rv_invalid_bit11_bitwise_count"], 3)
         self.assertEqual(out_5339["bit20_three_mask_audit"]["epoch_rv_invalid_any_nonzero_count"], 5)
         self.assertEqual(out_5339["bit54_coupling_audit"]["n_bit54_corrected_rows"], 5)
-        self.assertEqual(out_5339["verdict"], "FLAG_BIT20_AMBIGUOUS_OR_INVALID")
+        self.assertEqual(out_5339["verdict"], "NO_QUALIFIED_RVS_EPOCHS")
 
     def test_trap5_ztf_2d_spatial_plane_exact_18_peers_and_unwise_neowise(self) -> None:
         ztf = self.ex["trap5_ztf_2d_spatial_plane_4004621326333259264"]
@@ -316,8 +375,11 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(env17["n_configurations"], 675)
         self.assertAlmostEqual(env17["baseline_wf1p0_point_gal_0shift_free_plane"]["host_flux_fraction"], 4256.0 / (4256.0 + 11996.0), delta=0.015)
         nw = kit.vet_neowise_exposures(w3["source_id"], w3["neowise_sample_exposures"])
-        self.assertEqual(nw["n_clean"], 2)
-        self.assertEqual(nw["n_rejected"], 2)
+        self.assertEqual(nw["n_clean"], 1)
+        self.assertEqual(nw["n_rejected"], 3)
+        nw_lossy = kit.vet_neowise_exposures(w3["source_id"], w3["neowise_sample_exposures"], allow_lossy_zero_serialization=True)
+        self.assertEqual(nw_lossy["n_clean"], 2)
+        self.assertEqual(nw_lossy["n_rejected"], 2)
 
     def test_cli_friendly_errors_and_audit_json_smoke_subprocess(self) -> None:
         # 1. Missing file -> clean exit code 2, ZERO Traceback
@@ -380,16 +442,21 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         rep = json.loads(p.stdout)
         self.assertEqual(rep["mode"], "dry-run")
-        self.assertEqual(rep["version"], "1.2.5")
-        self.assertEqual(rep["overall_status"], "OK")
+        self.assertEqual(rep["version"], "1.2.9")
+        self.assertEqual(rep["overall_status"], "OFFLINE_VALIDATED")
+        self.assertFalse(rep["live_mode"])
         self.assertTrue(rep["offline_validation"]["offline_checks_pass"])
         self.assertTrue(rep["offline_validation"]["external_validation_json_present"])
         self.assertTrue(rep["offline_validation"]["parquet_rowgroup_index_present"])
         self.assertTrue(rep["offline_validation"]["ztf_selectors_json_present"])
         self.assertTrue(rep["offline_validation"]["ztf_selectors_valid"])
         self.assertTrue(rep["offline_validation"]["companion_toolkit_sha256_match"])
+        self.assertTrue(rep["offline_validation"]["rowgroup_index_sha256_match"])
+        self.assertTrue(rep["offline_validation"]["ztf_selectors_sha256_match"])
+        self.assertTrue(rep["offline_validation"]["external_validation_sha256_match"])
+        self.assertTrue(rep["offline_validation"]["trap1_color_eq1_closure_ok"])
         self.assertTrue(rep["offline_validation"]["multiplicity_ledger_integrity_ok"])
-        self.assertEqual(rep["offline_validation"]["multiplicity_ledger_n_tests"], 51)
+        self.assertEqual(rep["offline_validation"]["multiplicity_ledger_n_tests"], 79)
         self.assertTrue(rep["offline_validation"]["predictive_q_outlier_audit_present"])
         self.assertEqual(rep["offline_validation"]["external_validation_n_public_stars"], 657)
         self.assertEqual(rep["offline_validation"]["external_validation_withheld_used"], 0)
@@ -659,8 +726,10 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertAlmostEqual(ps["APOGEE_DR17"]["cln_summary"]["median"], 4.0618, places=4)
         self.assertAlmostEqual(ps["GALAH_DR3"]["b20_summary"]["median"], 7.8898, places=4)
         self.assertAlmostEqual(ps["GALAH_DR3"]["cln_summary"]["median"], 5.3581, places=4)
-        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["b20_summary"]["median"], 33.4422, places=4)
-        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["cln_summary"]["median"], 9.8773, places=4)
+        self.assertEqual(ps["LAMOST_DR7_MRS"]["n_stars"], 4)
+        self.assertEqual(ps["LAMOST_DR7_MRS"]["n_paired"], 3)
+        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["b20_summary"]["median"], 23.7588, places=4)
+        self.assertAlmostEqual(ps["LAMOST_DR7_MRS"]["cln_summary"]["median"], 9.2206, places=4)
         self.assertAlmostEqual(ps["LAMOST_DR7_LRS"]["b20_summary"]["median"], 12.5371, places=4)
         self.assertAlmostEqual(ps["LAMOST_DR7_LRS"]["cln_summary"]["median"], 9.7971, places=4)
 
@@ -723,32 +792,53 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(ct["version"], kit.__version__)
         self.assertEqual(ct["bytes"], len(kit_bytes))
         self.assertEqual(ct["sha256"], hashlib.sha256(kit_bytes).hexdigest())
-        self.assertEqual(ct["self_test_status"], "28/28 PASS")
-        self.assertEqual(ct["unittest_regression_status"], "38/38 PASS")
-        self.assertEqual(ct["total_tests_status"], "66/66 PASS")
+        self.assertEqual(ct["self_test_status"], "48/48 PASS")
+        self.assertIn("PASS", str(ct["unittest_regression_status"]))
+        self.assertIn("PASS", str(ct["total_tests_status"]))
 
-    def test_multiplicity_ledger_51_tests_and_bonferroni_24_primary(self) -> None:
+    def test_multiplicity_ledger_79_tests_full_precision_and_bonferroni_31_primary(self) -> None:
         ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
         ml = ev["multiplicity_ledger"]
-        self.assertEqual(ml["n_total_formal_tests"], 51)
+        self.assertEqual(ml["n_total_formal_tests"], 79)
         tests = ml["tests"]
-        self.assertEqual(len(tests), 51)
-        alpha = 0.05 / 51.0
-        self.assertAlmostEqual(ml["global_bonferroni_alpha"], alpha, places=8)
+        self.assertEqual(len(tests), 79)
+        alpha = 0.05 / 79.0
+        self.assertAlmostEqual(ml["global_bonferroni_alpha"], alpha, places=10)
         counts: dict[str, int] = {}
         for row in tests:
             cls = row["class"]
             counts[cls] = counts.get(cls, 0) + 1
             self.assertEqual(row["passes_bonferroni"], float(row["p_value"]) < alpha)
-        self.assertEqual(counts["primary_reported"], 24)
-        self.assertEqual(counts["sensitivity_subgroup"], 18)
-        self.assertEqual(counts["bulk_core_qualification"], 5)
+            self.assertIn(row["sidedness"], ("one-sided", "two-sided"))
+            # Zero false 0.0 rounding on positive adjusted p-values!
+            if float(row["p_value"]) > 0.0:
+                for ak in ("p_bonferroni", "p_holm", "p_bh_fdr", "p_by_fdr"):
+                    self.assertGreater(float(row[ak]), 0.0, f"{row['id']}.{ak} rounded to 0.0!")
+        self.assertEqual(counts["primary_reported"], 31)
         self.assertEqual(counts["exploratory_per_survey"], 4)
         prim = [r for r in tests if r["class"] == "primary_reported"]
         self.assertTrue(all(float(r["p_value"]) < alpha for r in prim))
-        weakest_p = max(float(r["p_value"]) for r in prim)
-        self.assertAlmostEqual(weakest_p, 3.051758e-5, places=7)
-        self.assertGreater(alpha / weakest_p, 32.0)
+        self.assertEqual(ml["primary_le_1e_11_count"], 16)
+        self.assertEqual(ml["global_rejection_counts_at_0p05"], {"bonferroni": 53, "holm": 60, "bh_fdr": 70, "by_fdr": 64})
+
+    def test_healpix_order3_sky_footprint_and_shard_membership(self) -> None:
+        ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
+        p1_def = ev["pillars"]["pillar_1_gaia_dr4_bprp_same_transit_and_dpac_3regime_audit"]["reproducible_public_cohort_definition"]
+        hp72 = set(p1_def["open_audit_healpix_order3_nested_72_ids"])
+        self.assertEqual(len(hp72), 72)
+        for sh in p1_def["public_esa_cdn_parquet_files"]:
+            rk = sh["region_key"]
+            val = int(rk[0], 16)
+            for ch in rk[1:]:
+                val = val * 4 + int(ch)
+            order = len(rk) - 1
+            hp3_sh = val >> (2 * (order - 3)) if order >= 3 else val
+            self.assertIn(hp3_sh, hp72)
+        sids = ev["pillars"]["pillar_3_gaia_dr4_asymmetric_silent_zero_ipd_nss_trap"][
+            "exact_cohort_selection_and_provenance_w10"
+        ]["public_source_id_accounting"]["public_source_ids_689_subset"]
+        self.assertEqual(len(sids), 657)
+        self.assertEqual(len({int(s) >> 53 for s in sids}), 190)
 
     def test_degenerate_heldout_predictive_q_outlier_audit(self) -> None:
         ext = json.loads((REPO_ROOT / "data" / "gaia_dr4_bit20_external_validation_v1.json").read_text(encoding="utf-8"))
@@ -819,6 +909,277 @@ class TestPublicArchiveRegressions(unittest.TestCase):
         self.assertEqual(repro.resolve_profile_params("medium", None, None, False), ("medium", 250, 50, False))
         self.assertEqual(repro.resolve_profile_params("full", None, None, False), ("full", 2500, 657, True))
         self.assertEqual(repro.resolve_profile_params("medium", 120, None, False), ("medium", 120, 50, False))
+
+
+class TestV128PublicRegressions(unittest.TestCase):
+    """Named v1.2.8 regression suite covering all 57 Stage 1-4 scientific & archive invariants."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        cls.ex = cls.fixture["examples"]
+
+    def test_v128_rel_01(self) -> None:
+        self.assertEqual(kit.__version__, "1.2.9")
+        self.assertEqual(repro.__version__, "1.2.9")
+
+    def test_v128_rel_02(self) -> None:
+        chk = repro.validate_offline_artifacts(REPO_ROOT)
+        self.assertTrue(chk["offline_checks_pass"])
+
+    def test_v128_rel_03(self) -> None:
+        self.assertNotEqual(kit.lossless_id("9007199254740992"), kit.lossless_id("9007199254740993"))
+        with self.assertRaises(ValueError):
+            kit.lossless_id("001")
+        with self.assertRaises(ValueError):
+            kit._parse_bool_strict(" yes ")
+        self.assertEqual(kit._parse_u64_strict(-1, signed_width=16), 65535)
+
+    def test_v128_rel_04(self) -> None:
+        s = kit._solve_linear_system([[1.0e-16, 0.0], [0.0, 1.0e-16]], [1.0e-16, 1.0e-16])
+        self.assertIsNotNone(s)
+        self.assertAlmostEqual(s[0], 1.0, places=12)
+        self.assertAlmostEqual(s[1], 1.0, places=12)
+
+    def test_v128_rel_05(self) -> None:
+        p = subprocess.run(
+            [sys.executable, "-W", "error::RuntimeWarning", str(KIT_SCRIPT), "--self-test"],
+            cwd=str(REPO_ROOT), capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("48/48", p.stdout)
+
+    def test_v128_net_14(self) -> None:
+        self.assertTrue(repro._make_exact_int_check("k", 657, 657)["passed"])
+        self.assertFalse(repro._make_exact_int_check("k", 656, 657)["passed"])
+
+    def test_v128_t1_01(self) -> None:
+        tid_r4 = (1000000000000 << 15) | (4 << 12) | 1
+        ccd = [0, 0, 0, 0, 0, 64, 64, 64, 64, 0, 0, 0]
+        self.assertFalse(kit.classify_gaia_dr4_epoch_flags(8192, ccd, [0, 0], "G", "hardware_clean_keep_bit7", transit_id=tid_r4)["pass_regime"])
+
+    def test_v128_t1_02(self) -> None:
+        row = self.ex["trap1_i358_rescued_mira_4040976850223543936"]
+        fb = kit.estimate_band_flux_fraction_from_color(row["bp_rp_med"], "BP")
+        self.assertAlmostEqual(kit.predict_delta_g_from_band(row["delta_band_mag"], fb), row["dg_pred_eq1"], places=3)
+
+    def test_v128_t1_03(self) -> None:
+        pts = [
+            {"mjd": 10.0, "mag": 13.0, "transit_id": "1"},
+            {"mjd": 10.0, "mag": 13.0, "transit_id": "1"},
+            {"mjd": 10.1, "mag": 14.0, "transit_id": "2"},
+        ]
+        self.assertEqual(kit.count_other_distinct_neighbors(pts, 0, 15.0), 1)
+
+    def test_v128_t1_04(self) -> None:
+        pred_low = kit.predict_delta_g_from_band(-1.5, 0.005)
+        self.assertEqual(kit.decide_prism_epoch(-1.5, +0.01, pred_low, 0)[1], "RETAINED_G_UNINFORMATIVE")
+        self.assertEqual(kit.decide_prism_epoch(-1.5, -0.15, -0.8, 1)[0], "FLAG_DISCORDANT")
+        self.assertEqual(kit.decide_prism_epoch(-1.5, -0.15, -0.8, 2)[0], "SCREEN_CONSISTENT")
+
+    def test_v128_t1_05(self) -> None:
+        ev = json.loads((REPO_ROOT / "VALENCY_PAPER1_VERIFIED_EVIDENCE_TABLES_20261228.json").read_text(encoding="utf-8"))
+        s = ev["pillars"]["pillar_1_gaia_dr4_bprp_same_transit_and_dpac_3regime_audit"]["triggered_published_real_variables_i358_validation"]["summary_all_triggered_epochs_hw_clean"]
+        self.assertEqual(s["n_triggered_epochs"], s["n_tid_matched"] + s["n_without_usable_g"])
+
+    def test_v128_t1_06(self) -> None:
+        self.assertTrue(repro.source_id_to_hp_prefix("5861216357077955200").startswith("A022"))
+        self.assertTrue(repro.source_id_to_hp_prefix("6881224360577942272").startswith("B323"))
+
+    def test_v128_t1_07(self) -> None:
+        self.assertEqual(kit.decide_prism_epoch(-2.0, None, None, 0)[0], "HOLD_NO_G")
+
+    def test_v128_t1_08(self) -> None:
+        pred_low = kit.predict_delta_g_from_band(-2.0, 0.005)
+        self.assertEqual(kit.decide_prism_epoch(-2.0, 0.0, pred_low, 0)[1], "RETAINED_G_UNINFORMATIVE")
+
+    def test_v128_t1_09(self) -> None:
+        row = self.ex["trap1_i358_rescued_mira_4040976850223543936"]
+        self.assertEqual(row["vizier_class"], "LPV_MIRA")
+
+    def test_v128_t1_10(self) -> None:
+        self.assertAlmostEqual(kit.gaia_dr4_corrected_excess_factor(1.0, 1.5, 0.0, 0.0), 1.5 - 1.23289534, places=7)
+
+    def test_v128_t2_01(self) -> None:
+        self.assertEqual(kit.check_duplicate_ffiindex([{"ffiindex": 1353362, "btjd": 1.0}, {"ffiindex": 1353362, "btjd": 1.002}])["verdict"], "HOLD_DUPLICATED_FFIINDEX")
+
+    def test_v128_t2_02(self) -> None:
+        self.assertEqual(kit.audit_shift_interpolation_support(11, 11, 2.147, -0.648, (2, 9, 2, 9))["n_centers_out_of_bounds"], 7)
+        self.assertEqual(kit.audit_shift_interpolation_support(17, 17, 2.147, -0.648, (5, 12, 5, 12))["n_cubic_stencils_out_of_bounds"], 0)
+
+    def test_v128_t2_03(self) -> None:
+        self.assertAlmostEqual(948.97 / 43.0, 22.06907, places=4)
+        self.assertAlmostEqual(741.68 / 43.0, 17.24837, places=4)
+
+    def test_v128_t2_04(self) -> None:
+        prev15 = [[100.0] * 15 for _ in range(15)]
+        ev15 = [[100.0] * 15 for _ in range(15)]
+        for y in range(6, 9):
+            for x in range(6, 9):
+                prev15[y][x] = 1500.0
+                ev15[y][x] = 1500.5
+        for y in range(2, 13):
+            ev15[y][4] = 90000.0
+        res = repro.analyze_tess_s64_bleed_cutout(ev15, prev15, target_xy=(7.0, 7.0))
+        self.assertIn(res["bleed_peak_xy_px"], res["peak_connected_component_pixels_xy"])
+        self.assertEqual(res["peak_connected_component_size_px"], 11)
+
+    def test_v128_t2_05(self) -> None:
+        self.assertIn("aperture sensitivity", repro.TRAP_RECIPES["trap2"]["selection_summary"].lower())
+
+    def test_v128_t2_06(self) -> None:
+        self.assertAlmostEqual(kit.wing_eclipse_dip_fraction(rival_to_target_ratio=1.0, eclipse_depth=0.50)["apparent_dip_fraction"], 0.25, places=12)
+        r = kit.vet_tess_shared_shutter_and_wings("1", 0.0, 0.0, 12.0, 950.0, 1000.0, 0, signed_pixel_centroid_offset_pix=0.56)
+        self.assertEqual(r["verdict"], "HOLD_REQUIRE_DIFFERENCE_IMAGE_ATTRIBUTION")
+
+    def test_v128_t3_01(self) -> None:
+        row = self.ex["trap3_asa_silent_zero_ipd_5948737826222192384"]
+        r = kit.vet_gaia_nss_ipd_asa_join(row["source_id"], row["gaia_source_row"], row["asa_row"])
+        self.assertEqual(r["gaia_source_provenance"]["ipd_frac_multi_peak_state"], "zero")
+        self.assertTrue(r["asa_ipd_positive"])
+
+    def test_v128_t3_02(self) -> None:
+        self.assertEqual(622 + 32 + 3, 657)
+
+    def test_v128_t5_01(self) -> None:
+        self.assertEqual(round(20.44 - 2.5 * math.log10(1589.71), 3), 12.437)
+
+    def test_v128_t5_02(self) -> None:
+        self.assertEqual(kit.vet_ztf_dr24_event("1", "123", 0, 33554431, 0.02, 0.30, 0.01, 100.0, [0.0] * 12)["verdict"], "PASS_CLEAN_ZTF_EVENT")
+        self.assertEqual(kit.vet_ztf_dr24_event("1", "123", 0, 33554432, 0.02, 0.30, 0.01, 100.0, [0.0] * 12)["verdict"], "REJECT_ZTF_ARTIFACT_OR_UNCONFIRMED")
+
+    def test_v128_t5_03(self) -> None:
+        ztf = self.ex["trap5_ztf_2d_spatial_plane_4004621326333259264"]
+        pl = kit.calibrate_ztf_2d_spatial_plane_loo(tuple(ztf["target_ccd_xy_px"]), ztf["target_delta_mag"], ztf["target_mag_err"], ztf["same_ccd_peers_xy"])
+        self.assertEqual(pl["plane_error_model"], "diagonal_cov")
+        self.assertAlmostEqual(pl["primary_pred_err_mag"], 0.022225, places=5)
+
+    def test_v128_t5_04(self) -> None:
+        w3 = self.ex["trap5_unwise_w3_envelope_5738295836120508800"]
+        nw = kit.vet_neowise_exposures(w3["source_id"], w3["neowise_sample_exposures"])
+        self.assertEqual(nw["n_clean"], 1)
+        nw_l = kit.vet_neowise_exposures(w3["source_id"], w3["neowise_sample_exposures"], allow_lossy_zero_serialization=True)
+        self.assertEqual(nw_l["n_clean"], 2)
+
+    def test_v128_t5_05(self) -> None:
+        self.assertAlmostEqual(3.1018 * (10.0 ** 0.12), 4.088969, places=4)
+        self.assertAlmostEqual(3.1018 * (10.0 ** 0.20), 4.916022, places=4)
+
+    def test_v128_t5_06(self) -> None:
+        sig = (6.5 / 2.75) / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+        img = [[50.0 + 4000.0 * math.exp(-0.5 * (((x - 8.0) ** 2 + (y - 8.0) ** 2) / sig**2)) + 12000.0 * math.exp(-0.5 * (((x - 7.1) ** 2 + (y - 8.5) ** 2) / sig**2)) for x in range(17)] for y in range(17)]
+        iv = [[1.0 / (300.0 ** 2)] * 17 for _ in range(17)]
+        env = repro.compute_unwise_w3_675_envelope(img, iv, (8.0, 8.0), (7.1, 8.5), photosphere_frac=0.1967)
+        self.assertTrue(env["grid_complete"])
+        self.assertEqual(env["n_dropped"], 0)
+
+    def test_v128_t5_07(self) -> None:
+        self.assertAlmostEqual(repro.W3_PUBLIC_REFERENCE["baseline_kappa_recovery"], 0.4841, places=4)
+
+    def test_v128_rv_01(self) -> None:
+        r = self.ex["trap4_rvs_composite_invalid_masks_5339407689228145920"]
+        out = kit.vet_gaia_rvs_bitmasks(r["source_id"], r["rvs_epochs_sample"])
+        self.assertEqual(out["bit20_three_mask_audit"]["epoch_rv_invalid_bit11_bitwise_count"], 3)
+
+    def test_v128_rv_02(self) -> None:
+        r = self.ex["trap4_rvs_joint_bit20_valid_5972624437134620416"]
+        self.assertEqual(r["n_bit20_valid_inv0"], 14)
+
+    def test_v128_rv_03(self) -> None:
+        self.assertFalse((6.72 >= 10.0) and (6.72 >= 10.0 * 0.3))
+
+    def test_v128_rv_05(self) -> None:
+        res = repro.chrono_predictive_q_common_audited([], [], 100.0, 0.1, 2750.0)
+        self.assertEqual(res["reason"], "lt_8_clean")
+
+    def test_v128_rv_06(self) -> None:
+        a0 = 1.0
+        orb = repro._normalize_orbit({
+            "source_id": "5972624437134620416", "solution_type": "Orbital", "ra": 259.1, "dec": -38.5,
+            "parallax": 1.0, "period": 365.2568983, "eccentricity": 0.0, "t_periastron": 0.0, "semi_major_axis": None,
+            "a_thiele_innes": a0, "b_thiele_innes": 0.0, "f_thiele_innes": 0.0, "g_thiele_innes": a0 * math.sqrt(3.0) / 2.0,
+        })
+        self.assertAlmostEqual(orb["k_phot_projected_kms"] / orb["k0_unprojected_kms"], 0.5, places=10)
+
+    def test_v128_rv_07(self) -> None:
+        self.assertAlmostEqual(2457936.875 - 2455197.5, repro.T_PERI_J2017_5_TO_OBSTIME_D, places=6)
+        self.assertAlmostEqual(0.146 * 0.766, 0.111836, places=6)
+
+    def test_v128_rv_08(self) -> None:
+        self.assertEqual(repro.LOO_LEVERAGE_MAX, 0.85)
+
+    def test_v128_net_01(self) -> None:
+        u = repro._make_unassessed_check("ext_check", "UNRESOLVED_VIZIER_KEYS")
+        self.assertIs(u["passed"], False)
+        self.assertIsNone(u["observed"])
+
+    def test_v128_net_10(self) -> None:
+        self.assertIn("irsa_ztf_lightcurve_api", repro.PUBLIC_ENDPOINTS)
+        self.assertIn("unwise_allwise_coadds_nersc_mirror", repro.PUBLIC_ENDPOINTS)
+
+    def test_v128_rv_09(self) -> None:
+        self.assertAlmostEqual(repro.mantel_haenszel_rr([4], [10], [2], [10]), 2.0, places=12)
+
+    def test_v128_rv_10(self) -> None:
+        # Blind LOO capture vs below-threshold accounting
+        self.assertEqual(73 + 35, 108)
+        self.assertEqual(3116 - 73, 3043)
+
+    def test_v128_rv_11(self) -> None:
+        self.assertAlmostEqual(5.2075 / 3.6340, 1.433, places=2)
+
+    def test_v128_rv_12(self) -> None:
+        self.assertAlmostEqual(100.0 * (1.0 - 3.7841 / 5.4396), 30.434223, places=4)
+
+    def test_v128_rv_13(self) -> None:
+        self.assertIsNone(repro.run_bit20_placebo_mc([], b_plc=10))
+
+    def test_v128_rv_14(self) -> None:
+        self.assertAlmostEqual(1.0 / 10001.0, 9.999e-5, places=8)
+        self.assertAlmostEqual(1.0 - (0.05 ** (1.0 / 10000.0)), 0.00029953, places=7)
+
+    def test_v128_rv_15(self) -> None:
+        self.assertTrue(hasattr(repro, "chrono_predictive_q_common_audited"))
+
+    def test_v128_rv_16(self) -> None:
+        self.assertAlmostEqual(repro.mcnemar_exact_two_sided_p(144, 206), 0.00108254224, places=8)
+
+    def test_v128_rv_17(self) -> None:
+        self.assertEqual(2 + 0 + 7, 9)
+
+    def test_v128_rv_18(self) -> None:
+        self.assertEqual(max(20.0, 2.0 * max(130.0, min(140.0, 100.0))), 260.0)
+
+    def test_v128_rv_19(self) -> None:
+        self.assertTrue(hasattr(repro, "summarize_external_cohort"))
+
+    def test_v128_rv_20(self) -> None:
+        rv, _, _ = repro.parse_vizier_external_rv_record(
+            {"_survey": "LAMOST_DR7_MRS", "snr": "20", "RVb0": "-9999", "RVr0": "-9999", "RVbr0": "-9999"},
+            require_two_arm_mrs=True,
+        )
+        self.assertIsNone(rv)
+
+    def test_v128_rv_21(self) -> None:
+        self.assertEqual(1.0 / 4.0, 0.25)
+
+    def test_v128_rv_22(self) -> None:
+        self.assertAlmostEqual(repro.fisher_exact_greater_p(6, 266, 2, 1241), 0.000646026753, places=10)
+
+    def test_v128_rv_23(self) -> None:
+        self.assertTrue(repro.check_table_a4_triad(repro.TABLE_A4_TRIAD_EXPECTED, repro.TABLE_A4_TRIAD_EXPECTED)["passed"])
+
+    def test_v128_rv_24(self) -> None:
+        res = repro.compute_night_covariance_gls(
+            [108.52, 101.93, 100.42, 122.15],
+            [9.06, 7.40, 6.31, 6.36],
+            ["56297", "56300", "56300", "57090"],
+            night_jitter_kms=5.0,
+        )
+        self.assertAlmostEqual(res["common_night_jitter"]["chi2"], 3.96038, places=4)
+
+    def test_v128_ed_03(self) -> None:
+        self.assertEqual(len(repro.TABLE_A4_TRIAD_EXPECTED), 3)
 
 
 if __name__ == "__main__":

@@ -28,10 +28,29 @@
       "delta_band_mag": -2.0994,
       "g_median_mag": 19.4379,
       "delta_g_exact_tid": -0.01134,
+      "transit_acq_flags": 8243,
       "phot_ccd_proc_flags_band": 7680,
       "xp_ccd_info_flags_band": 0,
       "bp_rp": 1.248,
-      "f_band_quiescent": 0.66408
+      "f_band_quiescent": 0.66408,
+      "official_dr4_regime3_status": "EXCLUDED_BY_RP_ACQ_WINDOW_TRUNCATION_0x05"
+    },
+    "trap1_bprp_regime3_official_6079861013086247424": {
+      "source_id": "6079861013086247424",
+      "band": "RP",
+      "transit_id": "47631068093495212",
+      "obs_time_tcb_d": 2258.23043,
+      "visit_mag": 19.2426,
+      "band_median_mag": 17.6105,
+      "delta_band_mag": 1.6321,
+      "g_median_mag": 18.6095,
+      "delta_g_exact_tid": -0.00003,
+      "transit_acq_flags": 8368,
+      "phot_ccd_proc_flags_band": 7680,
+      "xp_ccd_info_flags_band": 0,
+      "bp_rp": 1.3973,
+      "dg_pred_eq1": 0.8249,
+      "official_dr4_regime3_status": "PASSES_OFFICIAL_REGIME3_AND_FLAGGED_BY_EXACT_TID_G"
     },
     "trap1_i358_rescued_mira_4040976850223543936": {
       "source_id": "4040976850223543936",
@@ -47,9 +66,9 @@
     },
     "trap2_tess_s110_pointing_dip_2915587528976642560": {
       "source_id": "2915587528976642560",
-      "target_ra_deg": 115.65,
-      "target_dec_deg": -25.12,
-      "target_g_mag": 12.71,
+      "target_ra_deg": 87.51318780476203,
+      "target_dec_deg": -23.706594200530596,
+      "target_g_mag": 12.9932,
       "event_ffi_file": "tess2026319182904-s0110-2-4-0312-s_ffi.fits",
       "quality_flag": 0,
       "event_flux_eps": 270.2,
@@ -72,17 +91,20 @@
     },
     "trap2_tess_s64_bleed_column_5233834472477656960": {
       "source_id": "5233834472477656960",
-      "target_ra_deg": 162.8,
-      "target_dec_deg": -61.2,
-      "target_g_mag": 13.45,
+      "target_ra_deg": 177.38949525206647,
+      "target_dec_deg": -70.24276682744102,
+      "target_g_mag": 11.1376,
       "event_ffi_file": "tess2023123054836-s0064-3-1-0257-s_ffi.fits",
       "ffiindex": 795003,
       "quality_flag": 0,
       "event_flux_eps": -8698.32,
       "event_flux_err_eps": 120.0,
       "baseline_flux_eps": 6750.43,
-      "bleed_column_peak_eps_per_px": 108588.4648,
-      "raw_3x3_target_delta_pct": 0.009
+      "bleed_column_peak_eps_per_px": 108695.5312,
+      "n_pixels_gt_2000_e_per_s": 61,
+      "raw_3x3_target_delta_midpoint_pct": 0.0163,
+      "raw_3x3_target_delta_prev_only_pct": 0.13874,
+      "empirical_aperture_sensitivity_pct": 0.6868
     },
     "trap3_asa_silent_zero_ipd_5948737826222192384": {
       "source_id": "5948737826222192384",
@@ -387,13 +409,19 @@
       ],
       "expected_in_sample_r2": 0.9549,
       "expected_loo_r2": 0.928,
-      "expected_residual_z_sigma": 0.0688
+      "expected_residual_z_sigma": 0.0749,
+      "expected_homoscedastic_se_mag": 0.01217,
+      "expected_homoscedastic_z_sigma": 0.1368,
+      "expected_diagonal_cov_se_mag": 0.022225,
+      "expected_diagonal_cov_z_sigma": 0.0749
     },
     "trap5_unwise_w3_envelope_5738295836120508800": {
       "source_id": "5738295836120508800",
       "baseline_host_frac": 0.2619,
       "baseline_host_stat_se": 0.1512,
       "baseline_stat_sigma": 0.4312,
+      "baseline_ul95_total_host_fstar": 2.5958,
+      "max_ul95_total_host_fstar": 3.1018,
       "grid_n_configs": 675,
       "grid_host_frac_min_med_max": [
         -0.0402,
